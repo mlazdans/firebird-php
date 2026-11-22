@@ -103,12 +103,13 @@ private:
     void bind_datetime(zval *b_var, unsigned argn, const firebird_var &var,
         unsigned char *sqldata, const char *type_named);
 
-    // One DateTime per zone ("" for date.timezone), updated for each date/time
-    // cell and cloned for the value returned
-    std::map<std::string, zend_object*> date_scratch;
-    zend_object *date_scratch_for(const char *zone);
+    // One DateTime per zone, updated for each date/time cell and cloned for the
+    // value returned. Keyed by Firebird zone id (0..65535); negative keys are ours.
+    static constexpr int32_t ZONE_DEFAULT = -1; // date.timezone, for zone-less types
+    std::map<int32_t, zend_object*> date_scratch;
+    zend_object *date_scratch_for(int32_t zone_id, const char *zone);
     void make_date_obj(zval *val, unsigned type, unsigned y, unsigned mo, unsigned d,
-        unsigned h, unsigned mi, unsigned sec, unsigned frac, const char *zone, int64_t epoch);
+        unsigned h, unsigned mi, unsigned sec, unsigned frac, int32_t zone_id, const char *zone, int64_t epoch);
 
     void open_cursor(Transaction &tra);
     void free_cursor();

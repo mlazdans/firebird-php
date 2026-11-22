@@ -578,25 +578,25 @@ namespace {
 
 // UNIX time straight from the wire: ISC_DATE counts days from 1858-11-17, so day
 // 40587 is 1970-01-01, and ISC_TIME counts 1/10000 s
-int64_t isc_to_epoch(ISC_DATE date, ISC_TIME time)
+int64_t fb_to_epoch(ISC_DATE date, ISC_TIME time)
 {
     return (static_cast<int64_t>(date) - 40587) * 86400 + time / ISC_TIME_SECONDS_PRECISION;
 }
 
 } // anonymous namespace
 
-// Returns the scratch DateTime for a zone ("" means date.timezone), building it on
-// first use. Built once per zone: this is the only place a DateTimeZone is
+// Returns the scratch DateTime for a zone (ZONE_DEFAULT means date.timezone),
+// building it on first use from the zone name. Built once per zone: this is the only place a DateTimeZone is
 // constructed or "now" is parsed.
-zend_object *Statement::date_scratch_for(const char *zone)
+zend_object *Statement::date_scratch_for(int32_t zone_id, const char *zone)
 {
-    auto it = date_scratch.find(zone);
+    auto it = date_scratch.find(zone_id);
     if (it != date_scratch.end()) return it->second;
 
     zval tzo, dateo;
     ZVAL_UNDEF(&tzo);
 
-    if (*zone) {
+    if (zone_id != ZONE_DEFAULT) {
         zval arg;
         ZVAL_STRING(&arg, zone);
         zend_result res = object_init_with_constructor(&tzo, php_date_get_timezone_ce(), 1, &arg, nullptr);
@@ -609,7 +609,7 @@ zend_object *Statement::date_scratch_for(const char *zone)
     }
 
     php_date_instantiate(php_date_get_date_ce(), &dateo);
-    bool ok = php_date_initialize(Z_PHPDATE_P(&dateo), "", 0, NULL, *zone ? &tzo : nullptr, 0);
+    bool ok = php_date_initialize(Z_PHPDATE_P(&dateo), "", 0, NULL, zone_id != ZONE_DEFAULT ? &tzo : nullptr, 0);
     zval_ptr_dtor(&tzo);
 
     if (!ok) {
@@ -617,7 +617,7 @@ zend_object *Statement::date_scratch_for(const char *zone)
         throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Could not create DateTime");
     }
 
-    date_scratch.emplace(zone, Z_OBJ(dateo));
+    date_scratch.emplace(zone_id, Z_OBJ(dateo));
     return Z_OBJ(dateo);
 }
 
@@ -642,9 +642,9 @@ static void date_call(zend_object *obj, const char *name, uint32_t argc, zval *a
 // through DateTime's own methods, so PHP recomputes the offset and DST for that
 // date (setting the fields directly would keep the offset of "now"), then cloned.
 void Statement::make_date_obj(zval *val, unsigned type, unsigned y, unsigned mo, unsigned d,
-    unsigned h, unsigned mi, unsigned sec, unsigned frac, const char *zone, int64_t epoch)
+    unsigned h, unsigned mi, unsigned sec, unsigned frac, int32_t zone_id, const char *zone, int64_t epoch)
 {
-    zend_object *scratch = date_scratch_for(zone);
+    zend_object *scratch = date_scratch_for(zone_id, zone);
     php_date_obj *obj = php_date_obj_from_obj(scratch);
     const unsigned usec = FB_FRACTIONS_TO_USEC(frac);
 
@@ -708,6 +708,7 @@ int Statement::var_zval(zval *val, unsigned int index, int flags)
     // Date/time columns: DateTime objects
     unsigned y = 0, mo = 0, d = 0, h = 0, mi = 0, sec = 0, frac = 0;
     char zone[40] = {0};
+    int32_t zone_id = ZONE_DEFAULT;
     int64_t epoch = 0;
 
     switch (type)
@@ -778,6 +779,7 @@ _sql_long:
             break;
         case SQL_TIME_TZ:
             util->decodeTimeTz(&st, (ISC_TIME_TZ *)data, &h, &mi, &sec, &frac, sizeof(zone), zone);
+            zone_id = ((ISC_TIME_TZ *)data)->time_zone;
             break;
         case SQL_TIMESTAMP: {
             ISC_TIMESTAMP *ts = (ISC_TIMESTAMP *) data;
@@ -787,8 +789,9 @@ _sql_long:
         case SQL_TIMESTAMP_TZ: {
             ISC_TIMESTAMP_TZ *ts = (ISC_TIMESTAMP_TZ *) data;
             // The stored instant is UTC already; the decoded fields are zone-local
-            epoch = isc_to_epoch(ts->utc_timestamp.timestamp_date, ts->utc_timestamp.timestamp_time);
+            epoch = fb_to_epoch(ts->utc_timestamp.timestamp_date, ts->utc_timestamp.timestamp_time);
             util->decodeTimeStampTz(&st, ts, &y, &mo, &d, &h, &mi, &sec, &frac, sizeof(zone), zone);
+            zone_id = ts->time_zone;
         } break;
 
         default:
@@ -796,7 +799,7 @@ _sql_long:
                 fmt("Fetching SQL type %u (field %s) is not supported", type, out_vars[index].alias));
     }
 
-    make_date_obj(val, type, y, mo, d, h, mi, sec, frac, zone, epoch);
+    make_date_obj(val, type, y, mo, d, h, mi, sec, frac, zone_id, zone, epoch);
 
     return SUCCESS;
 }
