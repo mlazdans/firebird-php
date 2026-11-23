@@ -5,6 +5,7 @@
 #include "firebird_php.hpp"
 #include "fbp/blob.hpp"
 #include "fbp/statement.hpp"
+#include "fbp/batch.hpp"
 #include "fbp/service.hpp"
 #include "firebird_utils.h"
 
@@ -148,6 +149,9 @@ zend_class_entry *FireBird_Connect_Args_ce;
 zend_class_entry *FireBird_Create_Args_ce;
 zend_class_entry *FireBird_Statement_ce;
 zend_class_entry *FireBird_Scrollable_Cursor_ce;
+zend_class_entry *FireBird_Batch_ce;
+zend_class_entry *FireBird_Batch_Args_ce;
+zend_class_entry *FireBird_Batch_Result_ce;
 zend_class_entry *FireBird_Blob_ce;
 zend_class_entry *FireBird_Blob_Id_ce;
 zend_class_entry *FireBird_Fb_Exception_ce;
@@ -196,6 +200,11 @@ PHP_MINIT_FUNCTION(firebird)
 
     FireBird_Scrollable_Cursor_ce = register_class_FireBird_Scrollable_Cursor();
     register_FireBird_Scrollable_Cursor_object_handlers();
+
+    FireBird_Batch_ce = register_class_FireBird_Batch();
+    register_FireBird_Batch_object_handlers();
+    FireBird_Batch_Args_ce = register_class_FireBird_Batch_Args();
+    FireBird_Batch_Result_ce = register_class_FireBird_Batch_Result();
 
     FireBird_Blob_ce = register_class_FireBird_Blob();
     register_FireBird_Blob_object_handlers();

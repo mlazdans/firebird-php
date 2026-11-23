@@ -437,6 +437,12 @@ class Statement
     public function get_plan(bool $detailed = true): string { die; }
 
     /**
+     * IStatement::createBatch(). Unset Batch_Args properties keep Firebird defaults.
+     * @throws Fb_Exception
+     */
+    public function create_batch(?Batch_Args $args = null): Batch { die; }
+
+    /**
      * Set a cursor name for a dynamic request.
      *
      * To be able to use the WHERE CURRENT OF clause in DSQL, the cursor name
@@ -448,6 +454,40 @@ class Statement
      *
      * */
     public function set_name(string $name): bool { die; }
+}
+
+/**
+ * Rows are buffered on the client and sent with execute(). Strings bound to
+ * blob columns are added to the batch. The batch stops working once its
+ * statement is freed.
+ */
+class Batch
+{
+    public readonly Statement $statement;
+
+    private function __construct() {}
+
+    /**
+     * One row.
+     * @throws Fb_Exception
+     */
+    public function add(mixed ...$bind_args): void { die; }
+
+    /**
+     * Many rows, each an array of values. A bad value adds none of them.
+     * @throws Fb_Exception
+     */
+    public function add_array(array $rows): void { die; }
+
+    /**
+     * Runs the rows added so far. The batch is empty afterwards.
+     * @throws Fb_Exception
+     */
+    public function execute(Transaction $tr): Batch_Result { die; }
+
+    /** Drops the rows added so far */
+    public function cancel(): void { die; }
+    public function free(): void { die; }
 }
 
 /**
@@ -508,7 +548,7 @@ class Blob
     public readonly bool $is_writable;
     public readonly Transaction $transaction;
 
-    public function __construct(\FireBird\Transaction $tr) {}
+    public function __construct(Transaction $tr) {}
     public function id(): Blob_Id { die; }
     public function create(): void { die; }
     public function open(Blob_Id $id): void { die; }
@@ -772,6 +812,25 @@ final class Statement_Statistics
     public readonly int $delete_count;
     public readonly int $select_count;
     public readonly int $affected_count; // insert + update + delete
+}
+
+final class Batch_Args
+{
+    /** Keep going after a failed row */
+    public bool $multi_error;
+    /** Rows affected for each row; otherwise Batch_Result::$counts holds -2 */
+    public bool $record_counts;
+    public int $buffer_bytes_size;
+    /** How many errors keep their details */
+    public int $detailed_errors;
+}
+
+final class Batch_Result
+{
+    /** Per row: rows affected, -1 failed, -2 succeeded without count */
+    public readonly array $counts;
+    /** @var Fb_Server_Exception[] row index => error */
+    public readonly array $errors;
 }
 
 class Blob_Id

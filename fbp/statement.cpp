@@ -183,10 +183,28 @@ const char *zone_name(const timelib_time *t, char *buf, size_t buf_size)
 
 } // anonymous namespace
 
+namespace {
+
+// Blob arguments of execute(): strings become blobs in the transaction
+struct Tra_Blob_Binder: Blob_Binder {
+    Transaction &tra;
+    explicit Tra_Blob_Binder(Transaction &tra): tra(tra) {}
+    ISC_QUAD from_id(const ISC_QUAD &id) override { return id; }
+    ISC_QUAD from_string(zend_string *s) override { return tra.create_blob_from_string(s); }
+};
+
+} // anonymous namespace
+
 void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
 {
     FBDEBUG("%s(in_buffer=%p)", __func__, in_buffer);
-    auto &tra = *dba.get_transaction(trh);
+    Tra_Blob_Binder blobs(*dba.get_transaction(trh));
+    bind_row(in_buffer, b_vars, num_bind_args, blobs);
+}
+
+// Fills buf, laid out as the input message, from PHP values
+void Statement::bind_row(unsigned char *buf, zval *b_vars, unsigned int num_bind_args, Blob_Binder &blobs)
+{
     auto util = master->getUtilInterface();
 
     char type_buf[64];
@@ -202,7 +220,7 @@ void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
 
         const unsigned argn = i + 1;
         const auto &var = in_vars[i];
-        auto sqlind = reinterpret_cast<short*>(in_buffer + var.null_offset);
+        auto sqlind = reinterpret_cast<short*>(buf + var.null_offset);
 
         if (Z_TYPE_P(b_var) == IS_NULL) {
             *sqlind = -1;
@@ -211,7 +229,7 @@ void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
 
         *sqlind = 0;
 
-        auto sqldata = in_buffer + var.offset;
+        auto sqldata = buf + var.offset;
         const auto sqltype = var.type;
         const auto scale = var.scale;
         const auto type_named = fbu_get_sql_type_name(&in_vars[i], type_buf, sizeof(type_buf));
@@ -349,18 +367,17 @@ void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
             case SQL_BLOB: {
                 ISC_QUAD bl_id;
                 if (Z_TYPE_P(b_var) == IS_OBJECT && Z_OBJCE_P(b_var) == FireBird_Blob_Id_ce) {
-                    bl_id = get_firebird_blob_id_from_zval(b_var)->bl_id;
+                    bl_id = blobs.from_id(get_firebird_blob_id_from_zval(b_var)->bl_id);
                 } else if (Z_TYPE_P(b_var) == IS_OBJECT && Z_OBJCE_P(b_var) == FireBird_Blob_ce) {
                     auto blob = get_firebird_blob_from_zval(b_var);
                     if (fbu_get_database(blob->dbh) != &dba) {
                         throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
                             fmt("Argument %u: Blob belongs to a different or closed database", argn));
                     }
-                    bl_id = dba.get_blob(blob->blh)->get_info()->id;
+                    bl_id = blobs.from_id(dba.get_blob(blob->blh)->get_info()->id);
                 } else if (is_stringable(b_var)) {
-                    // The cast operates on a const view only: create_blob_from_string()
-                    // does not modify the string
-                    bl_id = tra.create_blob_from_string(const_cast<zend_string*>(as_string(b_var, tmp)));
+                    // The cast operates on a const view only: blob binders do not modify the string
+                    bl_id = blobs.from_string(const_cast<zend_string*>(as_string(b_var, tmp)));
                 } else {
                     throw wrong_type();
                 }
@@ -400,7 +417,7 @@ void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
                     fmt("Argument %u: binding SQL type %s (%u) is not supported", argn, type_named, sqltype));
         }
     }
-} // bind
+} // bind_row
 
 // Binds ticks (int), a string (any format strtotime() understands, including
 // fractions and zones) or a DateTimeInterface.
@@ -1049,6 +1066,20 @@ void Statement::get_statistics(zval *stats)
 const firebird_stmt_info *Statement::get_info()
 {
     return &info;
+}
+
+IMessageMetadata *Statement::get_input_metadata()
+{
+    get();
+    return input_metadata;
+}
+
+bool Statement::has_blob_input()
+{
+    for (const auto &var: in_vars) {
+        if (var.type == SQL_BLOB) return true;
+    }
+    return false;
 }
 
 void Statement::get_plan(bool detailed, zval *plan)

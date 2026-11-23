@@ -7,6 +7,7 @@
 #include "./base.hpp"
 #include "./database.hpp"
 #include "./transaction.hpp"
+#include "./batch.hpp"
 #include "../firebird_utils.h"
 
 extern "C" {
@@ -61,11 +62,12 @@ void Database::release_limbo()
     limbo_list.clear();
 }
 
-// Blobs and statements are closed before the attachment goes away; their destructors
-// need it.
+// Blobs, batches and statements are closed before the attachment goes away; their
+// destructors need it. Batches before their statements.
 void Database::free_handles()
 {
     bl_list.clear();
+    ba_list.clear();
     st_list.clear();
 }
 
@@ -186,6 +188,40 @@ std::unique_ptr<Statement> &Database::get_statement(size_t sth)
     }
 
     return st_list.get(sth);
+}
+
+bool Database::has_statement(size_t sth)
+{
+    return st_list.is_valid(sth);
+}
+
+size_t Database::batch_init(size_t sth, zval *args)
+{
+    bool has_batch = false;
+    ba_list.for_each([&](Batch &ba) {
+        if (ba.get_sth() == sth) has_batch = true;
+    });
+    if (has_batch) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Statement already has a batch: free it first");
+    }
+
+    auto ba = std::make_unique<Batch>(*this, sth);
+    ba->create(args);
+    return ba_list.add(std::move(ba));
+}
+
+std::unique_ptr<Batch> &Database::get_batch(size_t bah)
+{
+    if (!ba_list.is_valid(bah)) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Batch has been freed");
+    }
+    return ba_list.get(bah);
+}
+
+void Database::batch_free(size_t bah)
+{
+    get_batch(bah);
+    ba_list.free(bah);
 }
 
 std::unique_ptr<Blob> &Database::get_blob(size_t blh)

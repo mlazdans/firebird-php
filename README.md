@@ -111,16 +111,6 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 
 - Collect opened and not closed statements/transactions/blobs/etc and report
 
-## Explore IBatch posibilities
-
-IStatement::createBatch, IAttachment::createBatch
-
-- When inserting/updating large amounts of data.
-- When reducing network round trips is critical.
-- When handling bulk inserts with RETURNING values.
-- When performing batch deletes/updates efficiently.
-
 # Arrays
 
-Support for arrays are not planned. See more:
-https://firebirdsql.org/file/documentation/html/en/refdocs/fblangref50/firebird-50-language-reference.html#fblangref50-datatypes-array
+Support for SQL_ARRAY type is not planned.

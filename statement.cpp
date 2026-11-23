@@ -1,5 +1,6 @@
 #include "firebird_php.hpp"
 #include "fbp/statement.hpp"
+#include "fbp/batch.hpp"
 #include "firebird_utils.h"
 
 extern "C" {
@@ -213,6 +214,21 @@ PHP_METHOD(FireBird_Statement, get_plan)
     firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
 
     if (fbu_statement_get_plan(stmt->dbh, stmt->sth, detailed, return_value)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Statement, create_batch)
+{
+    zval *args = NULL;
+
+    ZEND_PARSE_PARAMETERS_START(0, 1)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_OBJECT_OF_CLASS_OR_NULL(args, FireBird_Batch_Args_ce)
+    ZEND_PARSE_PARAMETERS_END();
+
+    object_init_ex(return_value, FireBird_Batch_ce);
+    if (FireBird_Batch_create(return_value, ZEND_THIS, args)) {
         RETURN_THROWS();
     }
 }

@@ -15,6 +15,7 @@
 #include "fbp/service.hpp"
 #include "fbp/statement.hpp"
 #include "fbp/blob.hpp"
+#include "fbp/batch.hpp"
 #include "firebird_php.hpp"
 #include "firebird_utils.h"
 
@@ -146,6 +147,38 @@ static std::string fbu_status_items(const ISC_STATUS *vector, zval *items, zend_
     return joined;
 }
 
+// Fb_Server_Exception from a Firebird status, not thrown
+void fbu_server_exception_from_status(zval *ex, IStatus *status, const char *file, size_t line)
+{
+    unsigned state = status->getState();
+    zval items, warnings;
+    FB_SQLSTATE_STRING sqlstate = {0};
+    std::string error_msg;
+    zend_long code = 0;
+
+    fb_sqlstate(sqlstate, status->getErrors());
+
+    if (state & IStatus::STATE_ERRORS) {
+        error_msg = fbu_status_items(status->getErrors(), &items, &code);
+    } else {
+        array_init(&items);
+    }
+
+    if (state & IStatus::STATE_WARNINGS) {
+        fbu_status_items(status->getWarnings(), &warnings, nullptr);
+    } else {
+        array_init(&warnings);
+    }
+
+    fbu_init_exception(ex, FireBird_Fb_Server_Exception_ce, file, line, error_msg.c_str(), error_msg.length(), code);
+    zend_update_property_stringl(FireBird_Fb_Server_Exception_ce, Z_OBJ_P(ex), "sqlstate", sizeof("sqlstate") - 1,
+        sqlstate, strnlen(sqlstate, sizeof(sqlstate)));
+    zend_update_property(FireBird_Fb_Server_Exception_ce, Z_OBJ_P(ex), "status", sizeof("status") - 1, &items);
+    zend_update_property(FireBird_Fb_Server_Exception_ce, Z_OBJ_P(ex), "warnings", sizeof("warnings") - 1, &warnings);
+    zval_ptr_dtor(&items);
+    zval_ptr_dtor(&warnings);
+}
+
 void fbu_handle_exception(const char *file, size_t line)
 {
     auto eptr = std::current_exception();
@@ -159,33 +192,7 @@ void fbu_handle_exception(const char *file, size_t line)
     try {
         std::rethrow_exception(eptr);
     } catch (const FbException& e) {
-        auto status = e.getStatus();
-        unsigned state = status->getState();
-        zval items, warnings;
-        FB_SQLSTATE_STRING sqlstate = {0};
-
-        fb_sqlstate(sqlstate, status->getErrors());
-
-        if (state & IStatus::STATE_ERRORS) {
-            error_msg = fbu_status_items(status->getErrors(), &items, &code);
-        } else {
-            array_init(&items);
-        }
-
-        if (state & IStatus::STATE_WARNINGS) {
-            fbu_status_items(status->getWarnings(), &warnings, nullptr);
-        } else {
-            array_init(&warnings);
-        }
-
-        fbu_init_exception(&ex, FireBird_Fb_Server_Exception_ce, file, line, error_msg.c_str(), error_msg.length(), code);
-        zend_update_property_stringl(FireBird_Fb_Server_Exception_ce, Z_OBJ(ex), "sqlstate", sizeof("sqlstate") - 1,
-            sqlstate, strnlen(sqlstate, sizeof(sqlstate)));
-        zend_update_property(FireBird_Fb_Server_Exception_ce, Z_OBJ(ex), "status", sizeof("status") - 1, &items);
-        zend_update_property(FireBird_Fb_Server_Exception_ce, Z_OBJ(ex), "warnings", sizeof("warnings") - 1, &warnings);
-        zval_ptr_dtor(&items);
-        zval_ptr_dtor(&warnings);
-
+        fbu_server_exception_from_status(&ex, e.getStatus(), file, line);
         zend_throw_exception_object(&ex);
         return;
 #if 0
@@ -420,6 +427,16 @@ int fbu_is_valid_blh(size_t dbh, size_t blh)
 {
     try {
         get_db(dbh)->get_blob(blh);
+        return 1;
+    } catch(...) {
+        return 0;
+    }
+}
+
+int fbu_is_valid_bah(size_t dbh, size_t bah)
+{
+    try {
+        get_db(dbh)->get_batch(bah);
         return 1;
     } catch(...) {
         return 0;
@@ -709,6 +726,46 @@ int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, 
     FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);
     fbu_ex_wrap_start();
         get_db(dbh)->get_statement(sth)->get_var_info(in, index, var_info);
+    fbu_ex_wrap_end();
+}
+
+int fbu_batch_init(size_t dbh, size_t sth, zval *args, size_t *bah)
+{
+    FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);
+    fbu_ex_wrap_start();
+        *bah = get_db(dbh)->batch_init(sth, args);
+    fbu_ex_wrap_end();
+}
+
+int fbu_batch_free(size_t dbh, size_t bah)
+{
+    FBDEBUG("%s(dbh=%zu, bah=%zu)", __func__, dbh, bah);
+    fbu_ex_wrap_start();
+        get_db(dbh)->batch_free(bah);
+    fbu_ex_wrap_end();
+}
+
+int fbu_batch_add(size_t dbh, size_t bah, zval *rows, unsigned int num_rows)
+{
+    FBDEBUG("%s(dbh=%zu, bah=%zu)", __func__, dbh, bah);
+    fbu_ex_wrap_start();
+        get_db(dbh)->get_batch(bah)->add(rows, num_rows);
+    fbu_ex_wrap_end();
+}
+
+int fbu_batch_execute(size_t dbh, size_t bah, size_t trh, zval *result)
+{
+    FBDEBUG("%s(dbh=%zu, bah=%zu, trh=%zu)", __func__, dbh, bah, trh);
+    fbu_ex_wrap_start();
+        get_db(dbh)->get_batch(bah)->execute(trh, result);
+    fbu_ex_wrap_end();
+}
+
+int fbu_batch_cancel(size_t dbh, size_t bah)
+{
+    FBDEBUG("%s(dbh=%zu, bah=%zu)", __func__, dbh, bah);
+    fbu_ex_wrap_start();
+        get_db(dbh)->get_batch(bah)->cancel();
     fbu_ex_wrap_end();
 }
 

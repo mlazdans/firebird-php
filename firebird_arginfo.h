@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 2e5b42bfea4337f2d9b9e40b2bfc13bb3e858b67 */
+ * Stub hash: bf1f9e58a15858bd1bdc3c53b1b1ed96f2b47efa */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -145,9 +145,31 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_get_pla
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, detailed, _IS_BOOL, 0, "true")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statement_create_batch, 0, 0, FireBird\\Batch, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, args, FireBird\\Batch_Args, 1, "null")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_name, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Batch___construct arginfo_class_FireBird_Database___construct
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Batch_add, 0, 0, IS_VOID, 0)
+	ZEND_ARG_VARIADIC_TYPE_INFO(0, bind_args, IS_MIXED, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Batch_add_array, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, rows, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Batch_execute, 0, 1, FireBird\\Batch_Result, 0)
+	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Transaction, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Batch_cancel arginfo_class_FireBird_Database_disconnect
+
+#define arginfo_class_FireBird_Batch_free arginfo_class_FireBird_Database_disconnect
 
 #define arginfo_class_FireBird_Scrollable_Cursor___construct arginfo_class_FireBird_Database___construct
 
@@ -305,7 +327,14 @@ ZEND_METHOD(FireBird_Statement, get_var_info_in);
 ZEND_METHOD(FireBird_Statement, get_var_info_out);
 ZEND_METHOD(FireBird_Statement, get_statistics);
 ZEND_METHOD(FireBird_Statement, get_plan);
+ZEND_METHOD(FireBird_Statement, create_batch);
 ZEND_METHOD(FireBird_Statement, set_name);
+ZEND_METHOD(FireBird_Batch, __construct);
+ZEND_METHOD(FireBird_Batch, add);
+ZEND_METHOD(FireBird_Batch, add_array);
+ZEND_METHOD(FireBird_Batch, execute);
+ZEND_METHOD(FireBird_Batch, cancel);
+ZEND_METHOD(FireBird_Batch, free);
 ZEND_METHOD(FireBird_Scrollable_Cursor, __construct);
 ZEND_METHOD(FireBird_Scrollable_Cursor, execute);
 ZEND_METHOD(FireBird_Scrollable_Cursor, set_fetch_flags);
@@ -404,7 +433,18 @@ static const zend_function_entry class_FireBird_Statement_methods[] = {
 	ZEND_ME(FireBird_Statement, get_var_info_out, arginfo_class_FireBird_Statement_get_var_info_out, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_statistics, arginfo_class_FireBird_Statement_get_statistics, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_plan, arginfo_class_FireBird_Statement_get_plan, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Statement, create_batch, arginfo_class_FireBird_Statement_create_batch, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, set_name, arginfo_class_FireBird_Statement_set_name, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_FireBird_Batch_methods[] = {
+	ZEND_ME(FireBird_Batch, __construct, arginfo_class_FireBird_Batch___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(FireBird_Batch, add, arginfo_class_FireBird_Batch_add, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Batch, add_array, arginfo_class_FireBird_Batch_add_array, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Batch, execute, arginfo_class_FireBird_Batch_execute, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Batch, cancel, arginfo_class_FireBird_Batch_cancel, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Batch, free, arginfo_class_FireBird_Batch_free, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -559,6 +599,23 @@ static zend_class_entry *register_class_FireBird_Statement(void)
 	zend_string *property_database_class_FireBird_Database = zend_string_init("FireBird\\Database", sizeof("FireBird\\Database")-1, 1);
 	zend_declare_typed_property(class_entry, property_database_name, &property_database_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_database_class_FireBird_Database, 0, 0));
 	zend_string_release_ex(property_database_name, true);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Batch(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Batch", class_FireBird_Batch_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+
+	zval property_statement_default_value;
+	ZVAL_UNDEF(&property_statement_default_value);
+	zend_string *property_statement_name = zend_string_init("statement", sizeof("statement") - 1, true);
+	zend_string *property_statement_class_FireBird_Statement = zend_string_init("FireBird\\Statement", sizeof("FireBird\\Statement")-1, 1);
+	zend_declare_typed_property(class_entry, property_statement_name, &property_statement_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_statement_class_FireBird_Statement, 0, 0));
+	zend_string_release_ex(property_statement_name, true);
 
 	return class_entry;
 }
@@ -1180,6 +1237,62 @@ static zend_class_entry *register_class_FireBird_Statement_Statistics(void)
 	zend_string *property_affected_count_name = zend_string_init("affected_count", sizeof("affected_count") - 1, true);
 	zend_declare_typed_property(class_entry, property_affected_count_name, &property_affected_count_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release_ex(property_affected_count_name, true);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Batch_Args(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Batch_Args", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_multi_error_default_value;
+	ZVAL_UNDEF(&property_multi_error_default_value);
+	zend_string *property_multi_error_name = zend_string_init("multi_error", sizeof("multi_error") - 1, true);
+	zend_declare_typed_property(class_entry, property_multi_error_name, &property_multi_error_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release_ex(property_multi_error_name, true);
+
+	zval property_record_counts_default_value;
+	ZVAL_UNDEF(&property_record_counts_default_value);
+	zend_string *property_record_counts_name = zend_string_init("record_counts", sizeof("record_counts") - 1, true);
+	zend_declare_typed_property(class_entry, property_record_counts_name, &property_record_counts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release_ex(property_record_counts_name, true);
+
+	zval property_buffer_bytes_size_default_value;
+	ZVAL_UNDEF(&property_buffer_bytes_size_default_value);
+	zend_string *property_buffer_bytes_size_name = zend_string_init("buffer_bytes_size", sizeof("buffer_bytes_size") - 1, true);
+	zend_declare_typed_property(class_entry, property_buffer_bytes_size_name, &property_buffer_bytes_size_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_buffer_bytes_size_name, true);
+
+	zval property_detailed_errors_default_value;
+	ZVAL_UNDEF(&property_detailed_errors_default_value);
+	zend_string *property_detailed_errors_name = zend_string_init("detailed_errors", sizeof("detailed_errors") - 1, true);
+	zend_declare_typed_property(class_entry, property_detailed_errors_name, &property_detailed_errors_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_detailed_errors_name, true);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Batch_Result(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Batch_Result", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_counts_default_value;
+	ZVAL_UNDEF(&property_counts_default_value);
+	zend_string *property_counts_name = zend_string_init("counts", sizeof("counts") - 1, true);
+	zend_declare_typed_property(class_entry, property_counts_name, &property_counts_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release_ex(property_counts_name, true);
+
+	zval property_errors_default_value;
+	ZVAL_UNDEF(&property_errors_default_value);
+	zend_string *property_errors_name = zend_string_init("errors", sizeof("errors") - 1, true);
+	zend_declare_typed_property(class_entry, property_errors_name, &property_errors_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release_ex(property_errors_name, true);
 
 	return class_entry;
 }

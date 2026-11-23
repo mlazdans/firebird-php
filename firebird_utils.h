@@ -13,6 +13,7 @@ FBP::Database *fbu_get_database(size_t dbh);
 const char *fbu_read_required_string_prop(zend_class_entry *ce, zval *obj, const char *name);
 void fbu_xpb_insert_object(Firebird::IXpbBuilder* xpb, zval *obj, zend_class_entry *ce,
     const firebird_xpb_zmap *xpb_zmap);
+void fbu_server_exception_from_status(zval *ex, Firebird::IStatus *status, const char *file, size_t line);
 
 extern "C" {
 
@@ -34,6 +35,7 @@ int fbu_is_valid_svh(size_t svh);
 int fbu_is_valid_trh(size_t dbh, size_t trh);
 int fbu_is_valid_sth(size_t dbh, size_t sth);
 int fbu_is_valid_blh(size_t dbh, size_t blh);
+int fbu_is_valid_bah(size_t dbh, size_t bah);
 
 int fbu_database_init(size_t *dbh);
 int fbu_database_free(size_t dbh);
@@ -71,6 +73,12 @@ int fbu_statement_record_count(size_t dbh, size_t sth, ISC_INT64 *count);
 int fbu_statement_get_statistics(size_t dbh, size_t sth, zval *stats);
 int fbu_statement_get_plan(size_t dbh, size_t sth, bool detailed, zval *plan);
 int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, zval *var_info);
+
+int fbu_batch_init(size_t dbh, size_t sth, zval *args, size_t *bah);
+int fbu_batch_free(size_t dbh, size_t bah);
+int fbu_batch_add(size_t dbh, size_t bah, zval *rows, unsigned int num_rows);
+int fbu_batch_execute(size_t dbh, size_t bah, size_t trh, zval *result);
+int fbu_batch_cancel(size_t dbh, size_t bah);
 
 int fbu_blob_init(size_t dbh, size_t trh, size_t *blh);
 int fbu_blob_get_info(size_t dbh, size_t blh, const firebird_blob_info **info);

@@ -15,6 +15,7 @@ namespace FBP {
 class Transaction;
 class Statement;
 class Blob;
+class Batch;
 
 class Database: Base {
     Database(const Database&) = delete;
@@ -24,6 +25,7 @@ private:
     Handle_List<Transaction> tr_list;
     Handle_List<Statement> st_list;
     Handle_List<Blob> bl_list;
+    Handle_List<Batch> ba_list;
     std::vector<ITransaction*> limbo_list;
     void free_handles();
     void check_no_active_transactions(const char *action);
@@ -33,6 +35,8 @@ public:
     std::unique_ptr<Transaction> &get_transaction(size_t trh);
     std::unique_ptr<Statement> &get_statement(size_t sth);
     std::unique_ptr<Blob> &get_blob(size_t blh);
+    std::unique_ptr<Batch> &get_batch(size_t bah);
+    bool has_statement(size_t sth);
     Database();
     ~Database();
     IAttachment *get();
@@ -46,9 +50,11 @@ public:
     size_t transaction_reconnect(ISC_ULONG tr_id);
     size_t statement_init();
     size_t blob_init(size_t trh);
+    size_t batch_init(size_t sth, zval *args);
     void transaction_free(size_t trh);
     void statement_free(size_t sth);
     void blob_free(size_t blh);
+    void batch_free(size_t bah);
     void get_info(zval *db_info);
     void get_limbo_transactions(zval *tr_arr, short max_count);
 };

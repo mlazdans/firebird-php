@@ -93,6 +93,13 @@ namespace FBP {
 class Database;
 class Transaction;
 
+// Where blob arguments go: execute() writes them in a transaction, a batch adds them to itself
+struct Blob_Binder {
+    virtual ~Blob_Binder() = default;
+    virtual ISC_QUAD from_id(const ISC_QUAD &id) = 0;
+    virtual ISC_QUAD from_string(zend_string *s) = 0;
+};
+
 class Statement: Base
 {
     Statement(const Statement&) = delete;
@@ -136,6 +143,9 @@ public:
     ~Statement() noexcept;
     void prepare(size_t trh, unsigned int len_sql, const char *sql);
     void bind(size_t trh, zval *b_vars, unsigned int num_bind_args);
+    void bind_row(unsigned char *buf, zval *b_vars, unsigned int num_bind_args, Blob_Binder &blobs);
+    IMessageMetadata *get_input_metadata();
+    bool has_blob_input();
     void close_cursor();
     int fetch_next();
     void output_buffer_to_array(fbp_row_shape shape, int flags, HashTable **hash);
