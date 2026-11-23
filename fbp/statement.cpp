@@ -1051,6 +1051,21 @@ const firebird_stmt_info *Statement::get_info()
     return &info;
 }
 
+void Statement::get_plan(bool detailed, zval *plan)
+{
+    const char *text = get()->getPlan(&st, detailed);
+
+    if (!text) {
+        ZVAL_EMPTY_STRING(plan);
+        return;
+    }
+
+    // Firebird starts the plan with a newline
+    while (*text == '\n') text++;
+
+    ZVAL_STRING(plan, text);
+}
+
 IStatement *Statement::get()
 {
     FBDEBUG("Statement::get()=%p", stmt);

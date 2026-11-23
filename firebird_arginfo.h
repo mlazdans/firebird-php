@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 1c55fd2d2828afe09e3435db2708cb047ea38340 */
+ * Stub hash: 2e5b42bfea4337f2d9b9e40b2bfc13bb3e858b67 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -139,6 +139,10 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_FireBird_Statement_get_var_info_out arginfo_class_FireBird_Statement_get_var_info_in
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statement_get_statistics, 0, 0, FireBird\\Statement_Statistics, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_get_plan, 0, 0, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, detailed, _IS_BOOL, 0, "true")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_name, 0, 1, _IS_BOOL, 0)
@@ -300,6 +304,7 @@ ZEND_METHOD(FireBird_Statement, free);
 ZEND_METHOD(FireBird_Statement, get_var_info_in);
 ZEND_METHOD(FireBird_Statement, get_var_info_out);
 ZEND_METHOD(FireBird_Statement, get_statistics);
+ZEND_METHOD(FireBird_Statement, get_plan);
 ZEND_METHOD(FireBird_Statement, set_name);
 ZEND_METHOD(FireBird_Scrollable_Cursor, __construct);
 ZEND_METHOD(FireBird_Scrollable_Cursor, execute);
@@ -398,6 +403,7 @@ static const zend_function_entry class_FireBird_Statement_methods[] = {
 	ZEND_ME(FireBird_Statement, get_var_info_in, arginfo_class_FireBird_Statement_get_var_info_in, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_var_info_out, arginfo_class_FireBird_Statement_get_var_info_out, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_statistics, arginfo_class_FireBird_Statement_get_statistics, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Statement, get_plan, arginfo_class_FireBird_Statement_get_plan, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, set_name, arginfo_class_FireBird_Statement_set_name, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };

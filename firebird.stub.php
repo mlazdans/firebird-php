@@ -431,6 +431,12 @@ class Statement
     public function get_statistics(): Statement_Statistics { die; }
 
     /**
+     * Execution plan text. Empty if none.
+     * @throws Fb_Exception
+     */
+    public function get_plan(bool $detailed = true): string { die; }
+
+    /**
      * Set a cursor name for a dynamic request.
      *
      * To be able to use the WHERE CURRENT OF clause in DSQL, the cursor name

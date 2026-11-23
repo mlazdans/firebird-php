@@ -111,10 +111,6 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 
 - Collect opened and not closed statements/transactions/blobs/etc and report
 
-## Statement
-
-- isc_info_sql_get_plan, isc_info_sql_explain_plan and other information
-
 ## Explore IBatch posibilities
 
 IStatement::createBatch, IAttachment::createBatch

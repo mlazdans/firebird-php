@@ -201,6 +201,22 @@ PHP_METHOD(FireBird_Statement, get_statistics)
     }
 }
 
+PHP_METHOD(FireBird_Statement, get_plan)
+{
+    bool detailed = true;
+
+    ZEND_PARSE_PARAMETERS_START(0, 1)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_BOOL(detailed)
+    ZEND_PARSE_PARAMETERS_END();
+
+    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
+
+    if (fbu_statement_get_plan(stmt->dbh, stmt->sth, detailed, return_value)) {
+        RETURN_THROWS();
+    }
+}
+
 PHP_METHOD(FireBird_Statement, get_var_info_in)
 {
     zend_long index;
