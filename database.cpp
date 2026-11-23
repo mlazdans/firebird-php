@@ -97,7 +97,7 @@ PHP_METHOD(FireBird_Database, connect)
         RETURN_THROWS();
     }
 
-    PROP_SET(FireBird_Database_ce, return_value, "args", Connect_Args);
+    PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Connect_Args);
 }
 
 PHP_METHOD(FireBird_Database, create)
@@ -119,7 +119,7 @@ PHP_METHOD(FireBird_Database, create)
         RETURN_THROWS();
     }
 
-    PROP_SET(FireBird_Database_ce, return_value, "args", Create_Args);
+    PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Create_Args);
 }
 
 PHP_METHOD(FireBird_Database, execute_create)

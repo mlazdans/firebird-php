@@ -68,7 +68,7 @@ PHP_METHOD(FireBird_Service, connect)
         RETURN_THROWS();
     }
 
-    PROP_SET(FireBird_Service_ce, return_value, "args", args);
+    PROP_SET_CLONE(FireBird_Service_ce, return_value, "args", args);
 }
 
 PHP_METHOD(FireBird_Service, disconnect)

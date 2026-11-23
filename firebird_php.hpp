@@ -120,6 +120,13 @@ ZEND_TSRMLS_CACHE_EXTERN()
     zend_read_property(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, 0, &rv)
 #define PROP_SET(ce, zval_obj, prop, val) \
     zend_update_property(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, val)
+// Stores a shallow clone of object val, so later changes by the caller do not show up
+#define PROP_SET_CLONE(ce, zval_obj, prop, val) do {                    \
+        zval _clone;                                                    \
+        ZVAL_OBJ(&_clone, zend_objects_clone_obj(Z_OBJ_P(val)));        \
+        PROP_SET(ce, zval_obj, prop, &_clone);                          \
+        zval_ptr_dtor(&_clone);                                         \
+    } while (0)
 #define PROP_SET_LONG(ce, zval_obj, prop, val) \
     zend_update_property_long(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, val)
 
