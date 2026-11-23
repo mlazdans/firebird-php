@@ -78,7 +78,7 @@ function test_field_defaults(\FireBird\Transaction $t, string $table): void
     $t->commit_ret();
 
     $t->query("INSERT INTO $table (ID) VALUES (1)");
-    $row = $t->query("SELECT * FROM $table")->fetch_array(\FireBird\FETCH_BLOB_TEXT);
+    $row = $t->query("SELECT * FROM $table")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT)->fetch_array();
 
     var_bin($row);
 }

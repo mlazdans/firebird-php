@@ -9,9 +9,15 @@
 #include "./transaction.hpp"
 #include "../firebird_php.hpp"
 
+// Fetch flags, set from PHP via set_fetch_flags()
 #define FBP_FETCH_BLOB_TEXT (1<<0)
-#define FBP_FETCH_INDEXED   (1<<4)
-#define FBP_FETCH_HASHED    (1<<5)
+#define FBP_FETCH_PUBLIC    (FBP_FETCH_BLOB_TEXT)
+
+// Row shape, chosen by the fetch method
+typedef enum {
+    FBP_ROW_INDEXED,
+    FBP_ROW_HASHED,
+} fbp_row_shape;
 
 // Scrollable_Cursor fetch directions
 enum {
@@ -51,6 +57,7 @@ typedef struct firebird_stmt {
     size_t dbh;
     size_t sth;
     zend_object *executed_tra;
+    int fetch_flags;
     zend_object std;
 } firebird_stmt;
 
@@ -64,7 +71,7 @@ typedef struct firebird_vary {
 int FireBird_Statement___construct(zval *self, zval *database);
 int FireBird_Statement_prepare(zval *self, zval *transaction, zend_string *sql);
 int FireBird_Statement_execute(zval *self, zval *transaction, zval *bind_args, uint32_t num_bind_args);
-void FireBird_Statement_fetch(zval *self, int flags, zval *return_value);
+void FireBird_Statement_fetch(zval *self, fbp_row_shape shape, zval *return_value);
 void register_FireBird_Statement_object_handlers();
 int FireBird_Scrollable_Cursor_prepare(zval *self, zval *database, zval *transaction, zend_string *sql);
 void register_FireBird_Scrollable_Cursor_object_handlers();
@@ -123,7 +130,7 @@ public:
     void bind(size_t trh, zval *b_vars, unsigned int num_bind_args);
     void close_cursor();
     int fetch_next();
-    void output_buffer_to_array(int flags, HashTable **hash);
+    void output_buffer_to_array(fbp_row_shape shape, int flags, HashTable **hash);
     int var_zval(zval *val, unsigned int index, int flags);
     void execute(size_t trh);
     const firebird_stmt_info *get_info();

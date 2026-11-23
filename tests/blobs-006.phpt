@@ -22,7 +22,7 @@ require_once('functions.inc');
     var_dump($id_str === (string)$id2);
 
     $t->query("INSERT INTO TEST_001 (BLOB_1) VALUES (?)", $id2);
-    dump_rows($t->query("SELECT BLOB_1 FROM TEST_001"), \FireBird\FETCH_BLOB_TEXT);
+    dump_rows($t->query("SELECT BLOB_1 FROM TEST_001")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT));
 })();
 
 ?>

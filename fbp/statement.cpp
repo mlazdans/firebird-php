@@ -544,19 +544,21 @@ int Statement::fetch_next()
     return fetch_res;
 }
 
-// TODO: separate flags into enums
-void Statement::output_buffer_to_array(int flags, HashTable **hash)
+void Statement::output_buffer_to_array(fbp_row_shape shape, int flags, HashTable **hash)
 {
     zval *result;
 
-    if (flags & FBP_FETCH_HASHED) {
-        if (!ht_aliases) alloc_ht_aliases();
-        *hash = zend_array_dup(ht_aliases);
-    } else if (flags & FBP_FETCH_INDEXED) {
-        if (!ht_ind) alloc_ht_ind();
-        *hash = zend_array_dup(ht_ind);
-    } else {
-        throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "BUG: fetch method not set");
+    switch (shape) {
+        case FBP_ROW_HASHED:
+            if (!ht_aliases) alloc_ht_aliases();
+            *hash = zend_array_dup(ht_aliases);
+            break;
+        case FBP_ROW_INDEXED:
+            if (!ht_ind) alloc_ht_ind();
+            *hash = zend_array_dup(ht_ind);
+            break;
+        default:
+            throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "BUG: unknown row shape");
     }
 
     try {

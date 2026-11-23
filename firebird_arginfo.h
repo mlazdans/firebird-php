@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 45608f25abd782a18dc471934885b103e0e2e940 */
+ * Stub hash: dc7069e0b7251dd03be56494db16000af41051f2 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -112,14 +112,16 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_FireBird_Statement___construct arginfo_class_FireBird_Database___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_fetch_object, 0, 0, IS_OBJECT, 1)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_fetch_array, 0, 0, IS_ARRAY, 1)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Statement_fetch_row arginfo_class_FireBird_Statement_fetch_array
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_fetch_flags, 0, 1, IS_STATIC, 0)
+	ZEND_ARG_TYPE_INFO(0, flags, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_execute, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Transaction, 0)
@@ -147,6 +149,8 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Scrollable_Cursor_execute arginfo_class_FireBird_Statement_execute
 
+#define arginfo_class_FireBird_Scrollable_Cursor_set_fetch_flags arginfo_class_FireBird_Statement_set_fetch_flags
+
 #define arginfo_class_FireBird_Scrollable_Cursor_fetch_next arginfo_class_FireBird_Statement_fetch_object
 
 #define arginfo_class_FireBird_Scrollable_Cursor_fetch_prior arginfo_class_FireBird_Statement_fetch_object
@@ -157,12 +161,10 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_fetch_absolute, 0, 1, IS_OBJECT, 1)
 	ZEND_ARG_TYPE_INFO(0, position, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_fetch_relative, 0, 1, IS_OBJECT, 1)
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, flags, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_is_bof, 0, 0, _IS_BOOL, 0)
@@ -291,6 +293,7 @@ ZEND_METHOD(FireBird_Statement, __construct);
 ZEND_METHOD(FireBird_Statement, fetch_object);
 ZEND_METHOD(FireBird_Statement, fetch_array);
 ZEND_METHOD(FireBird_Statement, fetch_row);
+ZEND_METHOD(FireBird_Statement, set_fetch_flags);
 ZEND_METHOD(FireBird_Statement, execute);
 ZEND_METHOD(FireBird_Statement, close_cursor);
 ZEND_METHOD(FireBird_Statement, free);
@@ -300,6 +303,7 @@ ZEND_METHOD(FireBird_Statement, get_statistics);
 ZEND_METHOD(FireBird_Statement, set_name);
 ZEND_METHOD(FireBird_Scrollable_Cursor, __construct);
 ZEND_METHOD(FireBird_Scrollable_Cursor, execute);
+ZEND_METHOD(FireBird_Scrollable_Cursor, set_fetch_flags);
 ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_next);
 ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_prior);
 ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_first);
@@ -387,6 +391,7 @@ static const zend_function_entry class_FireBird_Statement_methods[] = {
 	ZEND_ME(FireBird_Statement, fetch_object, arginfo_class_FireBird_Statement_fetch_object, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, fetch_array, arginfo_class_FireBird_Statement_fetch_array, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, fetch_row, arginfo_class_FireBird_Statement_fetch_row, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Statement, set_fetch_flags, arginfo_class_FireBird_Statement_set_fetch_flags, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, execute, arginfo_class_FireBird_Statement_execute, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, close_cursor, arginfo_class_FireBird_Statement_close_cursor, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, free, arginfo_class_FireBird_Statement_free, ZEND_ACC_PUBLIC)
@@ -400,6 +405,7 @@ static const zend_function_entry class_FireBird_Statement_methods[] = {
 static const zend_function_entry class_FireBird_Scrollable_Cursor_methods[] = {
 	ZEND_ME(FireBird_Scrollable_Cursor, __construct, arginfo_class_FireBird_Scrollable_Cursor___construct, ZEND_ACC_PRIVATE)
 	ZEND_ME(FireBird_Scrollable_Cursor, execute, arginfo_class_FireBird_Scrollable_Cursor_execute, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable_Cursor, set_fetch_flags, arginfo_class_FireBird_Scrollable_Cursor_set_fetch_flags, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Scrollable_Cursor, fetch_next, arginfo_class_FireBird_Scrollable_Cursor_fetch_next, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Scrollable_Cursor, fetch_prior, arginfo_class_FireBird_Scrollable_Cursor_fetch_prior, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Scrollable_Cursor, fetch_first, arginfo_class_FireBird_Scrollable_Cursor_fetch_first, ZEND_ACC_PUBLIC)

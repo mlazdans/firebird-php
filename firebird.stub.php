@@ -341,9 +341,9 @@ class Statement
      * zone-less values in date.timezone, TIME values on today's date.
      * Errors throw Fb_Exception.
      *
-     * @see FETCH_BLOB_TEXT
+     * @see set_fetch_flags()
      * */
-    public function fetch_object(int $flags = 0): ?object { die; }
+    public function fetch_object(): ?object { die; }
 
     /**
      * Fetch row as associative array.
@@ -353,9 +353,9 @@ class Statement
      * zone-less values in date.timezone, TIME values on today's date.
      * Errors throw Fb_Exception.
      *
-     * @see FETCH_BLOB_TEXT
+     * @see set_fetch_flags()
      * */
-    public function fetch_array(int $flags = 0): ?array { die; }
+    public function fetch_array(): ?array { die; }
 
     /**
      * Fetch row as indexed array.
@@ -365,9 +365,17 @@ class Statement
      * zone-less values in date.timezone, TIME values on today's date.
      * Errors throw Fb_Exception.
      *
+     * @see set_fetch_flags()
+     * */
+    public function fetch_row(): ?array { die; }
+
+    /**
+     * Flags for subsequent fetch calls, replaces previous ones.
+     *
      * @see FETCH_BLOB_TEXT
      * */
-    public function fetch_row(int $flags = 0): ?array { die; }
+    public function set_fetch_flags(int $flags): static { die; }
+
     /**
      * IStatement::execute() / openCursor() in the given transaction. Rows
      * fetched afterwards belong to it.
@@ -418,7 +426,7 @@ class Statement
  *
  * TODO: fetch_row/fetch_array style
  *
- * @see FETCH_BLOB_TEXT for $flags
+ * @see set_fetch_flags()
  */
 class Scrollable_Cursor
 {
@@ -432,14 +440,17 @@ class Scrollable_Cursor
      */
     public function execute(Transaction $tr, mixed ...$bind_args): void { die; }
 
-    public function fetch_next(int $flags = 0): ?object { die; }
-    public function fetch_prior(int $flags = 0): ?object { die; }
-    public function fetch_first(int $flags = 0): ?object { die; }
-    public function fetch_last(int $flags = 0): ?object { die; }
+    /** @see Statement::set_fetch_flags() */
+    public function set_fetch_flags(int $flags): static { die; }
+
+    public function fetch_next(): ?object { die; }
+    public function fetch_prior(): ?object { die; }
+    public function fetch_first(): ?object { die; }
+    public function fetch_last(): ?object { die; }
 
     /** 1-based, negative counts from the end, 0 positions before the first row */
-    public function fetch_absolute(int $position, int $flags = 0): ?object { die; }
-    public function fetch_relative(int $offset, int $flags = 0): ?object { die; }
+    public function fetch_absolute(int $position): ?object { die; }
+    public function fetch_relative(int $offset): ?object { die; }
 
     public function is_bof(): bool { die; }
     public function is_eof(): bool { die; }

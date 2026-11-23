@@ -268,9 +268,9 @@ function run_tests(\FireBird\Transaction $t, array $select_tests): array|false
     foreach($select_tests as $i=>[$test_name, $sql, $bind_args, $fetch_flags]) {
         $test_results = [];
         printf("%s\n", str_pad("$test_name ", 79, "-", STR_PAD_RIGHT));
-        if($s = $t->query($sql, ...$bind_args)) {
+        if($s = $t->query($sql, ...$bind_args)->set_fetch_flags($fetch_flags)) {
             print "Query OK\n";
-            while($r = $s->fetch_object($fetch_flags)) {
+            while($r = $s->fetch_object()) {
                 print "Row data ";
                 var_bin($r);
                 $test_results[] = $r;
@@ -375,16 +375,16 @@ function execute_immediate_bulk(\FireBird\Transaction $t, array $queries, bool $
     }
 }
 
-function fetch_and_print(\FireBird\Statement $q, int $flags = 0): void
+function fetch_and_print(\FireBird\Statement $q): void
 {
-    while($r = $q->fetch_object($flags)) {
+    while($r = $q->fetch_object()) {
         var_bin($r);
     }
 }
 
 function query_and_fetch_and_print(\FireBird\Transaction $t, string $sql, int $flags = 0): void
 {
-    fetch_and_print($t->query($sql), $flags);
+    fetch_and_print($t->query($sql)->set_fetch_flags($flags));
 }
 
 function hl(?string $msg = null): void
@@ -513,9 +513,9 @@ function array2sql_parts(array $data): array
     return [...fields2sql_parts(array_keys($data)), $data];
 }
 
-function dump_rows(\FireBird\Statement $q, int $flags = 0): void
+function dump_rows(\FireBird\Statement $q): void
 {
-    while ($row = $q->fetch_array($flags)) {
+    while ($row = $q->fetch_array()) {
         var_dump($row);
     }
 }
@@ -524,7 +524,7 @@ function dump_table_rows(\FireBird\Transaction $t, string $table, int $flags = 0
 {
     $sql = sprintf('SELECT * FROM "%s"', $table);
 
-    dump_rows($t->query($sql), $flags);
+    dump_rows($t->query($sql)->set_fetch_flags($flags));
 }
 
 function die2(string $msg)

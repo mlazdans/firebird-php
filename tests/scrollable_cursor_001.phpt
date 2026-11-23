@@ -70,8 +70,8 @@ t("update returning", fn() => v((function() use ($t) { $x = $t->open_scrollable_
 t("insert values returning", fn() => v($t->open_scrollable_cursor("INSERT INTO S (ID) VALUES (9) RETURNING ID")->fetch_next()));
 t("execute procedure", fn() => v($t->open_scrollable_cursor("EXECUTE PROCEDURE P(1)")->fetch_next()));
 t("plain insert", fn() => v($t->open_scrollable_cursor("INSERT INTO S (ID) VALUES (10)")->fetch_next()));
-t("blob text", fn() => v($t->open_scrollable_cursor("SELECT B FROM S ORDER BY ID")->fetch_last(\FireBird\FETCH_BLOB_TEXT)));
-t("blob after prior", fn() => v((function() use ($t) { $x = $t->open_scrollable_cursor("SELECT B FROM S ORDER BY ID"); $x->fetch_last(); return $x->fetch_prior(\FireBird\FETCH_BLOB_TEXT); })()));
+t("blob text", fn() => v($t->open_scrollable_cursor("SELECT B FROM S ORDER BY ID")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT)->fetch_last()));
+t("blob after prior", fn() => v((function() use ($t) { $x = $t->open_scrollable_cursor("SELECT B FROM S ORDER BY ID")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT); $x->fetch_last(); return $x->fetch_prior(); })()));
 t("wrong db tr", fn() => v((function() use ($p) { $t2 = init_tmp_db()->start_transaction(); $p->execute($t2, 1); return null; })()));
 t("new direct", fn() => new Scrollable_Cursor);
 $t->rollback();

@@ -52,9 +52,9 @@ require_once('functions.inc');
     $printer = function() use ($args) {
         $db = \FireBird\Database::connect($args);
         $t = $db->start_transaction();
-        $q = $t->query("SELECT BLOB_1 FROM TEST_001");
+        $q = $t->query("SELECT BLOB_1 FROM TEST_001")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT);
 
-        fetch_and_print($q, \FireBird\FETCH_BLOB_TEXT);
+        fetch_and_print($q);
 
         $q->free();
         $t->commit();

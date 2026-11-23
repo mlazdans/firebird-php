@@ -624,11 +624,11 @@ int fbu_statement_fetch_next(size_t dbh, size_t sth, int *istatus)
     fbu_ex_wrap_end();
 }
 
-int fbu_statement_output_buffer_to_array(size_t dbh, size_t sth, int flags, HashTable **ht)
+int fbu_statement_output_buffer_to_array(size_t dbh, size_t sth, fbp_row_shape shape, int flags, HashTable **ht)
 {
     FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);
     fbu_ex_wrap_start();
-        get_db(dbh)->get_statement(sth)->output_buffer_to_array(flags, ht);
+        get_db(dbh)->get_statement(sth)->output_buffer_to_array(shape, flags, ht);
     fbu_ex_wrap_end();
 }
 

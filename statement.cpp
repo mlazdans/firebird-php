@@ -51,34 +51,53 @@ PHP_METHOD(FireBird_Statement, __construct)
 {
 }
 
-static void _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAMETERS, int return_type)
+static void _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAMETERS, fbp_row_shape shape)
 {
-    zend_long flags = 0;
+    ZEND_PARSE_PARAMETERS_NONE();
 
-    ZEND_PARSE_PARAMETERS_START(0, 1)
-        Z_PARAM_OPTIONAL
+    FireBird_Statement_fetch(ZEND_THIS, shape, return_value);
+}
+
+// Shared by Statement and Scrollable_Cursor
+static void _FireBird_Statement_set_fetch_flags(INTERNAL_FUNCTION_PARAMETERS)
+{
+    zend_long flags;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_LONG(flags)
     ZEND_PARSE_PARAMETERS_END();
 
-    // The row shape comes from the method, never from caller-supplied bits
-    flags &= ~(zend_long)(FBP_FETCH_INDEXED | FBP_FETCH_HASHED);
+    if (flags & ~(zend_long)FBP_FETCH_PUBLIC) {
+        const char *space;
+        const char *class_name = get_active_class_name(&space);
+        FBU_THROW(FireBird_Fb_Value_Exception_ce, "%s%s%s(): Argument #1 ($flags) contains unknown flags",
+            class_name, space, get_active_function_name());
+        RETURN_THROWS();
+    }
 
-    FireBird_Statement_fetch(ZEND_THIS, (int)flags | return_type, return_value);
+    get_firebird_stmt_from_zval(ZEND_THIS)->fetch_flags = (int)flags;
+
+    RETURN_COPY(ZEND_THIS);
+}
+
+PHP_METHOD(FireBird_Statement, set_fetch_flags)
+{
+    _FireBird_Statement_set_fetch_flags(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
 
 PHP_METHOD(FireBird_Statement, fetch_row)
 {
-    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_FETCH_INDEXED);
+    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_ROW_INDEXED);
 }
 
 PHP_METHOD(FireBird_Statement, fetch_array)
 {
-    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_FETCH_HASHED);
+    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_ROW_HASHED);
 }
 
 PHP_METHOD(FireBird_Statement, fetch_object)
 {
-    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_FETCH_HASHED);
+    _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_ROW_HASHED);
 
     if (Z_TYPE_P(return_value) == IS_ARRAY) {
         convert_to_object(return_value);
@@ -373,8 +392,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, execute)
     }
 }
 
-static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_long position, zend_long flags,
-    zval *return_value)
+static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_long position, zval *return_value)
 {
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
     HashTable *ht = NULL;
@@ -388,8 +406,6 @@ static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_lo
         RETURN_THROWS();
     }
 
-    flags &= ~(zend_long)(FBP_FETCH_INDEXED | FBP_FETCH_HASHED);
-
     if (fbu_statement_fetch_scroll(stmt->dbh, stmt->sth, direction, (int)position, &istatus)) {
         RETURN_THROWS();
     }
@@ -398,7 +414,7 @@ static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_lo
         RETURN_NULL();
     }
 
-    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, (int)flags | FBP_FETCH_HASHED, &ht)) {
+    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, FBP_ROW_HASHED, stmt->fetch_flags, &ht)) {
         RETURN_THROWS();
     }
 
@@ -408,27 +424,25 @@ static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_lo
 
 static void _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAMETERS, int direction)
 {
-    zend_long flags = 0;
+    ZEND_PARSE_PARAMETERS_NONE();
 
-    ZEND_PARSE_PARAMETERS_START(0, 1)
-        Z_PARAM_OPTIONAL
-        Z_PARAM_LONG(flags)
-    ZEND_PARSE_PARAMETERS_END();
-
-    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, 0, flags, return_value);
+    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, 0, return_value);
 }
 
 static void _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, int direction)
 {
-    zend_long position, flags = 0;
+    zend_long position;
 
-    ZEND_PARSE_PARAMETERS_START(1, 2)
+    ZEND_PARSE_PARAMETERS_START(1, 1)
         Z_PARAM_LONG(position)
-        Z_PARAM_OPTIONAL
-        Z_PARAM_LONG(flags)
     ZEND_PARSE_PARAMETERS_END();
 
-    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, position, flags, return_value);
+    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, position, return_value);
+}
+
+PHP_METHOD(FireBird_Scrollable_Cursor, set_fetch_flags)
+{
+    _FireBird_Statement_set_fetch_flags(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
 
 PHP_METHOD(FireBird_Scrollable_Cursor, fetch_next)
@@ -526,7 +540,7 @@ void register_FireBird_Scrollable_Cursor_object_handlers()
     FireBird_Scrollable_Cursor_object_handlers.get_gc = FireBird_Statement_get_gc;
 }
 
-void FireBird_Statement_fetch(zval *self, int flags, zval *return_value)
+void FireBird_Statement_fetch(zval *self, fbp_row_shape shape, zval *return_value)
 {
     HashTable *ht = NULL;
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
@@ -542,7 +556,7 @@ void FireBird_Statement_fetch(zval *self, int flags, zval *return_value)
         RETURN_NULL();
     }
 
-    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, flags, &ht)) {
+    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, shape, stmt->fetch_flags, &ht)) {
         RETURN_THROWS();
     }
 

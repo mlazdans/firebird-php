@@ -29,8 +29,8 @@ require_once('functions.inc');
     query_bulk($t, $queries);
 
     $t->start();
-    $q = $t->query("SELECT BLOB_1, DECFLOAT_16, DECFLOAT_34, BOOL_1 FROM $table");
-    fetch_and_print($q, \FireBird\FETCH_BLOB_TEXT);
+    $q = $t->query("SELECT BLOB_1, DECFLOAT_16, DECFLOAT_34, BOOL_1 FROM $table")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT);
+    fetch_and_print($q);
 })();
 
 ?>

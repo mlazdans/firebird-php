@@ -30,8 +30,8 @@ require_once('functions.inc');
     $b->close();
     $t->query("INSERT INTO B (ID, B) VALUES (3, ?)", $b->id());
 
-    $q = $t->query("SELECT ID, B FROM B ORDER BY ID");
-    while ($r = $q->fetch_row(\FireBird\FETCH_BLOB_TEXT)) {
+    $q = $t->query("SELECT ID, B FROM B ORDER BY ID")->set_fetch_flags(\FireBird\FETCH_BLOB_TEXT);
+    while ($r = $q->fetch_row()) {
         printf("%d: %d %s\n", $r[0], strlen($r[1]), $r[1] === $data ? "equal" : "DIFFERENT");
     }
 
