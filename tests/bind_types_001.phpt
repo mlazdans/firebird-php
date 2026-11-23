@@ -85,7 +85,7 @@ function try_bind(\FireBird\Transaction $t, string $sql, mixed ...$args): void
     $t->commit();
 })();
 ?>
---EXPECTF--
+--EXPECT--
 --- NUMERIC(9,2)
 string(4) "1.23"
 string(4) "1.24"
@@ -126,11 +126,32 @@ string(31) "2025-07-01 12:00:00.0000 +05:30"
 string(31) "2025-07-01 12:00:00.0000 -03:00"
 string(31) "2025-07-01 12:00:00.0000 +03:00"
 string(36) "2025-07-01 12:00:00.0000 Europe/Riga"
-FireBird\Fb_Value_Exception: Argument 1: type mismatch 'int' to SQL type 'TIMESTAMP WITH TIME ZONE'
+string(31) "0001-01-01 00:00:00.0000 +00:00"
 string(20) "13:45:59.0000 +02:00"
-FireBird\Fb_Value_Exception: Argument 1: type mismatch 'int' to SQL type 'TIME'
-FireBird\Fb_Value_Exception: Argument 1: type mismatch 'int' to SQL type 'DATE'
-FireBird\Fb_Value_Exception: Argument 1: type mismatch 'int' to SQL type 'TIMESTAMP'
+object(DateTime)#8 (3) {
+  ["date"]=>
+  string(26) "2026-11-23 00:00:00.000000"
+  ["timezone_type"]=>
+  int(3)
+  ["timezone"]=>
+  string(11) "Europe/Riga"
+}
+object(DateTime)#7 (3) {
+  ["date"]=>
+  string(26) "0001-01-01 00:00:00.000000"
+  ["timezone_type"]=>
+  int(3)
+  ["timezone"]=>
+  string(11) "Europe/Riga"
+}
+object(DateTime)#9 (3) {
+  ["date"]=>
+  string(26) "0001-01-01 00:00:00.000000"
+  ["timezone_type"]=>
+  int(3)
+  ["timezone"]=>
+  string(11) "Europe/Riga"
+}
 --- DateTime objects
 string(41) "2025-07-01 12:00:00.5000 America/New_York"
 --- bound variables are not modified
