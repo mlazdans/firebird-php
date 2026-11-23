@@ -56,32 +56,6 @@ function out_result(\FireBird\Statement $result, string $table_name = "")
     echo "---\n";
 }
 
-// function print_error(string $cat): void
-// {
-//     hl();
-//     if(isset($o->errors)){
-//         printf("ERROR [$cat]:[$o->sqlstate] $o->error_file:$o->error_lineno\n");
-//         if(!Config::$skip_ext_error && isset($o->ext_error_line)) {
-//             print "at $o->ext_error_line\n";
-//         }
-
-//         foreach($o->errors as $i=>$e) {
-//             printf("$i: $e->error_code_long ($e->error_code) $e->error_msg\n");
-//         }
-//     } else {
-//         printf("ERROR [$cat] -no error information-\n");
-//     }
-//     hl();
-// }
-
-// function print_error_and_die(string $cat): never
-// {
-//     print_error($cat);
-//     // debug_print_backtrace();
-//     // print "===============================================================================\n";
-//     die;
-// }
-
 function load_file_or_die(string $path): string
 {
     if (!is_file($path)) die2("ERROR: file not found $path");
@@ -239,61 +213,6 @@ function results_equal(array $test_result1, array $test_result2): bool
 
     return array_udiff($test_result1, $test_result2, $f) == [];
 }
-
-// function query_or_error(\FireBird\Transaction $t, string $sql, ...$bind_args): \FireBird\Statement|false
-// {
-//     if(false === ($s = $t->query($sql, ...$bind_args))){
-//         print_error("query", $t);
-//         print_r(date_get_last_errors());
-//     }
-//     return $s;
-// }
-
-// function execute_immediate_or_error(\FireBird\Transaction $t, string $sql): bool
-// {
-//     if(false === $t->execute($sql)){
-//         print_error("execute_immediate", $t);
-//         print "Query: $sql\n";
-//         return false;
-//     }
-//     return true;
-// }
-
-// function execute_immediate_or_die(\FireBird\Transaction $t, string $sql, ...$bind_args): bool
-// {
-//     if($s = execute_immediate_or_error($t, $sql, ...$bind_args)) {
-//         return $s;
-//     } else {
-//         die;
-//     }
-// }
-
-// function query_or_die(\FireBird\Transaction $t, string $sql, ...$bind_args): \FireBird\Statement
-// {
-//     if($s = query_or_error($t, $sql, ...$bind_args)) {
-//         return $s;
-//     } else {
-//         print_r($sql);
-//         die;
-//     }
-// }
-
-// function prepare_or_error(\FireBird\Transaction $t, string $sql): \FireBird\Statement|false
-// {
-//     if(false === ($s = $t->prepare($sql))){
-//         print_error("prepare", $t);
-//     }
-//     return $s;
-// }
-
-// function prepare_or_die(\FireBird\Transaction $t, string $sql): \FireBird\Statement
-// {
-//     if($s = prepare_or_error($t, $sql)) {
-//         return $s;
-//     } else {
-//         die;
-//     }
-// }
 
 function query_bulk(\FireBird\Transaction $t, array $queries): void
 {

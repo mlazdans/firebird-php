@@ -15,7 +15,6 @@ require_once('functions.inc');
     $db = init_tmp_db(charset: "NONE");
 
     $t = $db->new_transaction();
-    // $t = $db->start_transaction() or print_error_and_die("transaction", $conn);
     $t->execute("SET TRANSACTION");
 
     $t->execute(
@@ -151,7 +150,6 @@ require_once('functions.inc');
             echo " in:  $v_varchar\n";
             echo " out: $row->V_VARCHAR\n";
         }
-        // $sel->close() or print_error_and_die("close", $sel);
     }/* for($iter)*/
 
     echo "select\n";
@@ -218,7 +216,6 @@ require_once('functions.inc');
         $test_f = function(\FireBird\Transaction $t, string $msg, string $sql, ...$bind_args) {
             $sel = $t->query($sql, ...$bind_args);
             if(!$sel->fetch_row())echo "$msg\n";
-            // $sel->close() or print_error_and_die("close", $sel);
         };
 
         /* test all types */
@@ -256,46 +253,20 @@ require_once('functions.inc');
 
     $query->execute($t, $low_border, $high_border);
     out_result($query, "test6");
-    // $query->free() or print_error_and_die("free", $query);
 
     $low_border = 0;
     $high_border = 4;
     $query->execute($t, $low_border, $high_border);
     out_result($query, "test6");
-    // $query->free() or print_error_and_die("free", $query);
 
     // TODO: Mismatched types
-    // $query->execute("5", 7.499) or print_error_and_die("execute", $query);
+    $query->execute($t, "5", 7.499);
+    out_result($query, "test6");
+
     $query->execute($t, 5, 7);
     out_result($query, "test6");
 
     $query->free();
-
-    /* test execute procedure */
-    // Disabled ill pattern
-    /*
-    $query = prepare_or_die($t, "execute procedure add1(?)");
-
-    // XXX: collecting execute results on same query does not makes sense.
-    // Code below only works only because of some bug / feature of php-firebird.
-    // Repeated ibase_execute() call will just close already opened cursor,
-    // except for procedures
-
-    // $res = array();
-    // for ($i = 0; $i < 10; $i++) {
-    //     $res[] = ibase_execute($query,$i);
-    // }
-    // ibase_free_query($query);
-    // foreach ($res as $r) {
-    //     out_result($r, "proc add1");
-    //     ibase_free_result($r);
-    // }
-
-    for ($i = 0; $i < 10; $i++) {
-        $query->execute($i) or print_error_and_die("execute", $query);
-        out_result($query, "proc add1", false); // EXECUTE PROCEDURE has no cursor, so nothing to close
-    }
-    */
 
     $t->commit();
 

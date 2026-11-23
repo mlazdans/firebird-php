@@ -33,4 +33,9 @@ prepare and exec select
 						6				
 						7				
 ---
+--- test6 ---
+						5				
+						6				
+						7				
+---
 end of test

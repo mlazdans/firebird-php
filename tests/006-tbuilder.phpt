@@ -123,16 +123,8 @@ require_once('functions.inc');
         [$ro, $limbo, $ac, $nau, $iso, $wait] = $builders[$i];
         $b = (new \FireBird\Transaction_Builder)->read_only($ro)->ignore_limbo($limbo)->auto_commit($ac)->no_auto_undo($nau)->$iso()->wait($wait);
         $t1 = $db->start_transaction($b);
-        if(!$t1) {
-            $b->dump_state();
-            print_error_and_die("start t1", $t1);
-        }
-        $q = $t1->query('SELECT * FROM MON$TRANSACTIONS WHERE MON$TRANSACTION_ID = CURRENT_TRANSACTION') or print_error_and_die("query", $t1);
+        $q = $t1->query('SELECT * FROM MON$TRANSACTIONS WHERE MON$TRANSACTION_ID = CURRENT_TRANSACTION');
         $row = $q->fetch_array();
-
-        if(false === $row) {
-            print_error_and_die("fetch", $q);
-        }
 
         unstrip_fb_specials($row);
 
