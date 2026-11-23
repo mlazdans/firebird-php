@@ -14,6 +14,30 @@ namespace FireBird;
 const FETCH_BLOB_TEXT = UNKNOWN;
 
 /**
+ * fetch DATE, TIME and TIMESTAMP as int ticks, Firebird's native resolution:
+ * 1/10000 s since 0001-01-01 00:00 (TIME: since midnight).
+ * WITH TIME ZONE types give UTC ticks, the zone is dropped.
+ * Binding an int to a date/time parameter takes the same ticks (UTC for WITH TIME ZONE, stored with zone +00:00).
+ * @var int
+ * @cvalue FBP_FETCH_DATETIME_TICKS
+ */
+const FETCH_DATETIME_TICKS = UNKNOWN;
+
+/**
+ * @see FETCH_DATETIME_TICKS
+ * @var int
+ * @cvalue FBP_TICKS_PER_SECOND
+ */
+const TICKS_PER_SECOND = UNKNOWN;
+
+/**
+ * @see FETCH_DATETIME_TICKS
+ * @var int
+ * @cvalue FBP_TICKS_PER_DAY
+ */
+const TICKS_PER_DAY = UNKNOWN;
+
+/**
  * Option to check if Used Blob->type is segmented.
  * @see Blob::$type
  * @var int
@@ -373,6 +397,7 @@ class Statement
      * Flags for subsequent fetch calls, replaces previous ones.
      *
      * @see FETCH_BLOB_TEXT
+     * @see FETCH_DATETIME_TICKS
      * */
     public function set_fetch_flags(int $flags): static { die; }
 

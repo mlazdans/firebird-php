@@ -10,8 +10,16 @@
 #include "../firebird_php.hpp"
 
 // Fetch flags, set from PHP via set_fetch_flags()
-#define FBP_FETCH_BLOB_TEXT (1<<0)
-#define FBP_FETCH_PUBLIC    (FBP_FETCH_BLOB_TEXT)
+#define FBP_FETCH_BLOB_TEXT      (1<<0)
+#define FBP_FETCH_DATETIME_TICKS (1<<1)
+#define FBP_FETCH_PUBLIC         (FBP_FETCH_BLOB_TEXT | FBP_FETCH_DATETIME_TICKS)
+
+// Firebird's own ticks (NoThrowTimeStamp::timeStampToTicks): 1/10000 s since 0001-01-01
+#define FBP_TICKS_PER_SECOND ISC_TIME_SECONDS_PRECISION
+#define FBP_TICKS_PER_DAY    (86400LL * FBP_TICKS_PER_SECOND)
+#define FBP_TICKS_MIN_DATE   (-678575) // 0001-01-01 as ISC_DATE
+#define FBP_TICKS_MAX_DATE   2973483   // 9999-12-31 as ISC_DATE
+#define FBP_ZONE_OFFSET_0    1439      // +00:00: Firebird stores offset zones as minutes + 1439
 
 // Row shape, chosen by the fetch method
 typedef enum {

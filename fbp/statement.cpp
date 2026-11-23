@@ -402,14 +402,57 @@ void Statement::bind(size_t trh, zval *b_vars, unsigned int num_bind_args)
     }
 } // bind
 
-// Binds a string (any format strtotime() understands, including fractions and
-// zones) or a DateTimeInterface.
+// Binds ticks (int), a string (any format strtotime() understands, including
+// fractions and zones) or a DateTimeInterface.
 void Statement::bind_datetime(zval *b_var, unsigned argn, const firebird_var &var,
     unsigned char *sqldata, const char *type_named)
 {
     auto util = master->getUtilInterface();
     const auto sqltype = var.type;
     const bool has_date = sqltype == SQL_TYPE_DATE || sqltype == SQL_TIMESTAMP || sqltype == SQL_TIMESTAMP_TZ;
+
+    // Ticks, as fetched with FBP_FETCH_DATETIME_TICKS. WITH TIME ZONE types take UTC ticks.
+    if (Z_TYPE_P(b_var) == IS_LONG) {
+        const zend_long ticks = Z_LVAL_P(b_var);
+        const zend_long max = has_date
+            ? (zend_long)(FBP_TICKS_MAX_DATE - FBP_TICKS_MIN_DATE + 1) * FBP_TICKS_PER_DAY
+            : FBP_TICKS_PER_DAY;
+
+        if (ticks < 0 || ticks >= max) {
+            throw Php_Firebird_Exception(FireBird_Fb_Value_Exception_ce,
+                fmt("Argument %u: ticks " ZEND_LONG_FMT " out of range for %s", argn, ticks, type_named));
+        }
+
+        // DATE drops the time part, like CAST(TIMESTAMP AS DATE)
+        const ISC_DATE date = (ISC_DATE)(ticks / FBP_TICKS_PER_DAY) + FBP_TICKS_MIN_DATE;
+        const ISC_TIME time = (ISC_TIME)(ticks % FBP_TICKS_PER_DAY);
+
+        switch (sqltype) {
+            case SQL_TYPE_DATE:
+                *reinterpret_cast<ISC_DATE*>(sqldata) = date;
+                break;
+            case SQL_TYPE_TIME:
+                *reinterpret_cast<ISC_TIME*>(sqldata) = time;
+                break;
+            case SQL_TIME_TZ: {
+                auto tz = reinterpret_cast<ISC_TIME_TZ*>(sqldata);
+                tz->utc_time = time;
+                tz->time_zone = FBP_ZONE_OFFSET_0;
+            } break;
+            case SQL_TIMESTAMP: {
+                auto ts = reinterpret_cast<ISC_TIMESTAMP*>(sqldata);
+                ts->timestamp_date = date;
+                ts->timestamp_time = time;
+            } break;
+            case SQL_TIMESTAMP_TZ: {
+                auto tz = reinterpret_cast<ISC_TIMESTAMP_TZ*>(sqldata);
+                tz->utc_timestamp.timestamp_date = date;
+                tz->utc_timestamp.timestamp_time = time;
+                tz->time_zone = FBP_ZONE_OFFSET_0;
+            } break;
+        }
+        return;
+    }
 
     zval dateo;
     ZVAL_UNDEF(&dateo);
@@ -774,22 +817,43 @@ _sql_long:
             return SUCCESS;
 
         case SQL_TYPE_DATE:
+            if (flags & FBP_FETCH_DATETIME_TICKS) {
+                ZVAL_LONG(val, (zend_long)(*(ISC_DATE *)data - FBP_TICKS_MIN_DATE) * FBP_TICKS_PER_DAY);
+                return SUCCESS;
+            }
             util->decodeDate(*(ISC_DATE *)data, &y, &mo, &d);
             break;
         case SQL_TYPE_TIME:
+            if (flags & FBP_FETCH_DATETIME_TICKS) {
+                ZVAL_LONG(val, *(ISC_TIME *)data);
+                return SUCCESS;
+            }
             util->decodeTime(*(ISC_TIME *)data, &h, &mi, &sec, &frac);
             break;
         case SQL_TIME_TZ:
+            if (flags & FBP_FETCH_DATETIME_TICKS) {
+                ZVAL_LONG(val, ((ISC_TIME_TZ *)data)->utc_time);
+                return SUCCESS;
+            }
             util->decodeTimeTz(&st, (ISC_TIME_TZ *)data, &h, &mi, &sec, &frac, sizeof(zone), zone);
             zone_id = ((ISC_TIME_TZ *)data)->time_zone;
             break;
         case SQL_TIMESTAMP: {
             ISC_TIMESTAMP *ts = (ISC_TIMESTAMP *) data;
+            if (flags & FBP_FETCH_DATETIME_TICKS) {
+                ZVAL_LONG(val, (zend_long)(ts->timestamp_date - FBP_TICKS_MIN_DATE) * FBP_TICKS_PER_DAY + ts->timestamp_time);
+                return SUCCESS;
+            }
             util->decodeDate(ts->timestamp_date, &y, &mo, &d);
             util->decodeTime(ts->timestamp_time, &h, &mi, &sec, &frac);
         } break;
         case SQL_TIMESTAMP_TZ: {
             ISC_TIMESTAMP_TZ *ts = (ISC_TIMESTAMP_TZ *) data;
+            if (flags & FBP_FETCH_DATETIME_TICKS) {
+                ZVAL_LONG(val, (zend_long)(ts->utc_timestamp.timestamp_date - FBP_TICKS_MIN_DATE) * FBP_TICKS_PER_DAY
+                    + ts->utc_timestamp.timestamp_time);
+                return SUCCESS;
+            }
             // The stored instant is UTC already; the decoded fields are zone-local
             epoch = fb_to_epoch(ts->utc_timestamp.timestamp_date, ts->utc_timestamp.timestamp_time);
             util->decodeTimeStampTz(&st, ts, &y, &mo, &d, &h, &mi, &sec, &frac, sizeof(zone), zone);
