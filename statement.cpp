@@ -233,6 +233,43 @@ PHP_METHOD(FireBird_Statement, create_batch)
     }
 }
 
+PHP_METHOD(FireBird_Statement, set_timeout)
+{
+    zend_long ms;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_LONG(ms)
+    ZEND_PARSE_PARAMETERS_END();
+
+    if (ms < 0 || ms > UINT_MAX) {
+        const char *space;
+        const char *class_name = get_active_class_name(&space);
+        FBU_THROW(FireBird_Fb_Value_Exception_ce, "%s%s%s(): Argument #1 ($ms) must be between 0 and %u",
+            class_name, space, get_active_function_name(), UINT_MAX);
+        RETURN_THROWS();
+    }
+
+    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
+
+    if (fbu_statement_set_timeout(stmt->dbh, stmt->sth, (unsigned)ms)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Statement, get_timeout)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
+    unsigned ms;
+
+    if (fbu_statement_get_timeout(stmt->dbh, stmt->sth, &ms)) {
+        RETURN_THROWS();
+    }
+
+    RETURN_LONG(ms);
+}
+
 PHP_METHOD(FireBird_Statement, get_var_info_in)
 {
     zend_long index;

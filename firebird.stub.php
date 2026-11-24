@@ -437,6 +437,19 @@ class Statement
     public function get_plan(bool $detailed = true): string { die; }
 
     /**
+     * Cancel later executions of this statement that run longer than $ms milliseconds.
+     * 0 means no limit of its own. The connection or server limit still applies.
+     * @throws Fb_Exception
+     */
+    public function set_timeout(int $ms): void { die; }
+
+    /**
+     * Timeout set with set_timeout(), in milliseconds. 0 if none.
+     * @throws Fb_Exception
+     */
+    public function get_timeout(): int { die; }
+
+    /**
      * IStatement::createBatch(). Unset Batch_Args properties keep Firebird defaults.
      * @throws Fb_Exception
      */

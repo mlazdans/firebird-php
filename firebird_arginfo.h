@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: bf1f9e58a15858bd1bdc3c53b1b1ed96f2b47efa */
+ * Stub hash: aab4c2665333b0af47c3dab8ca99d420481e4cc1 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -144,6 +144,12 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_get_plan, 0, 0, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, detailed, _IS_BOOL, 0, "true")
 ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_timeout, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, ms, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Statement_get_timeout arginfo_FireBird_get_client_major_version
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statement_create_batch, 0, 0, FireBird\\Batch, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, args, FireBird\\Batch_Args, 1, "null")
@@ -327,6 +333,8 @@ ZEND_METHOD(FireBird_Statement, get_var_info_in);
 ZEND_METHOD(FireBird_Statement, get_var_info_out);
 ZEND_METHOD(FireBird_Statement, get_statistics);
 ZEND_METHOD(FireBird_Statement, get_plan);
+ZEND_METHOD(FireBird_Statement, set_timeout);
+ZEND_METHOD(FireBird_Statement, get_timeout);
 ZEND_METHOD(FireBird_Statement, create_batch);
 ZEND_METHOD(FireBird_Statement, set_name);
 ZEND_METHOD(FireBird_Batch, __construct);
@@ -433,6 +441,8 @@ static const zend_function_entry class_FireBird_Statement_methods[] = {
 	ZEND_ME(FireBird_Statement, get_var_info_out, arginfo_class_FireBird_Statement_get_var_info_out, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_statistics, arginfo_class_FireBird_Statement_get_statistics, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, get_plan, arginfo_class_FireBird_Statement_get_plan, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Statement, set_timeout, arginfo_class_FireBird_Statement_set_timeout, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Statement, get_timeout, arginfo_class_FireBird_Statement_get_timeout, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, create_batch, arginfo_class_FireBird_Statement_create_batch, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Statement, set_name, arginfo_class_FireBird_Statement_set_name, ZEND_ACC_PUBLIC)
 	ZEND_FE_END

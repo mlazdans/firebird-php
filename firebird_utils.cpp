@@ -721,6 +721,22 @@ int fbu_statement_get_plan(size_t dbh, size_t sth, bool detailed, zval *plan)
     fbu_ex_wrap_end();
 }
 
+int fbu_statement_set_timeout(size_t dbh, size_t sth, unsigned ms)
+{
+    FBDEBUG("%s(dbh=%zu, sth=%zu, ms=%u)", __func__, dbh, sth, ms);
+    fbu_ex_wrap_start();
+        get_db(dbh)->get_statement(sth)->set_timeout(ms);
+    fbu_ex_wrap_end();
+}
+
+int fbu_statement_get_timeout(size_t dbh, size_t sth, unsigned *ms)
+{
+    FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);
+    fbu_ex_wrap_start();
+        *ms = get_db(dbh)->get_statement(sth)->get_timeout();
+    fbu_ex_wrap_end();
+}
+
 int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, zval *var_info)
 {
     FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);

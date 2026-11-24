@@ -72,6 +72,8 @@ int fbu_statement_is_eof(size_t dbh, size_t sth, bool *result);
 int fbu_statement_record_count(size_t dbh, size_t sth, ISC_INT64 *count);
 int fbu_statement_get_statistics(size_t dbh, size_t sth, zval *stats);
 int fbu_statement_get_plan(size_t dbh, size_t sth, bool detailed, zval *plan);
+int fbu_statement_set_timeout(size_t dbh, size_t sth, unsigned ms);
+int fbu_statement_get_timeout(size_t dbh, size_t sth, unsigned *ms);
 int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, zval *var_info);
 
 int fbu_batch_init(size_t dbh, size_t sth, zval *args, size_t *bah);

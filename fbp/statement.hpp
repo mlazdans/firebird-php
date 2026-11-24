@@ -162,6 +162,8 @@ public:
     ISC_INT64 record_count();
     void get_statistics(zval *stats);
     void get_plan(bool detailed, zval *plan);
+    void set_timeout(unsigned ms);
+    unsigned get_timeout();
     void get_var_info(int in, zend_long index, zval *var_info);
 };
 

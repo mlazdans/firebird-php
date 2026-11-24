@@ -1097,6 +1097,16 @@ void Statement::get_plan(bool detailed, zval *plan)
     ZVAL_STRING(plan, text);
 }
 
+void Statement::set_timeout(unsigned ms)
+{
+    get()->setTimeout(&st, ms);
+}
+
+unsigned Statement::get_timeout()
+{
+    return get()->getTimeout(&st);
+}
+
 IStatement *Statement::get()
 {
     FBDEBUG("Statement::get()=%p", stmt);
