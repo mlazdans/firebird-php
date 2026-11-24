@@ -85,7 +85,7 @@ function try_bind(\FireBird\Transaction $t, string $sql, mixed ...$args): void
     $t->commit();
 })();
 ?>
---EXPECT--
+--EXPECTF--
 --- NUMERIC(9,2)
 string(4) "1.23"
 string(4) "1.24"
@@ -130,7 +130,7 @@ string(31) "0001-01-01 00:00:00.0000 +00:00"
 string(20) "13:45:59.0000 +02:00"
 object(DateTime)#8 (3) {
   ["date"]=>
-  string(26) "2026-11-23 00:00:00.000000"
+  string(26) "%s 00:00:00.000000"
   ["timezone_type"]=>
   int(3)
   ["timezone"]=>
