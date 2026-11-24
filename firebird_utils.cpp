@@ -478,6 +478,14 @@ int fbu_database_create(size_t dbh, zval *args)
     fbu_ex_wrap_end();
 }
 
+int fbu_database_ping(size_t dbh, bool *alive)
+{
+    FBDEBUG("%s(dbh=%zu)", __func__, dbh);
+    fbu_ex_wrap_start();
+        *alive = get_db(dbh)->ping();
+    fbu_ex_wrap_end();
+}
+
 int fbu_database_disconnect(size_t dbh)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);

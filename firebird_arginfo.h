@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: a6a1d93a39b387cfaa1f9dd1aae1724ecefd9f96 */
+ * Stub hash: 35f86038ec46b663ce543ad648c356833fe1c493 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -45,6 +45,9 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_get_info,
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_disconnect, 0, 0, IS_VOID, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_ping, 0, 0, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Database_drop arginfo_class_FireBird_Database_disconnect
@@ -199,10 +202,9 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_is_bof, 0, 0, _IS_BOOL, 0)
-ZEND_END_ARG_INFO()
+#define arginfo_class_FireBird_Scrollable_Cursor_is_bof arginfo_class_FireBird_Database_ping
 
-#define arginfo_class_FireBird_Scrollable_Cursor_is_eof arginfo_class_FireBird_Scrollable_Cursor_is_bof
+#define arginfo_class_FireBird_Scrollable_Cursor_is_eof arginfo_class_FireBird_Database_ping
 
 #define arginfo_class_FireBird_Scrollable_Cursor_count arginfo_FireBird_get_client_major_version
 
@@ -305,6 +307,7 @@ ZEND_METHOD(FireBird_Database, prepare_scrollable_cursor);
 ZEND_METHOD(FireBird_Database, new_transaction);
 ZEND_METHOD(FireBird_Database, get_info);
 ZEND_METHOD(FireBird_Database, disconnect);
+ZEND_METHOD(FireBird_Database, ping);
 ZEND_METHOD(FireBird_Database, drop);
 ZEND_METHOD(FireBird_Database, on_event);
 ZEND_METHOD(FireBird_Database, reconnect_transaction);
@@ -406,6 +409,7 @@ static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, new_transaction, arginfo_class_FireBird_Database_new_transaction, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, get_info, arginfo_class_FireBird_Database_get_info, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, disconnect, arginfo_class_FireBird_Database_disconnect, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database, ping, arginfo_class_FireBird_Database_ping, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, drop, arginfo_class_FireBird_Database_drop, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, on_event, arginfo_class_FireBird_Database_on_event, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, reconnect_transaction, arginfo_class_FireBird_Database_reconnect_transaction, ZEND_ACC_PUBLIC)

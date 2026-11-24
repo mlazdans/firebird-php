@@ -235,6 +235,11 @@ class Database
     public function disconnect(): void { die; }
 
     /**
+     * Round trip to the server. False if not connected or the connection is lost.
+     */
+    public function ping(): bool { die; }
+
+    /**
      * @throws Fb_Exception
      */
     public function drop(): void { die; }

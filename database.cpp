@@ -302,6 +302,24 @@ PHP_METHOD(FireBird_Database, disconnect)
     db->dbh = 0;
 }
 
+PHP_METHOD(FireBird_Database, ping)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
+    bool alive;
+
+    if (!db->dbh) {
+        RETURN_FALSE;
+    }
+
+    if (fbu_database_ping(db->dbh, &alive)) {
+        RETURN_THROWS();
+    }
+
+    RETURN_BOOL(alive);
+}
+
 PHP_METHOD(FireBird_Database, reconnect_transaction)
 {
     zend_long id;

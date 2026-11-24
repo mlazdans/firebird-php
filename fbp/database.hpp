@@ -43,6 +43,7 @@ public:
     void connect(zval *args);
     void create(zval *args);
     void disconnect();
+    bool ping();
     void drop();
     void execute_create(unsigned int len_sql, const char *sql);
 

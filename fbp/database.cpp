@@ -98,6 +98,18 @@ void Database::disconnect()
     release_limbo();
 }
 
+// False if not connected or the connection is lost
+bool Database::ping()
+{
+    if (!att) return false;
+    try {
+        att->ping(&st);
+    } catch (const FbException &) {
+        return false;
+    }
+    return true;
+}
+
 void Database::drop()
 {
     get();

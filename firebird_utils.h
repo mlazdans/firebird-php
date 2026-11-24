@@ -41,6 +41,7 @@ int fbu_database_init(size_t *dbh);
 int fbu_database_free(size_t dbh);
 int fbu_database_drop(size_t dbh);
 int fbu_database_disconnect(size_t dbh);
+int fbu_database_ping(size_t dbh, bool *alive);
 int fbu_database_connect(size_t dbh, zval *args);
 int fbu_database_create(size_t dbh, zval *args);
 int fbu_database_execute_create(size_t dbh, unsigned int len_sql, const char *sql);
