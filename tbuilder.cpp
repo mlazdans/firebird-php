@@ -32,6 +32,8 @@ static zend_object_handlers FireBird_Transaction_Builder_object_handlers;
 
 PHP_METHOD(FireBird_Transaction_Builder, __construct)
 {
+    ZEND_PARSE_PARAMETERS_NONE();
+
     tbuilder_update_isolation_mode(FBP_ISOLATION_CONCURRENCY);
     builder->lock_timeout = -1;
 }

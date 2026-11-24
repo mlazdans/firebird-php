@@ -206,10 +206,10 @@ class Database
     static public function execute_create(string $sql): Database { die; }
 
     /**
-     * Wrapper around (new Transaction($this))->start(?Transaction_Builder $tb = null);
+     * Wrapper around (new Transaction($this))->start(Transaction_Builder $tb = UNKNOWN);
      * @throws Fb_Exception
      */
-    public function start_transaction(?Transaction_Builder $tb = null): Transaction { die; }
+    public function start_transaction(Transaction_Builder $tb = UNKNOWN): Transaction { die; }
 
     public function prepare(Transaction $tr, string $sql): Statement { die; }
 
@@ -311,7 +311,7 @@ class Transaction
     public readonly Database $database;
 
     public function __construct(Database $database) {}
-    public function start(?Transaction_Builder $builder = null): void { die; }
+    public function start(Transaction_Builder $builder = UNKNOWN): void { die; }
     public function commit(): void { die; }
     public function commit_ret(): void { die; }
     public function rollback(): void { die; }
@@ -675,6 +675,9 @@ class Transaction_Builder
     public readonly int $lock_timeout;
     /** @virtual */
     public readonly int $snapshot_at_number;
+
+    /** Snapshot isolation, wait forever */
+    public function __construct() {}
 
     public function read_only(bool $enable = true): Transaction_Builder { die; }
     public function ignore_limbo(bool $enable = true): Transaction_Builder { die; }

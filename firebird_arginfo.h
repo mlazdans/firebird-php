@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: aab4c2665333b0af47c3dab8ca99d420481e4cc1 */
+ * Stub hash: a6a1d93a39b387cfaa1f9dd1aae1724ecefd9f96 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -25,7 +25,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_execute_c
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_start_transaction, 0, 0, FireBird\\Transaction, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, tb, FireBird\\Transaction_Builder, 1, "null")
+	ZEND_ARG_OBJ_INFO(0, tb, FireBird\\Transaction_Builder, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_prepare, 0, 2, FireBird\\Statement, 0)
@@ -67,7 +67,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_FireBird_Transaction___construct, 0, 0, 1)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Transaction_start, 0, 0, IS_VOID, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, builder, FireBird\\Transaction_Builder, 1, "null")
+	ZEND_ARG_OBJ_INFO(0, builder, FireBird\\Transaction_Builder, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Transaction_commit arginfo_class_FireBird_Database_disconnect
@@ -252,6 +252,8 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Service_get_db_info, 0, 0, FireBird\\Server_Db_Info, 0)
 ZEND_END_ARG_INFO()
 
+#define arginfo_class_FireBird_Transaction_Builder___construct arginfo_class_FireBird_Database___construct
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_read_only, 0, 0, FireBird\\Transaction_Builder, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enable, _IS_BOOL, 0, "true")
 ZEND_END_ARG_INFO()
@@ -370,6 +372,7 @@ ZEND_METHOD(FireBird_Service, connect);
 ZEND_METHOD(FireBird_Service, disconnect);
 ZEND_METHOD(FireBird_Service, get_server_info);
 ZEND_METHOD(FireBird_Service, get_db_info);
+ZEND_METHOD(FireBird_Transaction_Builder, __construct);
 ZEND_METHOD(FireBird_Transaction_Builder, read_only);
 ZEND_METHOD(FireBird_Transaction_Builder, ignore_limbo);
 ZEND_METHOD(FireBird_Transaction_Builder, auto_commit);
@@ -498,6 +501,7 @@ static const zend_function_entry class_FireBird_Service_methods[] = {
 };
 
 static const zend_function_entry class_FireBird_Transaction_Builder_methods[] = {
+	ZEND_ME(FireBird_Transaction_Builder, __construct, arginfo_class_FireBird_Transaction_Builder___construct, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, read_only, arginfo_class_FireBird_Transaction_Builder_read_only, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, ignore_limbo, arginfo_class_FireBird_Transaction_Builder_ignore_limbo, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, auto_commit, arginfo_class_FireBird_Transaction_Builder_auto_commit, ZEND_ACC_PUBLIC)
