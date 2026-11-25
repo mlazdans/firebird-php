@@ -617,8 +617,6 @@ void Statement::output_buffer_to_array(fbp_row_shape shape, int flags, HashTable
             if (!ht_ind) alloc_ht_ind();
             *hash = zend_array_dup(ht_ind);
             break;
-        default:
-            throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "BUG: unknown row shape");
     }
 
     try {
@@ -1135,7 +1133,7 @@ IResultSet *Statement::get_open_cursor()
 }
 
 // The cursor stays open past either end, so the caller can scroll back
-int Statement::fetch_scroll(int direction, int position)
+int Statement::fetch_scroll(fbp_scroll_direction direction, int position)
 {
     auto c = get_open_cursor();
     scroll_fetched = true;
@@ -1149,7 +1147,7 @@ int Statement::fetch_scroll(int direction, int position)
         case FBP_SCROLL_RELATIVE: return c->fetchRelative(&st, position, out_buffer);
     }
 
-    throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "BUG: unknown fetch direction " + std::to_string(direction));
+    ZEND_UNREACHABLE();
 }
 
 bool Statement::is_bof()

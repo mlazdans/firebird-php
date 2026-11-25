@@ -461,7 +461,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, execute)
     }
 }
 
-static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_long position, zval *return_value)
+static void _FireBird_Scrollable_Cursor_fetch(zval *self, fbp_scroll_direction direction, zend_long position, zval *return_value)
 {
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
     HashTable *ht = NULL;
@@ -491,14 +491,14 @@ static void _FireBird_Scrollable_Cursor_fetch(zval *self, int direction, zend_lo
     convert_to_object(return_value);
 }
 
-static void _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAMETERS, int direction)
+static void _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
     _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, 0, return_value);
 }
 
-static void _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, int direction)
+static void _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
 {
     zend_long position;
 

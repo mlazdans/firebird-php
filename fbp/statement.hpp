@@ -22,13 +22,13 @@
 #define FBP_ZONE_OFFSET_0    1439      // +00:00: Firebird stores offset zones as minutes + 1439
 
 // Row shape, chosen by the fetch method
-typedef enum {
+enum fbp_row_shape {
     FBP_ROW_INDEXED,
     FBP_ROW_HASHED,
-} fbp_row_shape;
+};
 
 // Scrollable_Cursor fetch directions
-enum {
+enum fbp_scroll_direction {
     FBP_SCROLL_NEXT,
     FBP_SCROLL_PRIOR,
     FBP_SCROLL_FIRST,
@@ -156,7 +156,7 @@ public:
     IResultSet *get_open_cursor();
 
     void set_scrollable();
-    int fetch_scroll(int direction, int position);
+    int fetch_scroll(fbp_scroll_direction direction, int position);
     bool is_bof();
     bool is_eof();
     ISC_INT64 record_count();

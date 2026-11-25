@@ -717,7 +717,7 @@ int fbu_statement_set_scrollable(size_t dbh, size_t sth)
     fbu_ex_wrap_end();
 }
 
-int fbu_statement_fetch_scroll(size_t dbh, size_t sth, int direction, int position, int *istatus)
+int fbu_statement_fetch_scroll(size_t dbh, size_t sth, fbp_scroll_direction direction, int position, int *istatus)
 {
     FBDEBUG("%s(dbh=%zu, sth=%zu, direction=%d, position=%d)", __func__, dbh, sth, direction, position);
     fbu_ex_wrap_start();
