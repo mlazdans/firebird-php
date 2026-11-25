@@ -127,13 +127,12 @@ IXpbBuilder *Transaction::build_tpb(const firebird_tbuilder *builder)
     } else if (builder->lock_timeout == -1) {
         tpb->insertTag(&st, isc_tpb_wait);
         FBDEBUG_NOFL("  isc_tpb_wait");
-    } else if (builder->lock_timeout > 0) {
+    } else {
+        ZEND_ASSERT(builder->lock_timeout > 0);
         tpb->insertTag(&st, isc_tpb_wait);
         tpb->insertInt(&st, isc_tpb_lock_timeout, builder->lock_timeout);
         FBDEBUG_NOFL("  isc_tpb_wait");
         FBDEBUG_NOFL("    isc_tpb_lock_timeout = %d", builder->lock_timeout);
-    } else {
-        throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "BUG: invalid lock_timeout");
     }
 
     return tpb.release();
