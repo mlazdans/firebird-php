@@ -91,7 +91,7 @@ static void fbu_init_exception(zval *ex, zend_class_entry *ce, const char *file,
     zend_update_property_stringl(FireBird_Fb_Exception_ce, Z_OBJ_P(ex), "message", sizeof("message") - 1, msg, msg_len);
     zend_update_property_long(FireBird_Fb_Exception_ce, Z_OBJ_P(ex), "code", sizeof("code") - 1, code);
     zend_update_property_string(FireBird_Fb_Exception_ce, Z_OBJ_P(ex), "file_ext", sizeof("file_ext") - 1, file);
-    zend_update_property_long(FireBird_Fb_Exception_ce, Z_OBJ_P(ex), "line_ext", sizeof("line_ext") - 1, line);
+    zend_update_property_long(FireBird_Fb_Exception_ce, Z_OBJ_P(ex), "line_ext", sizeof("line_ext") - 1, (zend_long)line);
 }
 
 void fbu_throw(zend_class_entry *ce, const char *file, size_t line, const char *format, ...)
@@ -244,6 +244,7 @@ const char* fbu_get_sql_type_name(firebird_var *var, char *buf, size_t buf_size)
             case SQL_INT64  : precision = 18; break;
             case SQL_INT128 : precision = 38; break;
             case SQL_DOUBLE : precision = 15; break; // dialect 1 NUMERIC
+            default: break;
         }
 
         if (precision) {

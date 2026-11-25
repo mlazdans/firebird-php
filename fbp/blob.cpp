@@ -98,7 +98,7 @@ void Blob::get_contents(int64_t max_len, zend_string **buf)
     FBDEBUG("Blob::get_contents(position=%ld, remaining_len=%ld, max_len=%ld, read=%zu)",
         (long)info.position, (long)remaining_len, (long)max_len, got);
 
-    info.position += got;
+    info.position += static_cast<ISC_INT64>(got);
 }
 
 void Blob::put_contents(size_t buf_size, const char *buf)
@@ -123,7 +123,7 @@ void Blob::query_info()
         isc_info_blob_type
     };
 
-    unsigned char resp[32] = {0};
+    unsigned char resp[64] = {0}; // 4 items x (tag + 2-byte length + up to 8 bytes) + end
 
     blob->getInfo(&st, sizeof(req), req, sizeof(resp), resp);
 
@@ -131,21 +131,22 @@ void Blob::query_info()
 
     for (b->rewind(&st); !b->isEof(&st); b->moveNext(&st)) {
         unsigned char tag = b->getTag(&st);
-        int val = b->getInt(&st);
 
-        // FBDEBUG_NOFL(" tag: %d, val: %d", tag, val);
         switch(tag) {
             case isc_info_blob_num_segments:
-                info.num_segments = val;
+                info.num_segments = b->getInt(&st);
                 break;
             case isc_info_blob_max_segment:
-                info.max_segment = val;
+                info.max_segment = b->getInt(&st);
                 break;
             case isc_info_blob_total_length:
-                info.total_length = val;
+                // 8 bytes when over 2 GB
+                info.total_length = b->getBigInt(&st);
                 break;
             case isc_info_blob_type:
-                info.type = val;
+                info.type = b->getInt(&st);
+                break;
+            default:
                 break;
         }
     }

@@ -262,9 +262,9 @@ PHP_MSHUTDOWN_FUNCTION(firebird)
      * When reloaded, dlopen() will return the handle of the already loaded module. The module will
      * be unloaded automatically when the process exits.
      */
-    zend_module_entry *firebird_entry;
-    if ((firebird_entry = (zend_module_entry *)zend_hash_str_find_ptr(&module_registry, firebird_module_entry.name,
-            strlen(firebird_module_entry.name))) != NULL) {
+    auto firebird_entry = static_cast<zend_module_entry *>(zend_hash_str_find_ptr(&module_registry,
+        firebird_module_entry.name, strlen(firebird_module_entry.name)));
+    if (firebird_entry) {
         firebird_entry->handle = 0;
     }
 #endif
@@ -355,7 +355,7 @@ int fbp_get_status_err_msg(const ISC_STATUS *status, char *msg, unsigned short m
     // strip last newline
     if (s - msg > 0) {
         *--s = '\0';
-        return s - msg;
+        return (int)(s - msg);
     } else {
         return 0;
     }
@@ -373,7 +373,7 @@ void fbp_status_error_ex(const ISC_STATUS *status, const char *file_name, size_t
 #endif
 }
 
-void fbp_error_ex(long level, const char *msg, ...)
+void fbp_error_ex(int level, const char *msg, ...)
 {
     va_list ap;
     char buf[1024] = {0};

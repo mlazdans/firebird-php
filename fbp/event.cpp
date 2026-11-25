@@ -1,4 +1,5 @@
 #include <cstring>
+#include <utility>
 #include <firebird/Interface.h>
 
 #include "./base.hpp"
@@ -46,7 +47,7 @@ int Event_Callback::release()
 }
 
 Event::Event(IAttachment *att, std::shared_ptr<Event_Signal> sig, zend_string *name, zend_object *obj)
-    : att{att}, sig{sig}, obj{obj}
+    : att{att}, sig{std::move(sig)}, obj{obj}
 {
     size_t len = ZSTR_LEN(name);
     if (!len || len > 255) {

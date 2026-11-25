@@ -26,7 +26,7 @@ typedef struct firebird_tbuilder {
 
     fbp_isolation_mode isolation_mode;
     ISC_SHORT lock_timeout;
-    ISC_UINT64 snapshot_at_number;
+    ISC_INT64 snapshot_at_number;
 
     zend_object std;
 } firebird_tbuilder;

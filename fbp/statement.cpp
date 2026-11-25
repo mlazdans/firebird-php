@@ -467,6 +467,8 @@ void Statement::bind_datetime(zval *b_var, unsigned argn, const firebird_var &va
                 tz->utc_timestamp.timestamp_time = time;
                 tz->time_zone = FBP_ZONE_OFFSET_0;
             } break;
+            default:
+                break;
         }
         return;
     }
@@ -526,6 +528,8 @@ void Statement::bind_datetime(zval *b_var, unsigned argn, const firebird_var &va
         case SQL_TIMESTAMP_TZ:
             util->encodeTimeStampTz(&st, reinterpret_cast<ISC_TIMESTAMP_TZ*>(sqldata),
                 (unsigned)y, (unsigned)m, (unsigned)d, h, mi, sec, fractions, zone.c_str());
+            break;
+        default:
             break;
     }
 }
@@ -1033,7 +1037,7 @@ void Statement::get_statistics(zval *stats)
         const ISC_UCHAR item = *p++;
         const unsigned len = static_cast<unsigned>(isc_portable_integer(p, 2)); p += 2;
         if (len > 8 || p + len > end) break;
-        const ISC_UINT64 count = static_cast<ISC_UINT64>(isc_portable_integer(p, len)); p += len;
+        const ISC_UINT64 count = static_cast<ISC_UINT64>(isc_portable_integer(p, static_cast<short>(len))); p += len;
 
         switch (item) {
             case isc_info_req_insert_count: insert_count += count; break;
@@ -1189,7 +1193,7 @@ ISC_INT64 Statement::record_count()
         throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Unexpected response to INF_RECORD_COUNT");
     }
 
-    return isc_portable_integer(resp + 3, len);
+    return isc_portable_integer(resp + 3, static_cast<short>(len));
 }
 
 void Statement::get_var_info(int in, zend_long index, zval *var_info)

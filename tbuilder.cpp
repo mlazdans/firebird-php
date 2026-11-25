@@ -92,6 +92,11 @@ PHP_METHOD(FireBird_Transaction_Builder, isolation_snapshot)
         Z_PARAM_LONG(snapshot_at_number)
     ZEND_PARSE_PARAMETERS_END();
 
+    if (snapshot_at_number < 0) {
+        FBU_THROW(FireBird_Fb_Value_Exception_ce, "snapshot_at_number argument must be >= 0");
+        RETURN_THROWS();
+    }
+
     tbuilder_update_isolation_mode(FBP_ISOLATION_CONCURRENCY);
     builder->snapshot_at_number = snapshot_at_number;
 }
@@ -126,7 +131,7 @@ PHP_METHOD(FireBird_Transaction_Builder, dump_state)
     php_printf("  no_auto_undo: %d\n", b->no_auto_undo);
     php_printf("  isolation_mode: %d\n", b->isolation_mode);
     php_printf("  lock_timeout: %d\n", b->lock_timeout);
-    php_printf("  snapshot_at_number: %llu\n", (unsigned long long)b->snapshot_at_number);
+    php_printf("  snapshot_at_number: %lld\n", (long long)b->snapshot_at_number);
 }
 
 static zend_object *FireBird_Transaction_Builder_create_object(zend_class_entry *ce)

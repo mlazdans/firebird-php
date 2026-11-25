@@ -25,9 +25,9 @@ typedef struct firebird_blob_info {
     ISC_QUAD id;
     ISC_LONG max_segment;
     ISC_LONG num_segments;
-    ISC_LONG total_length;
     ISC_LONG type; // 0 - segmented, 1 - streamed
-    ISC_LONG position;
+    ISC_INT64 total_length;
+    ISC_INT64 position;
     unsigned short is_writable;
 } firebird_blob_info;
 

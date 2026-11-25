@@ -96,7 +96,7 @@ IXpbBuilder *Transaction::build_tpb(const firebird_tbuilder *builder)
             // fbp_store_portable_integer(p, builder->snapshot_at_number, sizeof(builder->snapshot_at_number));
             // p += sizeof(builder->snapshot_at_number);
             FBDEBUG_NOFL("  isolation_mode = isc_tpb_concurrency");
-            FBDEBUG_NOFL("                   isc_tpb_at_snapshot_number = %llu", (unsigned long long)builder->snapshot_at_number);
+            FBDEBUG_NOFL("                   isc_tpb_at_snapshot_number = %lld", (long long)builder->snapshot_at_number);
         } else {
             FBDEBUG_NOFL("  isolation_mode = isc_tpb_concurrency");
         }
@@ -341,6 +341,7 @@ void Transaction::prepare()
 void Transaction::check_dtc_statement(IStatement *statement)
 {
     switch (statement->getType(&st)) {
+        default: break;
         case isc_info_sql_stmt_start_trans:
         case isc_info_sql_stmt_commit:
         case isc_info_sql_stmt_rollback:

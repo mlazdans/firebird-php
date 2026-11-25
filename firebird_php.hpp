@@ -69,9 +69,9 @@ ZEND_BEGIN_MODULE_GLOBALS(firebird)
     // int has_error_handler;
     // zend_fcall_info error_fci;
     // zend_fcall_info_cache error_fcc;
-    int client_version;
-    int client_major_version;
-    int client_minor_version;
+    unsigned int client_version;
+    unsigned int client_major_version;
+    unsigned int client_minor_version;
 ZEND_END_MODULE_GLOBALS(firebird)
 
 ZEND_EXTERN_MODULE_GLOBALS(firebird)
@@ -130,7 +130,7 @@ ZEND_TSRMLS_CACHE_EXTERN()
 #define PROP_SET_LONG(ce, zval_obj, prop, val) \
     zend_update_property_long(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, val)
 
-void fbp_error_ex(long level, const char *, ...)
+void fbp_error_ex(int level, const char *, ...)
     PHP_ATTRIBUTE_FORMAT(printf,2,3);
 
 #ifdef PHP_WIN32
