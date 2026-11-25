@@ -126,5 +126,7 @@ int fbu_service_set_page_buffers(size_t svh, zend_string *dbname, zend_long buff
 int fbu_service_set_sweep_interval(size_t svh, zend_string *dbname, zend_long interval);
 int fbu_service_set_write_mode(size_t svh, zend_string *dbname, zend_object *mode);
 int fbu_service_set_access_mode(size_t svh, zend_string *dbname, zend_object *mode);
+int fbu_service_sweep(size_t svh, zend_string *dbname);
+int fbu_service_get_server_log(size_t svh, php_stream *out, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 
 }

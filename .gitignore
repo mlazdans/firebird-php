@@ -87,3 +87,5 @@ win32/
 /.cache/
 .clangd
 .clang-tidy
+/bugs/
+/benchmarks/

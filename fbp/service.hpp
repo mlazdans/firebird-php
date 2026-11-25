@@ -86,7 +86,7 @@ private:
     IService *srv = nullptr;
     void terminate_connection();
     void run(IXpbBuilder *spb, php_stream *out, php_stream *in,
-        zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+        zend_fcall_info *fci, zend_fcall_info_cache *fcc, const char *out_error = nullptr);
     void set_property_int(zend_string *dbname, unsigned char tag, zend_long value);
     void set_property_byte(zend_string *dbname, unsigned char tag, unsigned char value);
 public:
@@ -107,6 +107,8 @@ public:
     void set_sweep_interval(zend_string *dbname, zend_long interval);
     void set_write_mode(zend_string *dbname, Write_Mode mode);
     void set_access_mode(zend_string *dbname, Access_Mode mode);
+    void sweep(zend_string *dbname);
+    void get_server_log(php_stream *out, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 };
 
 }

@@ -805,6 +805,23 @@ class Service
     /** Makes the database read-only or read-write. Disconnects on error. */
     public function set_access_mode(string $dbname, Access_Mode $mode): void { die; }
 
+    /** Sweeps the database (gfix -sweep). Disconnects on error. */
+    public function sweep(string $dbname): void { die; }
+
+    /**
+     * Writes firebird.log from the server to a local stream. Disconnects on error.
+     *
+     * @param resource $stream writable
+     */
+    public function get_server_log($stream): void { die; }
+
+    /**
+     * Reads firebird.log from the server. Disconnects on error.
+     *
+     * @param callable $line gets the log, line by line
+     */
+    public function get_server_log_lines(callable $line): void { die; }
+
     // case isc_spb_rpr_recover_two_phase:
     // case isc_spb_rpr_par_workers:
 }

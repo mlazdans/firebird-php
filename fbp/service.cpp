@@ -209,10 +209,11 @@ void call_progress(zend_fcall_info *fci, zend_fcall_info_cache *fcc, const char 
 } // anonymous namespace
 
 // Runs the action until finished. Output goes to out (backup data) or, as lines, to
-// progress. in feeds stdin (restore data). Any error terminates the connection: the
-// server keeps a failed action's status and would repeat it on the next query.
+// progress. in feeds stdin (restore data). out_error is the message for a failed write
+// to out. Any error terminates the connection: the server keeps a failed action's
+// status and would repeat it on the next query.
 void Service::run(IXpbBuilder *spb, php_stream *out, php_stream *in,
-    zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+    zend_fcall_info *fci, zend_fcall_info_cache *fcc, const char *out_error)
 {
     // query2() takes USHORT buffer lengths
     constexpr size_t BUF_SIZE = 0xFFFF;
@@ -283,7 +284,7 @@ void Service::run(IXpbBuilder *spb, php_stream *out, php_stream *in,
                             more = true;
                             if (out) {
                                 if (php_stream_write(out, reinterpret_cast<const char *>(p), len) != static_cast<ssize_t>(len)) {
-                                    throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Could not write backup data to stream");
+                                    throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, out_error);
                                 }
                             } else if (verbose) {
                                 partial_line.append(reinterpret_cast<const char *>(p), len);
@@ -336,7 +337,7 @@ void Service::backup(zend_string *dbname, zend_string *bkp_file, php_stream *out
     if (options) spb->insertInt(&st, isc_spb_options, static_cast<int>(options));
     if (fci && ZEND_FCI_INITIALIZED(*fci)) spb->insertTag(&st, isc_spb_verbose);
 
-    run(spb.get(), bkp_file ? nullptr : out, nullptr, fci, fcc);
+    run(spb.get(), bkp_file ? nullptr : out, nullptr, fci, fcc, "Could not write backup data to stream");
 }
 
 // bkp_file null: read the backup from in
@@ -449,6 +450,27 @@ void Service::set_write_mode(zend_string *dbname, Write_Mode mode)
 void Service::set_access_mode(zend_string *dbname, Access_Mode mode)
 {
     set_property_byte(dbname, isc_spb_prp_access_mode, static_cast<unsigned char>(mode));
+}
+
+void Service::sweep(zend_string *dbname)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+
+    spb->insertTag(&st, isc_action_svc_repair);
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    spb->insertInt(&st, isc_spb_options, isc_spb_rpr_sweep_db);
+
+    run(spb.get(), nullptr, nullptr, nullptr, nullptr);
+}
+
+// Output goes to out, or line by line to fci
+void Service::get_server_log(php_stream *out, zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+
+    spb->insertTag(&st, isc_action_svc_get_fb_log);
+
+    run(spb.get(), out, nullptr, fci, fcc, "Could not write server log to stream");
 }
 
 } // namespace

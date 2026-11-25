@@ -1082,4 +1082,20 @@ int fbu_service_set_access_mode(size_t svh, zend_string *dbname, zend_object *mo
     fbu_ex_wrap_end();
 }
 
+int fbu_service_sweep(size_t svh, zend_string *dbname)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->sweep(dbname);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_get_server_log(size_t svh, php_stream *out, zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->get_server_log(out, fci, fcc);
+    fbu_ex_wrap_end();
+}
+
 } // extern "C"

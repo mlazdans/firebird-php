@@ -306,6 +306,54 @@ PHP_METHOD(FireBird_Service, set_access_mode)
     }
 }
 
+PHP_METHOD(FireBird_Service, sweep)
+{
+    zend_string *dbname;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_STR(dbname)
+    ZEND_PARSE_PARAMETERS_END();
+
+    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+
+    if (fbu_service_sweep(svc->svh, dbname)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Service, get_server_log_lines)
+{
+    zend_fcall_info fci;
+    zend_fcall_info_cache fcc;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_FUNC(fci, fcc)
+    ZEND_PARSE_PARAMETERS_END();
+
+    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+
+    if (fbu_service_get_server_log(svc->svh, NULL, &fci, &fcc)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Service, get_server_log)
+{
+    zval *zstream;
+    php_stream *stream;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_RESOURCE(zstream)
+    ZEND_PARSE_PARAMETERS_END();
+
+    php_stream_from_zval(stream, zstream);
+    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+
+    if (fbu_service_get_server_log(svc->svh, stream, NULL, NULL)) {
+        RETURN_THROWS();
+    }
+}
+
 static zend_object *FireBird_Service_create_object(zend_class_entry *ce)
 {
     FBDEBUG("FireBird_Service_create_object()");
