@@ -24,27 +24,6 @@ firebird_xpb_zmap fbp_service_connect_zmap XPB_ZMAP_INIT(
     fbp_service_connect_ztypes
 );
 
-// User management disabled, see Service::get_users() in fbp/service.cpp
-#if 0
-constexpr uint8_t fbp_user_info_tags[] {
-    isc_spb_sec_username, isc_spb_sec_password, isc_spb_sec_firstname, isc_spb_sec_middlename,
-    isc_spb_sec_lastname, isc_spb_sec_admin
-};
-constexpr const char *fbp_user_info_names[] {
-    "username", "password", "firstname", "middlename",
-    "lastname", "admin"
-};
-constexpr uint32_t fbp_user_info_ztypes[] {
-    MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING,
-    MAY_BE_STRING, MAY_BE_TRUE | MAY_BE_FALSE
-};
-firebird_xpb_zmap fbp_user_info_zmap XPB_ZMAP_INIT(
-    fbp_user_info_tags,
-    fbp_user_info_names,
-    fbp_user_info_ztypes
-);
-#endif
-
 PHP_METHOD(FireBird_Service, __construct)
 {
 }
@@ -104,65 +83,6 @@ PHP_METHOD(FireBird_Service, get_db_info)
         RETURN_THROWS();
     }
 }
-
-// User management disabled, see Service::get_users() in fbp/service.cpp
-#if 0
-PHP_METHOD(FireBird_Service, get_users)
-{
-    ZEND_PARSE_PARAMETERS_NONE();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    array_init(return_value);
-    if (fbu_service_get_users(svc->svh, return_value)) {
-        RETURN_THROWS();
-    }
-}
-PHP_METHOD(FireBird_Service, add_user)
-{
-    zval *ui = NULL;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_OBJECT_OF_CLASS(ui, FireBird_User_Info_ce)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-    if (fbu_service_add_user(svc->svh, ui)) {
-        RETURN_THROWS();
-    }
-}
-
-PHP_METHOD(FireBird_Service, modify_user)
-{
-    zval *ui = NULL;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_OBJECT_OF_CLASS(ui, FireBird_User_Info_ce)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-    if (fbu_service_modify_user(svc->svh, ui)) {
-        RETURN_THROWS();
-    }
-}
-
-PHP_METHOD(FireBird_Service, delete_user)
-{
-    char *username;
-    size_t username_len;
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(username, username_len)
-    ZEND_PARSE_PARAMETERS_END();
-
-    if (fbu_service_delete_user(svc->svh, username, username_len)) {
-        RETURN_THROWS();
-    }
-}
-
-#endif
 
 PHP_METHOD(FireBird_Service, backup)
 {
