@@ -245,29 +245,35 @@ class Database
     public function drop(): void { die; }
 
     /**
-     * Installs event handler. Currently, the user of this function must
-     * organize the event loop manually and consume them.
+     * Calls $f(int $count, Event $event) from consume_events() or wait_events()
+     * when $name was posted (and committed) since the last call. $count is how
+     * many times. Keep the returned Event: freeing it cancels the handler.
      *
-     * Events in Firebird can happend multiple times while PHP is processing
-     * other stuff.
-     *
-     * Simplified example event loop:
      * <code>
-     * <?php
-     * $db->on_event("TEST1", function(int $count) {
-     *     print "Event was posted: $count times\n";
+     * $ev = $db->on_event("TEST1", function(int $count, Event $ev) {
+     *     print "$ev->name posted $count times\n";
      * });
+     * while (true) $db->wait_events();
+     * </code>
      *
-     * while (true) {
-     *     \FireBird\Event::consume();
-     * }
-     *</code>
-    *
-    * @param callable $f function that accepts single integer argument (posted
-    * event count)
-    *
-    * */
-    public function on_event(string $name, callable $f): bool { die; }
+     * @throws Fb_Exception
+     */
+    public function on_event(string $name, callable $f): Event { die; }
+
+    /**
+     * Calls handlers of events posted so far. Never blocks.
+     * Returns the number of handlers called.
+     * @throws Fb_Exception
+     */
+    public function consume_events(): int { die; }
+
+    /**
+     * Waits up to $timeout_ms (null: forever) for events, then calls their
+     * handlers. Returns the number of handlers called: 0 on timeout, when no
+     * events are registered, or when interrupted (max_execution_time, signal).
+     * @throws Fb_Exception
+     */
+    public function wait_events(?int $timeout_ms = null): int { die; }
 
     /**
      * Connect to a transaction in limbo.
@@ -577,12 +583,20 @@ class Blob
     public function seek(int $offset, int $mode): int { die; }
 }
 
-// TODO: Temp disable
-// class Event
-// {
-//     private function __construct() {}
-//     public static function consume(): bool { die; }
-// }
+/**
+ * Handler of one event name, see Database::on_event().
+ * Freeing it cancels the handler.
+ */
+final class Event
+{
+    public readonly Database $database;
+    public readonly string $name;
+
+    private function __construct() {}
+
+    /** Stops the handler. Does nothing if already stopped. */
+    public function cancel(): void { die; }
+}
 
 class Service
 {

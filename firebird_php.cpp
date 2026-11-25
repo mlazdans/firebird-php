@@ -6,6 +6,7 @@
 #include "fbp/blob.hpp"
 #include "fbp/statement.hpp"
 #include "fbp/batch.hpp"
+#include "fbp/event.hpp"
 #include "fbp/service.hpp"
 #include "firebird_utils.h"
 
@@ -228,7 +229,9 @@ PHP_MINIT_FUNCTION(firebird)
     FireBird_Var_Info_ce = register_class_FireBird_Var_Info();
     FireBird_Statement_Statistics_ce = register_class_FireBird_Statement_Statistics();
 
-    // register_FireBird_Event_ce();
+    FireBird_Event_ce = register_class_FireBird_Event();
+    register_FireBird_Event_object_handlers();
+
     // register_FireBird_Multi_Transaction_ce();
 
     return SUCCESS;
@@ -258,20 +261,6 @@ PHP_MSHUTDOWN_FUNCTION(firebird)
     UNREGISTER_INI_ENTRIES();
     return SUCCESS;
 }
-
-#if 0
-static void _free_events(firebird_event *p, firebird_event *prev)
-{
-    if (p == NULL) {
-        if (prev) {
-            efree(prev);
-        }
-    } else {
-        _free_events(p->next, p);
-        efree(p);
-    }
-}
-#endif
 
 PHP_RSHUTDOWN_FUNCTION(firebird)
 {
@@ -524,7 +513,5 @@ PHP_FUNCTION(FireBird_get_client_minor_version)
     RETURN_LONG(FBG(client_minor_version));
 }
 
-// fbp_object_accessor(zend_fiber);
-// fbp_object_accessor(firebird_event);
 
 }

@@ -36,6 +36,7 @@ int fbu_is_valid_trh(size_t dbh, size_t trh);
 int fbu_is_valid_sth(size_t dbh, size_t sth);
 int fbu_is_valid_blh(size_t dbh, size_t blh);
 int fbu_is_valid_bah(size_t dbh, size_t bah);
+int fbu_is_valid_evh(size_t dbh, size_t evh);
 
 int fbu_database_init(size_t *dbh);
 int fbu_database_free(size_t dbh);
@@ -82,6 +83,12 @@ int fbu_batch_free(size_t dbh, size_t bah);
 int fbu_batch_add(size_t dbh, size_t bah, zval *rows, unsigned int num_rows);
 int fbu_batch_execute(size_t dbh, size_t bah, size_t trh, zval *result);
 int fbu_batch_cancel(size_t dbh, size_t bah);
+
+int fbu_event_init(size_t dbh, zend_string *name, zend_object *obj, size_t *evh);
+int fbu_event_free(size_t dbh, size_t evh);
+ISC_ULONG fbu_event_take(size_t dbh, size_t evh);
+int fbu_events_poll(size_t dbh, zval *hits);
+int fbu_events_wait(size_t dbh, zend_long timeout_ms, int *has_events);
 
 int fbu_blob_init(size_t dbh, size_t trh, size_t *blh);
 int fbu_blob_get_info(size_t dbh, size_t blh, const firebird_blob_info **info);

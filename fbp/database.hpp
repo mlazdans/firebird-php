@@ -16,6 +16,8 @@ class Transaction;
 class Statement;
 class Blob;
 class Batch;
+class Event;
+struct Event_Signal;
 
 class Database: Base {
     Database(const Database&) = delete;
@@ -26,6 +28,8 @@ private:
     Handle_List<Statement> st_list;
     Handle_List<Blob> bl_list;
     Handle_List<Batch> ba_list;
+    Handle_List<Event> ev_list;
+    std::shared_ptr<Event_Signal> ev_sig;
     std::vector<ITransaction*> limbo_list;
     void free_handles();
     void check_no_active_transactions(const char *action);
@@ -56,6 +60,14 @@ public:
     void statement_free(size_t sth);
     void blob_free(size_t blh);
     void batch_free(size_t bah);
+
+    size_t event_init(zend_string *name, zend_object *obj);
+    std::unique_ptr<Event> &get_event(size_t evh);
+    bool has_event(size_t evh);
+    void event_free(size_t evh);
+    std::vector<size_t> events_poll();
+    bool events_wait(zend_long timeout_ms);
+
     void get_info(zval *db_info);
     void get_limbo_transactions(zval *tr_arr, short max_count);
 };

@@ -1,4 +1,7 @@
+#include <chrono>
+
 #include "firebird_php.hpp"
+#include "fbp/event.hpp"
 #include "firebird_utils.h"
 
 extern "C"
@@ -169,57 +172,118 @@ PHP_METHOD(FireBird_Database, get_info)
 
 PHP_METHOD(FireBird_Database, on_event)
 {
-    TODO("Database->on_event");
-#if 0
-    char *name;
-    size_t name_len;
-
-    firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
-
-    // zval ievent;
-    // object_init_ex(&ievent, FireBird_Event_ce);
-    // firebird_event *event = get_firebird_event_from_zval(&ievent);
-    firebird_event *event = emalloc(sizeof(firebird_event));
-
-    // zval *f;
-    // zend_fcall_info fci;
-    // zend_fcall_info_cache fcc;
+    zend_string *name;
+    zend_fcall_info fci;
+    zend_fcall_info_cache fcc;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_STRING(name, name_len)
-        // Z_PARAM_OBJECT_OF_CLASS(f, zend_ce_fiber)
-        // Z_PARAM_FUNC_NO_TRAMPOLINE_FREE(event->fci, event->fcc)
-        Z_PARAM_FUNC(event->fci, event->fcc) // TODO: check closure's signature (fcc.function_handler->common.num_args)
+        Z_PARAM_STR(name)
+        Z_PARAM_FUNC(fci, fcc)
     ZEND_PARSE_PARAMETERS_END();
 
-    ZVAL_NULL(&event->retval);
-    event->fci.retval = &event->retval;
+    object_init_ex(return_value, FireBird_Event_ce);
+    if (FireBird_Event_create(return_value, ZEND_THIS, name, &fci.function_name)) {
+        RETURN_THROWS();
+    }
+}
 
-    event->state = NEW;
-    event->db_handle = &db->db_handle;
-    event->name = name; // TODO: should increase ref count or not?
-    event->posted_count = 0;
-    // event->fiber = Z_FIBER_P(f);
+// Calls handlers of the events in hits. Number called, -1 if one threw.
+static zend_long run_event_handlers(zval *hits)
+{
+    zend_long called = 0;
+    zval *zev;
 
-    event->buff_len = isc_event_block(&event->event_buffer, &event->result_buffer, 1, name);
-    event->next = fb_events.events;
+    ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(hits), zev) {
+        firebird_event *ev = get_firebird_event_from_zval(zev);
+        // An earlier handler may have cancelled it
+        ISC_ULONG count = fbu_event_take(ev->dbh, ev->evh);
+        if (!count) continue;
 
-    FBDEBUG("Events: alloceted event: '%s', event_ptr: %p", name, event);
+        zval args[2], retval;
+        ZVAL_LONG(&args[0], count);
+        ZVAL_COPY_VALUE(&args[1], zev);
 
-    if (isc_que_events(FBG(status), event->db_handle, &event->event_id, event->buff_len, event->event_buffer, event_ast_routine, NULL)) {
-        update_err_props(FBG(status), FireBird_Database_ce, ZEND_THIS);
-        // zval_ptr_dtor(&ievent);
-        RETURN_FALSE;
+        call_user_function(NULL, NULL, &ev->callback, &retval, 2, args);
+        zval_ptr_dtor(&retval);
+
+        if (EG(exception)) return -1;
+        called++;
+    } ZEND_HASH_FOREACH_END();
+
+    return called;
+}
+
+PHP_METHOD(FireBird_Database, consume_events)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
+    zval hits;
+
+    if (fbu_events_poll(db->dbh, &hits)) {
+        RETURN_THROWS();
     }
 
-    fb_events.events = event;
-    fb_events.count++;
+    zend_long called = run_event_handlers(&hits);
+    zval_ptr_dtor(&hits);
 
-    // ZVAL_COPY(&event->instance, &ievent);
-    // zval_ptr_dtor(&ievent);
+    if (called < 0) {
+        RETURN_THROWS();
+    }
+    RETURN_LONG(called);
+}
 
-    RETURN_TRUE;
-#endif
+PHP_METHOD(FireBird_Database, wait_events)
+{
+    using clock = std::chrono::steady_clock;
+    zend_long timeout_ms = -1;
+    bool timeout_null = true;
+
+    ZEND_PARSE_PARAMETERS_START(0, 1)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG_OR_NULL(timeout_ms, timeout_null)
+    ZEND_PARSE_PARAMETERS_END();
+
+    if (timeout_null) {
+        timeout_ms = -1;
+    } else if (timeout_ms < 0) {
+        zend_argument_value_error(1, "must be greater than or equal to 0");
+        RETURN_THROWS();
+    }
+
+    firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
+    auto start = clock::now();
+
+    for (;;) {
+        zval hits;
+        if (fbu_events_poll(db->dbh, &hits)) {
+            RETURN_THROWS();
+        }
+        zend_long called = run_event_handlers(&hits);
+        zval_ptr_dtor(&hits);
+
+        if (called < 0) {
+            RETURN_THROWS();
+        }
+        if (called) {
+            RETURN_LONG(called);
+        }
+
+        zend_long left = -1;
+        if (timeout_ms >= 0) {
+            left = timeout_ms - std::chrono::duration_cast<std::chrono::milliseconds>(clock::now() - start).count();
+            if (left <= 0) RETURN_LONG(0);
+        }
+
+        int has_events;
+        if (fbu_events_wait(db->dbh, left, &has_events)) {
+            RETURN_THROWS();
+        }
+        // No events, or let PHP handle max_execution_time or a signal
+        if (!has_events || zend_atomic_bool_load(&EG(vm_interrupt))) {
+            RETURN_LONG(0);
+        }
+    }
 }
 
 PHP_METHOD(FireBird_Database, new_transaction)

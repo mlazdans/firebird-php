@@ -16,6 +16,7 @@
 #include "fbp/statement.hpp"
 #include "fbp/blob.hpp"
 #include "fbp/batch.hpp"
+#include "fbp/event.hpp"
 #include "firebird_php.hpp"
 #include "firebird_utils.h"
 
@@ -443,6 +444,11 @@ int fbu_is_valid_bah(size_t dbh, size_t bah)
     }
 }
 
+int fbu_is_valid_evh(size_t dbh, size_t evh)
+{
+    return fbu_is_valid_dbh(dbh) && FBG(db_list).get(dbh)->has_event(evh);
+}
+
 int fbu_is_valid_sth(size_t dbh, size_t sth)
 {
     try {
@@ -790,6 +796,53 @@ int fbu_batch_cancel(size_t dbh, size_t bah)
     FBDEBUG("%s(dbh=%zu, bah=%zu)", __func__, dbh, bah);
     fbu_ex_wrap_start();
         get_db(dbh)->get_batch(bah)->cancel();
+    fbu_ex_wrap_end();
+}
+
+int fbu_event_init(size_t dbh, zend_string *name, zend_object *obj, size_t *evh)
+{
+    FBDEBUG("%s(dbh=%zu, name=%s)", __func__, dbh, ZSTR_VAL(name));
+    fbu_ex_wrap_start();
+        *evh = get_db(dbh)->event_init(name, obj);
+    fbu_ex_wrap_end();
+}
+
+int fbu_event_free(size_t dbh, size_t evh)
+{
+    FBDEBUG("%s(dbh=%zu, evh=%zu)", __func__, dbh, evh);
+    fbu_ex_wrap_start();
+        get_db(dbh)->event_free(evh);
+    fbu_ex_wrap_end();
+}
+
+// Counts since the last call; 0 if the event is gone
+ISC_ULONG fbu_event_take(size_t dbh, size_t evh)
+{
+    if (!fbu_is_valid_evh(dbh, evh)) return 0;
+    return FBG(db_list).get(dbh)->get_event(evh)->take();
+}
+
+// hits: array of Event objects with counts to report
+int fbu_events_poll(size_t dbh, zval *hits)
+{
+    fbu_ex_wrap_start();
+        auto &db = get_db(dbh);
+        auto list = db->events_poll();
+        array_init_size(hits, list.size());
+        for (auto evh: list) {
+            zend_object *obj = db->get_event(evh)->get_object();
+            GC_ADDREF(obj);
+            zval z;
+            ZVAL_OBJ(&z, obj);
+            add_next_index_zval(hits, &z);
+        }
+    fbu_ex_wrap_end();
+}
+
+int fbu_events_wait(size_t dbh, zend_long timeout_ms, int *has_events)
+{
+    fbu_ex_wrap_start();
+        *has_events = get_db(dbh)->events_wait(timeout_ms);
     fbu_ex_wrap_end();
 }
 

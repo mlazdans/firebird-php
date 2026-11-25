@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <chrono>
 #include <string>
 #include <vector>
 #include <memory>
@@ -8,6 +10,7 @@
 #include "./database.hpp"
 #include "./transaction.hpp"
 #include "./batch.hpp"
+#include "./event.hpp"
 #include "../firebird_utils.h"
 
 extern "C" {
@@ -18,7 +21,7 @@ using namespace Firebird;
 
 namespace FBP {
 
-Database::Database()
+Database::Database(): ev_sig(std::make_shared<Event_Signal>())
 {
 }
 
@@ -62,10 +65,11 @@ void Database::release_limbo()
     limbo_list.clear();
 }
 
-// Blobs, batches and statements are closed before the attachment goes away; their
-// destructors need it. Batches before their statements.
+// Events, blobs, batches and statements are closed before the attachment goes away;
+// their destructors need it. Batches before their statements.
 void Database::free_handles()
 {
+    ev_list.clear();
     bl_list.clear();
     ba_list.clear();
     st_list.clear();
@@ -234,6 +238,68 @@ void Database::batch_free(size_t bah)
 {
     get_batch(bah);
     ba_list.free(bah);
+}
+
+size_t Database::event_init(zend_string *name, zend_object *obj)
+{
+    return ev_list.add(std::make_unique<Event>(get(), ev_sig, name, obj));
+}
+
+std::unique_ptr<Event> &Database::get_event(size_t evh)
+{
+    if (!ev_list.is_valid(evh)) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Event has been cancelled");
+    }
+    return ev_list.get(evh);
+}
+
+bool Database::has_event(size_t evh)
+{
+    return ev_list.is_valid(evh);
+}
+
+void Database::event_free(size_t evh)
+{
+    get_event(evh);
+    ev_list.free(evh);
+}
+
+// Handles of events with counts to report
+std::vector<size_t> Database::events_poll()
+{
+    {
+        std::lock_guard<std::mutex> g(ev_sig->mtx);
+        ev_sig->posted = false;
+    }
+
+    std::vector<size_t> hits;
+    ev_list.for_each_handle([&](size_t evh, Event &ev) {
+        if (ev.poll()) hits.push_back(evh);
+    });
+    return hits;
+}
+
+// Waits up to timeout_ms (negative: forever) for a delivery. Wakes up every
+// 100 ms to let PHP handle max_execution_time and signals. False if no events.
+bool Database::events_wait(zend_long timeout_ms)
+{
+    using clock = std::chrono::steady_clock;
+
+    if (ev_list.empty()) return false;
+
+    auto deadline = clock::now() + std::chrono::milliseconds(timeout_ms);
+    std::unique_lock<std::mutex> lk(ev_sig->mtx);
+    while (!ev_sig->posted && !zend_atomic_bool_load(&EG(vm_interrupt))) {
+        auto slice = std::chrono::milliseconds(100);
+        if (timeout_ms >= 0) {
+            auto left = deadline - clock::now();
+            if (left <= clock::duration::zero()) break;
+            ev_sig->cv.wait_for(lk, std::min<clock::duration>(slice, left));
+        } else {
+            ev_sig->cv.wait_for(lk, slice);
+        }
+    }
+    return true;
 }
 
 std::unique_ptr<Blob> &Database::get_blob(size_t blh)

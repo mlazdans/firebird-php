@@ -88,6 +88,23 @@ public:
             if (s.ptr) f(*s.ptr);
         }
     }
+
+    // f(handle, object)
+    template <typename F>
+    void for_each_handle(F f)
+    {
+        for (size_t i = 0; i < slots.size(); i++) {
+            if (slots[i].ptr) f((gen_bits(slots[i].gen) << IDX_BITS) | (i + 1), *slots[i].ptr);
+        }
+    }
+
+    bool empty()
+    {
+        for (auto &s: slots) {
+            if (s.ptr) return false;
+        }
+        return true;
+    }
 };
 
 } // namespace

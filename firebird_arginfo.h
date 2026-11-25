@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 35f86038ec46b663ce543ad648c356833fe1c493 */
+ * Stub hash: 1172f5da293d41f30a05e445dfc2eebffe1932ae */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -52,9 +52,15 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Database_drop arginfo_class_FireBird_Database_disconnect
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_on_event, 0, 2, _IS_BOOL, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_on_event, 0, 2, FireBird\\Event, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, f, IS_CALLABLE, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Database_consume_events arginfo_FireBird_get_client_major_version
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_wait_events, 0, 0, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, timeout_ms, IS_LONG, 1, "null")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_reconnect_transaction, 0, 1, FireBird\\Transaction, 0)
@@ -240,6 +246,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Blob_seek, 0, 2, 
 	ZEND_ARG_TYPE_INFO(0, mode, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+#define arginfo_class_FireBird_Event___construct arginfo_class_FireBird_Database___construct
+
+#define arginfo_class_FireBird_Event_cancel arginfo_class_FireBird_Database_disconnect
+
 #define arginfo_class_FireBird_Service___construct arginfo_class_FireBird_Database___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Service_connect, 0, 1, FireBird\\Service, 0)
@@ -310,6 +320,8 @@ ZEND_METHOD(FireBird_Database, disconnect);
 ZEND_METHOD(FireBird_Database, ping);
 ZEND_METHOD(FireBird_Database, drop);
 ZEND_METHOD(FireBird_Database, on_event);
+ZEND_METHOD(FireBird_Database, consume_events);
+ZEND_METHOD(FireBird_Database, wait_events);
 ZEND_METHOD(FireBird_Database, reconnect_transaction);
 ZEND_METHOD(FireBird_Database, get_limbo_transactions);
 ZEND_METHOD(FireBird_Transaction, __construct);
@@ -370,6 +382,8 @@ ZEND_METHOD(FireBird_Blob, cancel);
 ZEND_METHOD(FireBird_Blob, get);
 ZEND_METHOD(FireBird_Blob, put);
 ZEND_METHOD(FireBird_Blob, seek);
+ZEND_METHOD(FireBird_Event, __construct);
+ZEND_METHOD(FireBird_Event, cancel);
 ZEND_METHOD(FireBird_Service, __construct);
 ZEND_METHOD(FireBird_Service, connect);
 ZEND_METHOD(FireBird_Service, disconnect);
@@ -412,6 +426,8 @@ static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, ping, arginfo_class_FireBird_Database_ping, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, drop, arginfo_class_FireBird_Database_drop, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, on_event, arginfo_class_FireBird_Database_on_event, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database, consume_events, arginfo_class_FireBird_Database_consume_events, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database, wait_events, arginfo_class_FireBird_Database_wait_events, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, reconnect_transaction, arginfo_class_FireBird_Database_reconnect_transaction, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, get_limbo_transactions, arginfo_class_FireBird_Database_get_limbo_transactions, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
@@ -492,6 +508,12 @@ static const zend_function_entry class_FireBird_Blob_methods[] = {
 	ZEND_ME(FireBird_Blob, get, arginfo_class_FireBird_Blob_get, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Blob, put, arginfo_class_FireBird_Blob_put, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Blob, seek, arginfo_class_FireBird_Blob_seek, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_FireBird_Event_methods[] = {
+	ZEND_ME(FireBird_Event, __construct, arginfo_class_FireBird_Event___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(FireBird_Event, cancel, arginfo_class_FireBird_Event_cancel, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -702,6 +724,27 @@ static zend_class_entry *register_class_FireBird_Blob(void)
 	zend_string *property_transaction_class_FireBird_Transaction = zend_string_init("FireBird\\Transaction", sizeof("FireBird\\Transaction")-1, 1);
 	zend_declare_typed_property(class_entry, property_transaction_name, &property_transaction_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transaction_class_FireBird_Transaction, 0, 0));
 	zend_string_release_ex(property_transaction_name, true);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Event(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Event", class_FireBird_Event_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_database_default_value;
+	ZVAL_UNDEF(&property_database_default_value);
+	zend_string *property_database_name = zend_string_init("database", sizeof("database") - 1, true);
+	zend_string *property_database_class_FireBird_Database = zend_string_init("FireBird\\Database", sizeof("FireBird\\Database")-1, 1);
+	zend_declare_typed_property(class_entry, property_database_name, &property_database_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_database_class_FireBird_Database, 0, 0));
+	zend_string_release_ex(property_database_name, true);
+
+	zval property_name_default_value;
+	ZVAL_UNDEF(&property_name_default_value);
+	zend_declare_typed_property(class_entry, ZSTR_KNOWN(ZEND_STR_NAME), &property_name_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
 
 	return class_entry;
 }
