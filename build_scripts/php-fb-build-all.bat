@@ -7,10 +7,16 @@ for %%p in (%phps%) do (
     for /f "tokens=1,2" %%a in (%%p) do (
         set php_vers=%%a
         set cpp_vers=%%b
-        call %~dp0php-fb-build.bat !php_vers! !cpp_vers! 1 x64 || exit %ERRORLEVEL%
-        call %~dp0php-fb-build.bat !php_vers! !cpp_vers! 0 x64 || exit %ERRORLEVEL%
-        @REM  call %~dp0php-fb-build.bat !php_vers! !cpp_vers! 1 x86 || exit %ERRORLEVEL%
-        @REM  call %~dp0php-fb-build.bat !php_vers! !cpp_vers! 0 x86 || exit %ERRORLEVEL%
+
+        set cmd=%~dp0php-fb-build.bat !php_vers! !cpp_vers! 1 x64
+        echo =====================================================================
+        echo Calling !cmd!
+        call !cmd! || exit /b !ERRORLEVEL!
+
+        set cmd=%~dp0php-fb-build.bat !php_vers! !cpp_vers! 0 x64
+        echo =====================================================================
+        echo Calling !cmd!
+        call !cmd! || exit /b !ERRORLEVEL!
     )
 )
 endlocal
