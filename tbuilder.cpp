@@ -119,6 +119,39 @@ PHP_METHOD(FireBird_Transaction_Builder, isolation_read_committed_read_consisten
     tbuilder_update_isolation_mode(FBP_ISOLATION_RC_READ_CONSISTENCY);
 }
 
+PHP_METHOD(FireBird_Transaction_Builder, reserving_table)
+{
+    zend_string *table;
+    zend_long mode = FBP_RESERVE_SHARED_READ;
+
+    ZEND_PARSE_PARAMETERS_START(1, 2)
+        Z_PARAM_STR(table)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG(mode)
+    ZEND_PARSE_PARAMETERS_END();
+
+    if (!ZSTR_LEN(table)) {
+        zend_argument_value_error(1, "cannot be empty");
+        RETURN_THROWS();
+    }
+
+    if (mode < FBP_RESERVE_SHARED_READ || mode > FBP_RESERVE_PROTECTED_WRITE) {
+        zend_argument_value_error(2, "must be one of Transaction_Builder::SHARED_READ, PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE");
+        RETURN_THROWS();
+    }
+
+    firebird_tbuilder *builder = get_firebird_tbuilder_from_zval(ZEND_THIS);
+
+    if (!builder->reserving) builder->reserving = zend_new_array(4);
+
+    // Latest wins: the engine rejects a weaker repeat of the same table
+    zval zmode;
+    ZVAL_LONG(&zmode, mode);
+    zend_hash_update(builder->reserving, table, &zmode);
+
+    RETVAL_OBJ_COPY(Z_OBJ_P(ZEND_THIS));
+}
+
 PHP_METHOD(FireBird_Transaction_Builder, dump_state)
 {
     ZEND_PARSE_PARAMETERS_NONE();
@@ -132,6 +165,13 @@ PHP_METHOD(FireBird_Transaction_Builder, dump_state)
     php_printf("  isolation_mode: %d\n", b->isolation_mode);
     php_printf("  lock_timeout: %d\n", b->lock_timeout);
     php_printf("  snapshot_at_number: %lld\n", (long long)b->snapshot_at_number);
+    if (b->reserving) {
+        zend_string *table;
+        zval *mode;
+        ZEND_HASH_FOREACH_STR_KEY_VAL(b->reserving, table, mode) {
+            php_printf("  reserving: %s %lld\n", ZSTR_VAL(table), (long long)Z_LVAL_P(mode));
+        } ZEND_HASH_FOREACH_END();
+    }
 }
 
 static zend_object *FireBird_Transaction_Builder_create_object(zend_class_entry *ce)
@@ -152,7 +192,23 @@ static void FireBird_Transaction_Builder_free_obj(zend_object *obj)
 
     FBDEBUG("~%s(builder=%p)", __func__, builder);
 
+    if (builder->reserving) zend_array_destroy(builder->reserving);
+
     zend_object_std_dtor(&builder->std);
+}
+
+static zend_object *FireBird_Transaction_Builder_clone_obj(zend_object *obj)
+{
+    firebird_tbuilder *old = get_firebird_tbuilder_from_obj(obj);
+    zend_object *new_obj = FireBird_Transaction_Builder_create_object(obj->ce);
+    firebird_tbuilder *b = get_firebird_tbuilder_from_obj(new_obj);
+
+    memcpy(b, old, offsetof(firebird_tbuilder, std));
+    if (old->reserving) b->reserving = zend_array_dup(old->reserving);
+
+    zend_objects_clone_members(new_obj, obj);
+
+    return new_obj;
 }
 
 static zval *FireBird_Transaction_Builder_read_property(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
@@ -189,6 +245,7 @@ void register_FireBird_Transaction_Builder_object_handlers()
 
     FireBird_Transaction_Builder_object_handlers.offset = offsetof(firebird_tbuilder, std);
     FireBird_Transaction_Builder_object_handlers.free_obj = FireBird_Transaction_Builder_free_obj;
+    FireBird_Transaction_Builder_object_handlers.clone_obj = FireBird_Transaction_Builder_clone_obj;
     FireBird_Transaction_Builder_object_handlers.read_property = FireBird_Transaction_Builder_read_property;
 }
 

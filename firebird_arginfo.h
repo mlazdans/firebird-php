@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: b9618e78d08a4ca39852b5002a40a60fdf6fb8ba */
+ * Stub hash: 1c6192cca3a7f6ed649a5bbb3249260c48078154 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -299,6 +299,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builde
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lock_timeout, IS_LONG, 0, "-1")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_reserving_table, 0, 1, FireBird\\Transaction_Builder, 0)
+	ZEND_ARG_TYPE_INFO(0, table, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, mode, IS_LONG, 0, "FireBird\\Transaction_Builder::SHARED_READ")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_isolation_snapshot, 0, 0, FireBird\\Transaction_Builder, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, at_number, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
@@ -422,6 +427,7 @@ ZEND_METHOD(FireBird_Transaction_Builder, ignore_limbo);
 ZEND_METHOD(FireBird_Transaction_Builder, auto_commit);
 ZEND_METHOD(FireBird_Transaction_Builder, no_auto_undo);
 ZEND_METHOD(FireBird_Transaction_Builder, wait);
+ZEND_METHOD(FireBird_Transaction_Builder, reserving_table);
 ZEND_METHOD(FireBird_Transaction_Builder, isolation_snapshot);
 ZEND_METHOD(FireBird_Transaction_Builder, isolation_snapshot_table_stability);
 ZEND_METHOD(FireBird_Transaction_Builder, isolation_read_committed_record_version);
@@ -580,6 +586,7 @@ static const zend_function_entry class_FireBird_Transaction_Builder_methods[] = 
 	ZEND_ME(FireBird_Transaction_Builder, auto_commit, arginfo_class_FireBird_Transaction_Builder_auto_commit, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, no_auto_undo, arginfo_class_FireBird_Transaction_Builder_no_auto_undo, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, wait, arginfo_class_FireBird_Transaction_Builder_wait, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Transaction_Builder, reserving_table, arginfo_class_FireBird_Transaction_Builder_reserving_table, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, isolation_snapshot, arginfo_class_FireBird_Transaction_Builder_isolation_snapshot, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, isolation_snapshot_table_stability, arginfo_class_FireBird_Transaction_Builder_isolation_snapshot_table_stability, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction_Builder, isolation_read_committed_record_version, arginfo_class_FireBird_Transaction_Builder_isolation_read_committed_record_version, ZEND_ACC_PUBLIC)
@@ -847,6 +854,30 @@ static zend_class_entry *register_class_FireBird_Transaction_Builder(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Transaction_Builder", class_FireBird_Transaction_Builder_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+
+	zval const_SHARED_READ_value;
+	ZVAL_LONG(&const_SHARED_READ_value, FBP_RESERVE_SHARED_READ);
+	zend_string *const_SHARED_READ_name = zend_string_init_interned("SHARED_READ", sizeof("SHARED_READ") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_SHARED_READ_name, &const_SHARED_READ_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_SHARED_READ_name, true);
+
+	zval const_PROTECTED_READ_value;
+	ZVAL_LONG(&const_PROTECTED_READ_value, FBP_RESERVE_PROTECTED_READ);
+	zend_string *const_PROTECTED_READ_name = zend_string_init_interned("PROTECTED_READ", sizeof("PROTECTED_READ") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_PROTECTED_READ_name, &const_PROTECTED_READ_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_PROTECTED_READ_name, true);
+
+	zval const_SHARED_WRITE_value;
+	ZVAL_LONG(&const_SHARED_WRITE_value, FBP_RESERVE_SHARED_WRITE);
+	zend_string *const_SHARED_WRITE_name = zend_string_init_interned("SHARED_WRITE", sizeof("SHARED_WRITE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_SHARED_WRITE_name, &const_SHARED_WRITE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_SHARED_WRITE_name, true);
+
+	zval const_PROTECTED_WRITE_value;
+	ZVAL_LONG(&const_PROTECTED_WRITE_value, FBP_RESERVE_PROTECTED_WRITE);
+	zend_string *const_PROTECTED_WRITE_name = zend_string_init_interned("PROTECTED_WRITE", sizeof("PROTECTED_WRITE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_PROTECTED_WRITE_name, &const_PROTECTED_WRITE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_PROTECTED_WRITE_name, true);
 
 	zval property_is_read_only_default_value;
 	ZVAL_UNDEF(&property_is_read_only_default_value);

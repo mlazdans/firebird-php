@@ -21,12 +21,23 @@ enum fbp_isolation_mode {
     FBP_ISOLATION_RC_READ_CONSISTENCY = 4   // read committed read consistency
 };
 
+// RESERVING ... FOR [SHARED | PROTECTED] {READ | WRITE}
+enum fbp_reserve_mode {
+    FBP_RESERVE_SHARED_READ = 0,
+    FBP_RESERVE_PROTECTED_READ = 1,
+    FBP_RESERVE_SHARED_WRITE = 2,
+    FBP_RESERVE_PROTECTED_WRITE = 3
+};
+
 typedef struct firebird_tbuilder {
     char read_only, ignore_limbo, auto_commit, no_auto_undo;
 
     fbp_isolation_mode isolation_mode;
     ISC_SHORT lock_timeout;
     ISC_INT64 snapshot_at_number;
+
+    // Table name => fbp_reserve_mode, NULL when none
+    HashTable *reserving;
 
     zend_object std;
 } firebird_tbuilder;
@@ -125,8 +136,8 @@ class Dtc: Base
 private:
     struct Member {
         size_t dbh, trh;
-        bool has_builder;
-        firebird_tbuilder builder;
+        // Owned clone of the caller's Transaction_Builder, or NULL
+        zend_object *builder;
     };
     std::vector<Member> members;
     // Destroyed after the destructor body has released tra

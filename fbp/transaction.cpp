@@ -135,6 +135,20 @@ IXpbBuilder *Transaction::build_tpb(const firebird_tbuilder *builder)
         FBDEBUG_NOFL("    isc_tpb_lock_timeout = %d", builder->lock_timeout);
     }
 
+    if (builder->reserving) {
+        zend_string *table;
+        zval *mode;
+        ZEND_HASH_FOREACH_STR_KEY_VAL(builder->reserving, table, mode) {
+            const zend_long m = Z_LVAL_P(mode);
+            const bool write = m == FBP_RESERVE_SHARED_WRITE || m == FBP_RESERVE_PROTECTED_WRITE;
+            const bool prot = m == FBP_RESERVE_PROTECTED_READ || m == FBP_RESERVE_PROTECTED_WRITE;
+            tpb->insertString(&st, write ? isc_tpb_lock_write : isc_tpb_lock_read, ZSTR_VAL(table));
+            tpb->insertTag(&st, prot ? isc_tpb_protected : isc_tpb_shared);
+            FBDEBUG_NOFL("  reserving %s %s %s", ZSTR_VAL(table),
+                prot ? "protected" : "shared", write ? "write" : "read");
+        } ZEND_HASH_FOREACH_END();
+    }
+
     return tpb.release();
 }
 
@@ -401,10 +415,12 @@ void Dtc::add(size_t dbh, size_t trh, const firebird_tbuilder *builder)
         }
     }
 
-    Member m = {dbh, trh, builder != nullptr, {}};
-    // Options only: the trailing zend_object is not fully allocated
-    if (builder) memcpy(&m.builder, builder, offsetof(firebird_tbuilder, std));
-    members.push_back(m);
+    zend_object *clone = nullptr;
+    if (builder) {
+        zend_object *obj = const_cast<zend_object *>(&builder->std);
+        clone = obj->handlers->clone_obj(obj);
+    }
+    members.push_back({dbh, trh, clone});
 }
 
 void Dtc::start()
@@ -426,7 +442,7 @@ void Dtc::start()
             Transaction &tr = get_member(m);
             IAttachment *att = tr.get_database().get();
             new_atts->add(att);
-            XpbBuilderPtr tpb(tr.build_tpb(m.has_builder ? &m.builder : nullptr));
+            XpbBuilderPtr tpb(tr.build_tpb(m.builder ? get_firebird_tbuilder_from_obj(m.builder) : nullptr));
             if (tpb) {
                 ds->addWithTpb(&st, att, tpb->getBufferLength(&st), tpb->getBuffer(&st));
                 tpbs.push_back(std::move(tpb));
@@ -500,6 +516,10 @@ void Dtc::prepare()
 Dtc::~Dtc()
 {
     FBDEBUG("~Dtc(this=%p)", this);
+
+    for (auto &m: members) {
+        if (m.builder) OBJ_RELEASE(m.builder);
+    }
 
     if (tra && !is_prepared) {
         try {

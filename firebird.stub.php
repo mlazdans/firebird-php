@@ -666,7 +666,23 @@ class Transaction_Builder
 
     // | RESTART REQUESTS // The exact semantics and effects of this clause are not clear, and we recommend you do not use this clause.
 
-    // TODO: function reserving(array $tables) {}
+    /** @cvalue FBP_RESERVE_SHARED_READ */
+    public const int SHARED_READ = UNKNOWN;
+    /** @cvalue FBP_RESERVE_PROTECTED_READ */
+    public const int PROTECTED_READ = UNKNOWN;
+    /** @cvalue FBP_RESERVE_SHARED_WRITE */
+    public const int SHARED_WRITE = UNKNOWN;
+    /** @cvalue FBP_RESERVE_PROTECTED_WRITE */
+    public const int PROTECTED_WRITE = UNKNOWN;
+
+    /**
+     * RESERVING clause: lock a table when the transaction starts.
+     * One mode per table, calling again for the same table replaces it.
+     *
+     * @param string $table Exact table name, not uppercased: "t1" does not find T1
+     * @param int $mode Transaction_Builder::SHARED_READ (default), PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE
+     */
+    public function reserving_table(string $table, int $mode = Transaction_Builder::SHARED_READ): Transaction_Builder { die; }
 
     /**
      * Isolation Level SNAPSHOT - the default level. Also known as "concurrency"
