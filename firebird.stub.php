@@ -805,21 +805,6 @@ class Service
     /** Makes the database read-only or read-write. Disconnects on error. */
     public function set_access_mode(string $dbname, Access_Mode $mode): void { die; }
 
-    // public function enable_reserve_space(string $database): void { die; }
-    // public function disable_reserve_space(string $database): void { die; }
-    // public function set_sql_dialect(string $database, int $dialect): void { die; }
-
-    // isc_spb_prp_nolinger
-    // isc_spb_prp_activate               Activate shadow files. Legacy stuff
-
-    // isc_spb_prp_replica_mode
-    // #define isc_spb_prp_rm_none			0
-    // #define isc_spb_prp_rm_readonly		1
-    // #define isc_spb_prp_rm_readwrite	2
-
-    // Repair / fix
-    // case isc_spb_rpr_commit_trans:
-    // case isc_spb_rpr_rollback_trans:
     // case isc_spb_rpr_recover_two_phase:
     // case isc_spb_rpr_par_workers:
 }
