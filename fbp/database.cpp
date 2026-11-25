@@ -382,7 +382,7 @@ void Database::get_info(zval *db_info)
         // isc_info_base_level         This info item is so old it apparently uses an archaic format, not a standard vax integer format
         isc_info_page_size,
         isc_info_num_buffers,
-        // isc_info_limbo,
+        // isc_info_limbo,             Retreived via get_limbo_transactions
         isc_info_current_memory,
         isc_info_max_memory,
         // isc_info_window_turns       Unused
@@ -392,6 +392,7 @@ void Database::get_info(zval *db_info)
         isc_info_attachment_id,
 
         // These are per table?
+        // No! Query via MON$TABLE_STATS
         // isc_info_read_seq_count,
         // isc_info_read_idx_count,
         // isc_info_insert_count,
@@ -530,23 +531,6 @@ void Database::get_info(zval *db_info)
                     ts.utc_timestamp.timestamp_time / ISC_TIME_SECONDS_PRECISION;
                 zend_update_property_long(FireBird_Db_Info_ce, Z_OBJ_P(db_info), "creation_date", sizeof("creation_date") - 1, epoch);
             } break;
-
-            // case isc_info_limbo: {
-            //     if(limbo_count++ < max_limbo_count) {
-            //         add_next_index_long(&info_limbo, IXpbBuilder_getBigInt(dpb, st));
-            //     } else {
-            //         IXpbBuilder_moveNext(dpb, st);
-            //     }
-            // } break;
-
-            // TODO: parse per table stats
-            // case isc_info_read_idx_count   : READ_BIGINT("read_idx_count"); break;
-            // case isc_info_insert_count     : READ_BIGINT("insert_count"); break;
-            // case isc_info_update_count     : READ_BIGINT("update_count"); break;
-            // case isc_info_delete_count     : READ_BIGINT("delete_count"); break;
-            // case isc_info_backout_count    : READ_BIGINT("backout_count"); break;
-            // case isc_info_purge_count      : READ_BIGINT("purge_count"); break;
-            // case isc_info_expunge_count    : READ_BIGINT("expunge_count"); break;
 
             case isc_info_reads               : READ_BIGINT("reads"); break;
             case isc_info_writes              : READ_BIGINT("writes"); break;
