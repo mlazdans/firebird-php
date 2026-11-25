@@ -184,7 +184,7 @@ void Batch::cancel()
     get()->cancel(&st);
 }
 
-Batch::~Batch() noexcept
+Batch::~Batch()
 {
     FBDEBUG("~Batch(this=%p)", this);
 

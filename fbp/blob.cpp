@@ -17,7 +17,7 @@ Blob::Blob(Transaction &tra)
     FBDEBUG("new Blob(this=%p)", PTR(*this));
 }
 
-Blob::~Blob() noexcept
+Blob::~Blob()
 {
     FBDEBUG("~Blob(this=%p)", this);
 

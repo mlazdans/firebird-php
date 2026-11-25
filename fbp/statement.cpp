@@ -907,7 +907,7 @@ void Statement::execute(size_t trh)
     executed_trh = trh;
 }
 
-Statement::~Statement() noexcept
+Statement::~Statement()
 {
     FBDEBUG("~Statement(this=%p)", this);
 

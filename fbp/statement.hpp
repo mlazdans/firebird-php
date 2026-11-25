@@ -140,7 +140,7 @@ public:
     unsigned int in_buffer_size = 0, out_buffer_size = 0;
 
     Statement(Database &dba);
-    ~Statement() noexcept;
+    ~Statement();
     void prepare(size_t trh, unsigned int len_sql, const char *sql);
     void bind(size_t trh, zval *b_vars, unsigned int num_bind_args);
     void bind_row(unsigned char *buf, zval *b_vars, unsigned int num_bind_args, Blob_Binder &blobs);

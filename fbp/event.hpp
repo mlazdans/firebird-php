@@ -80,7 +80,7 @@ private:
     void queue();
 public:
     Event(IAttachment *att, std::shared_ptr<Event_Signal> sig, zend_string *name, zend_object *obj);
-    ~Event() noexcept;
+    ~Event();
     bool poll();
     ISC_ULONG take();
     zend_object *get_object() const { return obj; }

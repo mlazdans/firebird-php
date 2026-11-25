@@ -85,7 +85,7 @@ private:
     void query_info();
 public:
     Blob(Transaction &tra);
-    ~Blob() noexcept;
+    ~Blob();
     ISC_QUAD create();
     void open(ISC_QUAD *blob_id);
     void get_contents(int64_t max_len, zend_string **buf);

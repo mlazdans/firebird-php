@@ -48,7 +48,7 @@ private:
     IBatch *get();
 public:
     Batch(Database &dba, size_t sth);
-    ~Batch() noexcept;
+    ~Batch();
     void create(zval *args);
     void add(zval *rows, unsigned int num_rows);
     void execute(size_t trh, zval *result);

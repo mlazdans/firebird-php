@@ -116,7 +116,7 @@ ISC_ULONG Event::take()
     return n;
 }
 
-Event::~Event() noexcept
+Event::~Event()
 {
     FBDEBUG("~Event(this=%p)", this);
 

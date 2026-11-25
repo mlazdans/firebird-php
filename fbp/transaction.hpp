@@ -62,7 +62,7 @@ private:
     void check_dtc_statement(IStatement *statement);
 public:
     Transaction(Database &dba);
-    ~Transaction() noexcept;
+    ~Transaction();
     ITransaction *get();
     Database &get_database() { return dba; }
     // Started and not yet committed, rolled back or prepared for two-phase commit
@@ -119,7 +119,7 @@ private:
     void end_members();
 public:
     Dtc() = default;
-    ~Dtc() noexcept;
+    ~Dtc();
     void add(size_t dbh, size_t trh, const firebird_tbuilder *builder);
     void start();
     void finalize(int mode);
