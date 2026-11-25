@@ -26,6 +26,8 @@
 #ifndef PHP_FIREBIRD_INCLUDES_H
 #define PHP_FIREBIRD_INCLUDES_H
 
+#include "firebird_php.hpp"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -35,15 +37,9 @@ extern "C" {
 void fbp_store_portable_integer(unsigned char *buffer, ISC_UINT64 value, int length);
 int fbp_get_status_err_msg(const ISC_STATUS *status, char *msg, unsigned short msg_size);
 void fbp_status_error_ex(const ISC_STATUS *status, const char *file_name, size_t line_num);
-ISC_INT64 fbp_update_err_props_ex(ISC_STATUS_ARRAY status, zend_class_entry *ce, zval *obj, const char *file_name, size_t line_num);
-ISC_INT64 fbp_call_error_handler(ISC_STATUS_ARRAY status, const char *file_name, size_t line_num);
 void fbp_declare_props_from_zmap(zend_class_entry *ce, const firebird_xpb_zmap *xpb_zmap);
 
 #define fbp_status_error(status) fbp_status_error_ex(status, __FILE__, __LINE__)
-
-// #define update_err_props(status, ce, obj) fbp_update_err_props_ex(status, ce, obj, __FILE__, __LINE__)
-// #define update_err_props(status, _nd1, _nd2) fbp_call_error_handler(status, __FILE__, __LINE__)
-
 
 #ifdef __cplusplus
 }

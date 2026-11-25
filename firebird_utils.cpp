@@ -196,17 +196,6 @@ void fbu_handle_exception(const char *file, size_t line)
         fbu_server_exception_from_status(&ex, e.getStatus(), file, line);
         zend_throw_exception_object(&ex);
         return;
-#if 0
-        void* buffer[50];
-        int nptrs = backtrace(buffer, 50);
-        char** symbols = backtrace_symbols(buffer, nptrs);
-
-        std::cerr << "Stack trace:\n";
-        for (int i = 0; i < nptrs; i++) {
-            std::cerr << symbols[i] << "\n";
-        }
-        free(symbols);
-#endif
     } catch (const Php_Firebird_Exception& error) {
         ce = error.ce;
         code = error.fb_code;

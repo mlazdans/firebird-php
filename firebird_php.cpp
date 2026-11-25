@@ -321,30 +321,6 @@ PHP_MINFO_FUNCTION(firebird)
 
 }
 
-#if 0
-PHP_FUNCTION(FireBird_set_error_handler)
-{
-    // zval *handler;
-    // zend_fcall_info fci = empty_fcall_info;
-    // zend_fcall_info_cache fcc = empty_fcall_info_cache;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_FUNC(FBG(error_fci), FBG(error_fcc));
-    ZEND_PARSE_PARAMETERS_END();
-
-    FBG(has_error_handler) = 1;
-
-    // Z_ADDREF_P(&fci.function_name);
-    // store fci, fcc somewhere if you want to call it later
-
-    // ZEND_PARSE_PARAMETERS_START(1, 2)
-    //     Z_PARAM_OBJECT_OF_CLASS(Database, FireBird_Database_ce)
-    //     Z_PARAM_OPTIONAL
-    //     Z_PARAM_OBJECT_OF_CLASS(Builder, FireBird_Transaction_Builder_ce)
-    // ZEND_PARSE_PARAMETERS_END();
-}
-#endif
-
 void fbp_dump_buffer(int len, const unsigned char *buffer)
 {
     int i;
@@ -384,81 +360,6 @@ int fbp_get_status_err_msg(const ISC_STATUS *status, char *msg, unsigned short m
         return 0;
     }
 }
-
-#if 0
-// Returns last error_code_long from the status array
-ISC_INT64 fbp_update_err_props_ex(ISC_STATUS_ARRAY status, zend_class_entry *ce, zval *obj, const char *file_name, size_t line_num)
-{
-    if (!(status[0] == 1 && status[1])){
-        return 0;
-    }
-
-    char sqlstate[6];  // SQLSTATE codes are 5 characters + 1 for null terminator
-    char msg[1024] = { 0 };
-    char *s = msg;
-
-    zval rv, errors, hash_entry, ferror_o;
-    HashTable *ht_errors;
-    int errors_count = 0;
-
-    const ISC_STATUS* pstatus = status;
-    ISC_LONG error_code = 0, s_len = 0;
-    ISC_INT64 error_code_long = 0;
-
-    array_init_size(&errors, 20);
-    ht_errors = Z_ARRVAL(errors);
-
-    UPD_CODES();
-
-    do {
-        if (!(s - msg < sizeof(msg) && (s_len = fb_interpret(s, sizeof(msg) - (s - msg), &pstatus)))) {
-            break;
-        }
-
-        if((&pstatus[0])[0]) {
-            UPD_CODES();
-        }
-
-        object_init_ex(&ferror_o, FireBird_Error_ce);
-        update_ferr_props(FireBird_Error_ce, Z_OBJ(ferror_o), s, s_len, error_code, error_code_long);
-        zend_hash_next_index_insert(ht_errors, &ferror_o);
-        errors_count++;
-
-        s += s_len;
-        *s++ = '\n';
-    } while(1);
-
-    if(errors_count <= 0) {
-        zval_ptr_dtor(&errors);
-        return error_code_long;
-    }
-
-    update_ferr_props(ce, Z_OBJ_P(obj), msg, s - msg - 1, error_code, error_code_long);
-
-    zend_update_property_string(ce, Z_OBJ_P(obj), "error_file", sizeof("error_file") - 1, zend_get_executed_filename());
-    zend_update_property_long(ce, Z_OBJ_P(obj), "error_lineno", sizeof("error_lineno") - 1, zend_get_executed_lineno());
-
-    zend_update_property(ce, Z_OBJ_P(obj), "errors", sizeof("errors") - 1, &errors);
-    zval_ptr_dtor(&errors);
-
-#ifdef PHP_DEBUG
-    char *line;
-    size_t line_len = spprintf(&line, 0, "%s:%d", file_name, line_num);
-    zend_update_property_stringl(ce, Z_OBJ_P(obj), "ext_error_line", sizeof("ext_error_line") - 1, line, line_len);
-    efree(line);
-#endif
-
-    fb_sqlstate(sqlstate, status);
-    zend_update_property_string(ce, Z_OBJ_P(obj), "sqlstate", sizeof("sqlstate") - 1, sqlstate);
-
-    return error_code_long;
-}
-
-#define UPD_CODES() \
-    error_code = isc_sqlcode(&pstatus[0]); \
-    error_code_long = isc_portable_integer((const ISC_UCHAR*)(&pstatus[1]), 4)
-
-#endif
 
 // Use this when object is beeing destroyed but some clean-up errors happen
 void fbp_status_error_ex(const ISC_STATUS *status, const char *file_name, size_t line_num)
