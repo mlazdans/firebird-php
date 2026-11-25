@@ -84,7 +84,7 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 |✅    | ibase_fetch_object       |      |
 |✅    | ibase_fetch_row          |      |
 |✅    | ibase_field_info         |      |
-|❌    | ibase_free_event_handler | C++ refactoring needed |
+|✅    | ibase_free_event_handler |      |
 |✅    | ibase_free_query         |      |
 |✅    | ibase_free_result        |      |
 |❎    | ibase_gen_id             | Can be easily done from PHP |
@@ -103,13 +103,14 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 |✅    | ibase_server_info        |  |
 |✅    | ibase_service_attach     |  |
 |✅    | ibase_service_detach     |  |
-|❌    | ibase_set_event_handler  |      |
+|✅    | ibase_set_event_handler  |      |
 |✅    | ibase_trans              |      |
-|❌    | ibase_wait_event         |      |
+|✅    | ibase_wait_event         |      |
 
 ## General
 
 - Collect opened and not closed statements/transactions/blobs/etc and report
+- IService
 
 # Arrays
 
