@@ -211,12 +211,12 @@ class Database
      */
     public function start_transaction(Transaction_Builder $tb = UNKNOWN): Transaction { die; }
 
-    public function prepare(Transaction $tr, string $sql): Statement { die; }
+    public function prepare(Statementable $tr, string $sql): Statement { die; }
 
     /**
      * @throws Fb_Exception
      */
-    public function prepare_scrollable_cursor(Transaction $tr, string $sql): Scrollable_Cursor { die; }
+    public function prepare_scrollable_cursor(Statementable $tr, string $sql): Scrollable_Cursor { die; }
 
     /**
      * Wrapper around new Transaction($this);
@@ -286,47 +286,55 @@ class Database
     public function get_limbo_transactions(int $max_count): array { die; }
 }
 
-// TODO: Temp disable
-// class Multi_Transaction
-// {
-//     public function __construct() {}
+/**
+ * Distributed transaction coordinator: one transaction over several databases,
+ * committed with two-phase commit.
+ *
+ * new_transaction() for each database, start(), then query through the returned
+ * Distributed_Transaction objects. Commit or roll back through Dtc.
+ */
+class Dtc
+{
+    /**
+     * Not started until start().
+     *
+     * One transaction per database connection: Firebird routes each statement to
+     * the part of the distributed transaction on the statement's connection, so a
+     * second one on the same connection would never be used. Throws Fb_Logic_Exception.
+     * To include the same database twice, connect to it twice.
+     *
+     * @throws Fb_Exception
+     */
+    public function new_transaction(Database $database, ?Transaction_Builder $builder = null): Distributed_Transaction { die; }
 
-//     /**
-//      * Adds a database to Multi_Transaction.
-//      *
-//      * Returns Transaction object you can now query and execute on. Any attempt
-//      * to commit/rollback on returned transaction object will result in whole
-//      * multi transaction commit/rollback.
-//      *
-//      * */
-//     public function add_db(Database $database, ?Transaction_Builder $builder = null): Transaction { die; }
+    /**
+     * Starts all transactions created with new_transaction().
+     * @throws Fb_Exception
+     */
+    public function start(): void { die; }
+    public function commit(): void { die; }
+    public function commit_ret(): void { die; }
+    public function rollback(): void { die; }
+    public function rollback_ret(): void { die; }
 
-//     public function start(): bool { die; }
-//     public function commit(): bool { die; }
-//     public function commit_ret(): bool { die; }
-//     public function rollback(): bool { die; }
-//     public function rollback_ret(): bool { die; }
+    /**
+     * Prepares all databases for two-phase commit. Firebird records the other
+     * participants in RDB$TRANSACTIONS of each database, for gfix limbo recovery.
+     * @throws Fb_Exception
+     */
+    public function prepare_2pc(): void { die; }
+}
 
-//     /**
-//      * Prepares multi transaction for two-phase commit.
-//      * Optional description will be available in RDB$TRANSACTIONS table.
-//      * */
-//     public function prepare_2pc(?string $description = null): bool { die; }
-// }
-
-// TODO: auto commit/rollback flag?
-class Transaction
+/**
+ * Runs SQL and blobs in a transaction: the query side shared by Transaction and
+ * Distributed_Transaction. Transaction control is in Transaction and Dtc.
+ */
+abstract class Statementable
 {
     /** @virtual */
     public readonly int $id;
     public readonly Database $database;
 
-    public function __construct(Database $database) {}
-    public function start(Transaction_Builder $builder = UNKNOWN): void { die; }
-    public function commit(): void { die; }
-    public function commit_ret(): void { die; }
-    public function rollback(): void { die; }
-    public function rollback_ret(): void { die; }
     public function query(string $sql, mixed ...$bind_args): Statement { die; }
     public function prepare(string $sql): Statement { die; }
 
@@ -345,9 +353,30 @@ class Transaction
     public function create_blob(): Blob { die; }
 
     /**
-     * Execute w/o prepare step. Will initialize $this in case of SET TRANSACTION
+     * Execute w/o prepare step. Will initialize $this in case of SET TRANSACTION.
+     * In a Distributed_Transaction SET TRANSACTION, COMMIT and ROLLBACK are refused.
      */
     public function execute(string $sql): void { die; }
+}
+
+/**
+ * Transaction of a Dtc on one database. Commit, roll back and prepare through Dtc.
+ */
+class Distributed_Transaction extends Statementable
+{
+    /** Created by Dtc::new_transaction() */
+    private function __construct() {}
+}
+
+// TODO: auto commit/rollback flag?
+class Transaction extends Statementable
+{
+    public function __construct(Database $database) {}
+    public function start(Transaction_Builder $builder = UNKNOWN): void { die; }
+    public function commit(): void { die; }
+    public function commit_ret(): void { die; }
+    public function rollback(): void { die; }
+    public function rollback_ret(): void { die; }
 
     /**
      * Prepares transaction for two-phase commit.
@@ -417,7 +446,7 @@ class Statement
      * fetched afterwards belong to it.
      * @throws Fb_Exception
      */
-    public function execute(Transaction $tr, mixed ...$bind_args): void { die; }
+    public function execute(Statementable $tr, mixed ...$bind_args): void { die; }
     public function close_cursor(): void { die; }
     public function free(): void { die; }
 
@@ -507,7 +536,7 @@ class Batch
      * Runs the rows added so far. The batch is empty afterwards.
      * @throws Fb_Exception
      */
-    public function execute(Transaction $tr): Batch_Result { die; }
+    public function execute(Statementable $tr): Batch_Result { die; }
 
     /** Drops the rows added so far */
     public function cancel(): void { die; }
@@ -533,7 +562,7 @@ class Scrollable_Cursor
      * (Re)opens the cursor in the given transaction.
      * @throws Fb_Exception
      */
-    public function execute(Transaction $tr, mixed ...$bind_args): void { die; }
+    public function execute(Statementable $tr, mixed ...$bind_args): void { die; }
 
     /** @see Statement::set_fetch_flags() */
     public function set_fetch_flags(int $flags): static { die; }
@@ -570,9 +599,9 @@ class Blob
     public readonly int $position;
     /** @virtual */
     public readonly bool $is_writable;
-    public readonly Transaction $transaction;
+    public readonly Statementable $transaction;
 
-    public function __construct(Transaction $tr) {}
+    public function __construct(Statementable $tr) {}
     public function id(): Blob_Id { die; }
     public function create(): void { die; }
     public function open(Blob_Id $id): void { die; }

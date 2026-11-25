@@ -46,7 +46,9 @@ void Transaction::query_info()
         unsigned char req[] = { isc_info_tra_id };
         unsigned char resp[16];
 
-        get()->getInfo(&st, sizeof(req), req, sizeof(resp), resp);
+        // Dtc: this database's sub-transaction, else tra itself
+        ITransaction *own = get()->validate(&st, dba.get());
+        (own ? own : get())->getInfo(&st, sizeof(req), req, sizeof(resp), resp);
 
         XpbBuilderPtr dpb(util->getXpbBuilder(&st, IXpbBuilder::INFO_RESPONSE, resp, sizeof(resp)));
         for (dpb->rewind(&st); !dpb->isEof(&st); dpb->moveNext(&st)) {
@@ -233,6 +235,19 @@ ITransaction *Transaction::execute(unsigned len_sql, const char *sql)
 {
     // FBDEBUG("Transaction::execute(dba=%p)", dba);
 
+    if (in_dtc) {
+        // Prepared first to see the statement type: COMMIT and the like are refused
+        IStatement *statement = dba.get()->prepare(&st, get(), len_sql, sql, SQL_DIALECT_CURRENT, 0);
+        try {
+            execute_statement(statement, NULL, NULL, NULL, NULL);
+        } catch (...) {
+            statement->release();
+            throw;
+        }
+        statement->free(&st);
+        return tra;
+    }
+
     // On a change Firebird has released the old interface already
     auto new_tra = dba.get()->execute(&st, tra, len_sql, sql, SQL_DIALECT_CURRENT, NULL, NULL, NULL, NULL);
 
@@ -268,6 +283,8 @@ void Transaction::execute_statement(IStatement *statement,
     IMessageMetadata* input_metadata, void* in_buffer,
     IMessageMetadata* output_metadata, void* out_buffer)
 {
+    if (in_dtc) check_dtc_statement(statement);
+
     auto new_tra = statement->execute(&st, tra, input_metadata, in_buffer, output_metadata, out_buffer);
 
     if (new_tra != tra) {
@@ -318,6 +335,188 @@ void Transaction::prepare()
 {
     get()->prepare(&st, 0, nullptr);
     is_prepared = true;
+}
+
+// Ending or restarting one database's part from SQL would commit it outside two-phase
+// commit and leave the Dtc with a dead part
+void Transaction::check_dtc_statement(IStatement *statement)
+{
+    switch (statement->getType(&st)) {
+        case isc_info_sql_stmt_start_trans:
+        case isc_info_sql_stmt_commit:
+        case isc_info_sql_stmt_rollback:
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+                "SET TRANSACTION, COMMIT and ROLLBACK are not allowed in a distributed transaction: use Dtc methods");
+    }
+}
+
+void Transaction::dtc_set(ITransaction *dtc_tra)
+{
+    in_dtc = true;
+    set(dtc_tra);
+    dtc_tra->addRef();
+    is_prepared = false;
+    query_info();
+}
+
+// Dtc committed or rolled back: drop our reference to the finished transaction
+void Transaction::dtc_end()
+{
+    if (tra) {
+        tra->release();
+        tra = nullptr;
+    }
+    is_prepared = false;
+}
+
+Transaction *Dtc::find_member(const Member &m)
+{
+    Database *db = fbu_get_database(m.dbh);
+    if (!db || !fbu_is_valid_trh(m.dbh, m.trh)) return nullptr;
+    return db->get_transaction(m.trh).get();
+}
+
+Transaction &Dtc::get_member(const Member &m)
+{
+    Transaction *tr = find_member(m);
+    if (!tr) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+            "Database of a distributed transaction is disconnected");
+    }
+    return *tr;
+}
+
+void Dtc::add(size_t dbh, size_t trh, const firebird_tbuilder *builder)
+{
+    if (tra) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Distributed transaction already started");
+    }
+
+    for (auto &m: members) {
+        if (m.dbh == dbh) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+                "Database already has a transaction in this Dtc");
+        }
+    }
+
+    Member m = {dbh, trh, builder != nullptr, {}};
+    // Options only: the trailing zend_object is not fully allocated
+    if (builder) memcpy(&m.builder, builder, offsetof(firebird_tbuilder, std));
+    members.push_back(m);
+}
+
+void Dtc::start()
+{
+    if (tra) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Distributed transaction already started");
+    }
+    if (members.empty()) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+            "Nothing to start: create transactions with Dtc::new_transaction() first");
+    }
+
+    // addWithTpb() keeps the pointer, not a copy: TPBs must live until start()
+    std::vector<XpbBuilderPtr> tpbs;
+    IDtcStart *ds = master->getDtc()->startBuilder(&st);
+    try {
+        for (auto &m: members) {
+            Transaction &tr = get_member(m);
+            IAttachment *att = tr.get_database().get();
+            XpbBuilderPtr tpb(tr.build_tpb(m.has_builder ? &m.builder : nullptr));
+            if (tpb) {
+                ds->addWithTpb(&st, att, tpb->getBufferLength(&st), tpb->getBuffer(&st));
+                tpbs.push_back(std::move(tpb));
+            } else {
+                ds->addAttachment(&st, att);
+            }
+        }
+        // Disposes ds on success
+        tra = ds->start(&st);
+    } catch (...) {
+        ds->dispose();
+        throw;
+    }
+
+    is_prepared = false;
+    for (auto &m: members) get_member(m).dtc_set(tra);
+}
+
+void Dtc::end_members()
+{
+    for (auto &m: members) {
+        if (auto tr = find_member(m)) tr->dtc_end();
+    }
+}
+
+void Dtc::finalize(int mode)
+{
+    if (!tra) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, isc_bad_trans_handle);
+    }
+
+    if (mode == (FBP_TR_COMMIT | FBP_TR_RETAIN)) {
+        tra->commitRetaining(&st);
+        return;
+    }
+    if (mode == (FBP_TR_ROLLBACK | FBP_TR_RETAIN)) {
+        tra->rollbackRetaining(&st);
+        return;
+    }
+
+    // Success releases our reference
+    if (mode == FBP_TR_COMMIT) {
+        tra->commit(&st);
+    } else {
+        tra->rollback(&st);
+    }
+    tra = nullptr;
+    is_prepared = false;
+    end_members();
+}
+
+void Dtc::prepare()
+{
+    if (!tra) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, isc_bad_trans_handle);
+    }
+
+    // No message: Firebird writes the participants (host, databases, transaction ids)
+    // to RDB$TRANSACTIONS, which gfix needs to resolve a limbo transaction
+    tra->prepare(&st, 0, nullptr);
+    is_prepared = true;
+
+    for (auto &m: members) {
+        if (auto tr = find_member(m)) tr->dtc_prepared();
+    }
+}
+
+// Prepared: members keep their references, each moved to its database's limbo list
+// and released after detach. Otherwise rolled back.
+Dtc::~Dtc()
+{
+    FBDEBUG("~Dtc(this=%p)", this);
+
+    if (tra && !is_prepared) {
+        try {
+            tra->rollback(&st);
+            tra = nullptr;
+        } catch (...) {
+            fbu_report_exception_as_warning(__FILE__, __LINE__);
+        }
+    }
+
+    if (tra) {
+        tra->release();
+        tra = nullptr;
+    }
+
+    if (!is_prepared) {
+        try {
+            end_members();
+        } catch (...) {
+            fbu_report_exception_as_warning(__FILE__, __LINE__);
+        }
+    }
 }
 
 }// namespace

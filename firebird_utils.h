@@ -8,7 +8,7 @@
 #define FB_FRACTIONS_TO_USEC(f) ((unsigned)(f) * 100)
 #define FB_USEC_TO_FRACTIONS(u) ((unsigned)(u) / 100)
 
-namespace FBP { class Database; }
+namespace FBP { class Database; class Dtc; }
 FBP::Database *fbu_get_database(size_t dbh);
 const char *fbu_read_required_string_prop(zend_class_entry *ce, zval *obj, const char *name);
 void fbu_xpb_insert_object(Firebird::IXpbBuilder* xpb, zval *obj, zend_class_entry *ce,
@@ -57,6 +57,13 @@ int fbu_transaction_free(size_t dbh, size_t trh);
 int fbu_transaction_finalize(size_t dbh, size_t trh, int mode);
 int fbu_transaction_execute(size_t dbh, size_t trh, size_t len_sql, const char *sql);
 int fbu_transaction_prepare(size_t dbh, size_t trh);
+
+int fbu_dtc_init(FBP::Dtc **dtc);
+void fbu_dtc_free(FBP::Dtc *dtc);
+int fbu_dtc_add(FBP::Dtc *dtc, size_t dbh, size_t trh, const firebird_tbuilder *builder);
+int fbu_dtc_start(FBP::Dtc *dtc);
+int fbu_dtc_finalize(FBP::Dtc *dtc, int mode);
+int fbu_dtc_prepare(FBP::Dtc *dtc);
 
 int fbu_statement_init(size_t dbh, size_t *sth);
 int fbu_statement_get_info(size_t dbh, size_t sth, const firebird_stmt_info **info);

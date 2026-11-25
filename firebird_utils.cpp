@@ -607,6 +607,47 @@ int fbu_transaction_prepare(size_t dbh, size_t trh)
     fbu_ex_wrap_end();
 }
 
+int fbu_dtc_init(FBP::Dtc **dtc)
+{
+    fbu_ex_wrap_start();
+        *dtc = new FBP::Dtc();
+    fbu_ex_wrap_end();
+}
+
+// Destructor reports its own errors as warnings
+void fbu_dtc_free(FBP::Dtc *dtc)
+{
+    delete dtc;
+}
+
+int fbu_dtc_add(FBP::Dtc *dtc, size_t dbh, size_t trh, const firebird_tbuilder *builder)
+{
+    fbu_ex_wrap_start();
+        dtc->add(dbh, trh, builder);
+    fbu_ex_wrap_end();
+}
+
+int fbu_dtc_start(FBP::Dtc *dtc)
+{
+    fbu_ex_wrap_start();
+        dtc->start();
+    fbu_ex_wrap_end();
+}
+
+int fbu_dtc_finalize(FBP::Dtc *dtc, int mode)
+{
+    fbu_ex_wrap_start();
+        dtc->finalize(mode);
+    fbu_ex_wrap_end();
+}
+
+int fbu_dtc_prepare(FBP::Dtc *dtc)
+{
+    fbu_ex_wrap_start();
+        dtc->prepare();
+    fbu_ex_wrap_end();
+}
+
 int fbu_statement_init(size_t dbh, size_t *sth)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);

@@ -323,7 +323,7 @@ PHP_METHOD(FireBird_Database, prepare)
     zend_string *sql;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Transaction_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
         Z_PARAM_STR(sql)
     ZEND_PARSE_PARAMETERS_END();
 
@@ -342,7 +342,7 @@ PHP_METHOD(FireBird_Database, prepare_scrollable_cursor)
     zend_string *sql;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Transaction_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
         Z_PARAM_STR(sql)
     ZEND_PARSE_PARAMETERS_END();
 

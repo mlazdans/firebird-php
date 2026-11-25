@@ -164,7 +164,7 @@ PHP_METHOD(FireBird_Statement, execute)
     uint32_t num_bind_args;
 
     ZEND_PARSE_PARAMETERS_START(1, -1)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Transaction_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
         Z_PARAM_OPTIONAL
         Z_PARAM_VARIADIC('+', bind_args, num_bind_args)
     ZEND_PARSE_PARAMETERS_END();
@@ -451,7 +451,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, execute)
     uint32_t num_bind_args;
 
     ZEND_PARSE_PARAMETERS_START(1, -1)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Transaction_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
         Z_PARAM_OPTIONAL
         Z_PARAM_VARIADIC('+', bind_args, num_bind_args)
     ZEND_PARSE_PARAMETERS_END();

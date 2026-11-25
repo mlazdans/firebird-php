@@ -58,6 +58,8 @@ private:
     ITransaction *tra = nullptr;
     firebird_trans_info info = {0};
     bool is_prepared = false;
+    bool in_dtc = false;
+    void check_dtc_statement(IStatement *statement);
 public:
     Transaction(Database &dba);
     ~Transaction() noexcept;
@@ -90,6 +92,38 @@ public:
 
     void finalize(int mode);
     void prepare();
+
+    // Part of a Dtc: tra is shared, Dtc commits, rolls back and prepares it
+    void dtc_set(ITransaction *dtc_tra);
+    void dtc_prepared() { is_prepared = true; }
+    void dtc_end();
+};
+
+// Distributed transaction coordinator. Members are Transactions in their databases'
+// handle lists, looked up by handle: a member whose database is gone is skipped.
+class Dtc: Base
+{
+    Dtc(const Dtc&) = delete;
+    Dtc& operator=(const Dtc&) = delete;
+private:
+    struct Member {
+        size_t dbh, trh;
+        bool has_builder;
+        firebird_tbuilder builder;
+    };
+    std::vector<Member> members;
+    ITransaction *tra = nullptr;
+    bool is_prepared = false;
+    Transaction *find_member(const Member &m);
+    Transaction &get_member(const Member &m);
+    void end_members();
+public:
+    Dtc() = default;
+    ~Dtc() noexcept;
+    void add(size_t dbh, size_t trh, const firebird_tbuilder *builder);
+    void start();
+    void finalize(int mode);
+    void prepare();
 };
 
 } // namespace
@@ -118,5 +152,7 @@ int FireBird_Transaction___construct(zval *self, zval *database);
 int FireBird_Transaction_start(zval *self, zval *builder);
 void register_FireBird_Transaction_object_handlers();
 void register_FireBird_Transaction_Builder_object_handlers();
+void register_FireBird_Dtc_object_handlers();
+void register_FireBird_Distributed_Transaction_object_handlers();
 
 }
