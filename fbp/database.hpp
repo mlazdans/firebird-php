@@ -69,7 +69,7 @@ public:
     bool events_wait(zend_long timeout_ms);
 
     void get_info(zval *db_info);
-    void get_limbo_transactions(zval *tr_arr, short max_count);
+    void get_limbo_transactions(zval *tr_arr, zend_long max_count);
 };
 
 } // namespace

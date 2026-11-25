@@ -211,7 +211,17 @@ PHP_METHOD(FireBird_Blob, seek)
         Z_PARAM_LONG(mode)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (FireBird_Blob_seek(ZEND_THIS, mode, offset, &new_offset)) {
+    if (mode != FBP_BLOB_SEEK_START && mode != FBP_BLOB_SEEK_CURRENT && mode != FBP_BLOB_SEEK_END) {
+        FBU_THROW(FireBird_Fb_Value_Exception_ce, "Invalid mode argument. Use one of BLOB_SEEK_* constants");
+        RETURN_THROWS();
+    }
+
+    if (offset < INT_MIN || offset > INT_MAX) {
+        FBU_THROW(FireBird_Fb_Value_Exception_ce, "offset argument must be between %d and %d", INT_MIN, INT_MAX);
+        RETURN_THROWS();
+    }
+
+    if (FireBird_Blob_seek(ZEND_THIS, (int)mode, (int)offset, &new_offset)) {
         RETURN_THROWS();
     }
 

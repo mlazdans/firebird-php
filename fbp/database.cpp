@@ -600,7 +600,7 @@ void Database::get_info(zval *db_info)
     }
 }
 
-void Database::get_limbo_transactions(zval *tr_arr, short max_count)
+void Database::get_limbo_transactions(zval *tr_arr, zend_long max_count)
 {
     const unsigned char req[] = { isc_info_limbo };
 

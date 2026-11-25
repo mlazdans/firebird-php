@@ -86,3 +86,4 @@ build_scripts/php-fb-config.bat
 win32/
 /.cache/
 .clangd
+.clang-tidy

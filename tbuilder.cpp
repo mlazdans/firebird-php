@@ -73,7 +73,7 @@ PHP_METHOD(FireBird_Transaction_Builder, wait)
     }
 
     firebird_tbuilder *builder = get_firebird_tbuilder_from_zval(ZEND_THIS);
-    builder->lock_timeout = lock_timeout;
+    builder->lock_timeout = (ISC_SHORT)lock_timeout;
 
     RETVAL_OBJ_COPY(Z_OBJ_P(ZEND_THIS));
 }

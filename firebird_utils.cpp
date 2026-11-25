@@ -532,7 +532,7 @@ int fbu_transaction_init(size_t dbh, size_t *trh)
     fbu_ex_wrap_end();
 }
 
-int fbu_transaction_get_limbo(size_t dbh, zval *tr_arr, short max_count)
+int fbu_transaction_get_limbo(size_t dbh, zval *tr_arr, zend_long max_count)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);
     fbu_ex_wrap_start();
