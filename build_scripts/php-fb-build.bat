@@ -5,7 +5,7 @@
 
 @REM config  ======================================================================================
 call %~dp0php-fb-config.dist.bat
-call %~dp0php-fb-config.bat
+if exist %~dp0php-fb-config.bat call %~dp0php-fb-config.bat
 
 set pfb_php_tag=%1
 set pfb_cpp_vers=%2

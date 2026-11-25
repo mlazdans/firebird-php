@@ -6,7 +6,7 @@ if (PHP_FIREBIRD != "no") {
             CHECK_LIB("fbclient_ms.lib", "firebird", PHP_FIREBIRD + "\\lib")
         )
     ) {
-        EXTENSION("firebird", "firebird_php.cpp database.cpp transaction.cpp statement.cpp blob.cpp service.cpp tbuilder.cpp firebird_utils.cpp fbp\\blob.cpp fbp\\database.cpp fbp\\service.cpp fbp\\statement.cpp fbp\\transaction.cpp", PHP_FIREBIRD_SHARED, "/DZEND_ENABLE_STATIC_TSRMLS_CACHE=1");
+        EXTENSION("firebird", "firebird_php.cpp database.cpp transaction.cpp statement.cpp batch.cpp event.cpp blob.cpp service.cpp tbuilder.cpp firebird_utils.cpp fbp\\batch.cpp fbp\\blob.cpp fbp\\database.cpp fbp\\event.cpp fbp\\service.cpp fbp\\statement.cpp fbp\\transaction.cpp", PHP_FIREBIRD_SHARED, "/DZEND_ENABLE_STATIC_TSRMLS_CACHE=1");
         AC_DEFINE('HAVE_FIREBIRD', 1, 'Have firebird library');
         ADD_FLAG("CFLAGS_FIREBIRD", "/EHsc");
     } else {
