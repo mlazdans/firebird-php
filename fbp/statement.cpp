@@ -974,6 +974,10 @@ Statement::~Statement()
         info.sql = nullptr;
     }
 
+    if (info.name) {
+        efree((void *)info.name);
+        info.name = nullptr;
+    }
 }
 
 // Adds a unique key for a column: the alias itself, or ALIAS_01, ALIAS_02, ... for
@@ -1097,6 +1101,14 @@ void Statement::get_plan(bool detailed, zval *plan)
     while (*text == '\n') text++;
 
     ZVAL_STRING(plan, text);
+}
+
+void Statement::set_name(const char *name)
+{
+    get()->setCursorName(&st, name);
+
+    if (info.name) efree((void *)info.name);
+    info.name = estrdup(name);
 }
 
 void Statement::set_timeout(unsigned ms)

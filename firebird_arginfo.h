@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: d526b897e3b1ac9760a16927afe5fd0f76cfcbdb */
+ * Stub hash: 8351f1d4f119eb1f8785b94b40de583bed5dcc81 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -183,7 +183,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statement_create_b
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, args, FireBird\\Batch_Args, 1, "null")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_name, 0, 1, _IS_BOOL, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_name, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
@@ -346,12 +346,12 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_sweep, 0,
 	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_get_server_log_lines, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, line, IS_CALLABLE, 0)
-ZEND_END_ARG_INFO()
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_get_server_log, 0, 1, IS_VOID, 0)
 	ZEND_ARG_INFO(0, stream)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_get_server_log_lines, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, line, IS_CALLABLE, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Transaction_Builder___construct arginfo_class_FireBird_Database___construct
@@ -503,8 +503,8 @@ ZEND_METHOD(FireBird_Service, set_sweep_interval);
 ZEND_METHOD(FireBird_Service, set_write_mode);
 ZEND_METHOD(FireBird_Service, set_access_mode);
 ZEND_METHOD(FireBird_Service, sweep);
-ZEND_METHOD(FireBird_Service, get_server_log_lines);
 ZEND_METHOD(FireBird_Service, get_server_log);
+ZEND_METHOD(FireBird_Service, get_server_log_lines);
 ZEND_METHOD(FireBird_Transaction_Builder, __construct);
 ZEND_METHOD(FireBird_Transaction_Builder, read_only);
 ZEND_METHOD(FireBird_Transaction_Builder, ignore_limbo);
@@ -671,8 +671,8 @@ static const zend_function_entry class_FireBird_Service_methods[] = {
 	ZEND_ME(FireBird_Service, set_write_mode, arginfo_class_FireBird_Service_set_write_mode, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, set_access_mode, arginfo_class_FireBird_Service_set_access_mode, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, sweep, arginfo_class_FireBird_Service_sweep, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Service, get_server_log_lines, arginfo_class_FireBird_Service_get_server_log_lines, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, get_server_log, arginfo_class_FireBird_Service_get_server_log, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, get_server_log_lines, arginfo_class_FireBird_Service_get_server_log_lines, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 

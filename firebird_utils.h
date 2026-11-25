@@ -84,6 +84,7 @@ int fbu_statement_record_count(size_t dbh, size_t sth, ISC_INT64 *count);
 int fbu_statement_get_statistics(size_t dbh, size_t sth, zval *stats);
 int fbu_statement_get_plan(size_t dbh, size_t sth, bool detailed, zval *plan);
 int fbu_statement_set_timeout(size_t dbh, size_t sth, unsigned ms);
+int fbu_statement_set_name(size_t dbh, size_t sth, const char *name);
 int fbu_statement_get_timeout(size_t dbh, size_t sth, unsigned *ms);
 int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, zval *var_info);
 

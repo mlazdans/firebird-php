@@ -782,6 +782,14 @@ int fbu_statement_set_timeout(size_t dbh, size_t sth, unsigned ms)
     fbu_ex_wrap_end();
 }
 
+int fbu_statement_set_name(size_t dbh, size_t sth, const char *name)
+{
+    FBDEBUG("%s(dbh=%zu, sth=%zu, name=%s)", __func__, dbh, sth, name);
+    fbu_ex_wrap_start();
+        get_db(dbh)->get_statement(sth)->set_name(name);
+    fbu_ex_wrap_end();
+}
+
 int fbu_statement_get_timeout(size_t dbh, size_t sth, unsigned *ms)
 {
     FBDEBUG("%s(dbh=%zu, sth=%zu)", __func__, dbh, sth);

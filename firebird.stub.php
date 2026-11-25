@@ -541,8 +541,7 @@ class Statement
     public function set_fetch_flags(int $flags): static { die; }
 
     /**
-     * IStatement::execute() / openCursor() in the given transaction. Rows
-     * fetched afterwards belong to it.
+     * Runs the statement in the given transaction.
      * @throws Fb_Exception
      */
     public function execute(Statementable $tr, mixed ...$bind_args): void { die; }
@@ -589,23 +588,16 @@ class Statement
     public function get_timeout(): int { die; }
 
     /**
-     * IStatement::createBatch(). Unset Batch_Args properties keep Firebird defaults.
+     * Creates a batch for this statement.
      * @throws Fb_Exception
      */
     public function create_batch(?Batch_Args $args = null): Batch { die; }
 
     /**
-     * Set a cursor name for a dynamic request.
-     *
-     * To be able to use the WHERE CURRENT OF clause in DSQL, the cursor name
-     * needs to be set on the statement handle before executing the statement.
-     *
-     * SELECT 0 FROM TEST_TABLE WHERE ID < 67 FOR UPDATE;
-     *
-     * UPDATE TEST_TABLE SET FIELD_1 = ? WHERE CURRENT OF my_cursor_name;
-     *
-     * */
-    public function set_name(string $name): bool { die; }
+     * Sets the cursor name for UPDATE/DELETE ... WHERE CURRENT OF name.
+     * @throws Fb_Exception
+     */
+    public function set_name(string $name): void { die; }
 }
 
 /**

@@ -304,27 +304,17 @@ PHP_METHOD(FireBird_Statement, get_var_info_out)
 
 PHP_METHOD(FireBird_Statement, set_name)
 {
-    TODO("PHP_METHOD(FireBird_Statement, set_name)");
-#if 0
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-    char *name;
-    size_t name_len;
+    zend_string *name;
 
     ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(name, name_len)
+        Z_PARAM_STR(name)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (isc_dsql_set_cursor_name(FBG(status), &stmt->stmt_handle, name, 0)) {
-        update_err_props(FBG(status), FireBird_Statement_ce, ZEND_THIS);
-        RETURN_FALSE;
+    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
+
+    if (fbu_statement_set_name(stmt->dbh, stmt->sth, ZSTR_VAL(name))) {
+        RETURN_THROWS();
     }
-
-    stmt->name = name;
-
-    zend_update_property_string(FireBird_Statement_ce, Z_OBJ_P(ZEND_THIS), "name", sizeof("name") - 1, name);
-
-    RETURN_TRUE;
-#endif
 }
 
 static zend_object *FireBird_Statement_create_object(zend_class_entry *ce)
