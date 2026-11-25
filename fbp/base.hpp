@@ -25,6 +25,10 @@ public:
     Php_Firebird_Exception(zend_class_entry *ce, ISC_STATUS fb_code);
 };
 
+// Unwinds C++ code when PHP code it called (a user callback) has thrown. The PHP
+// exception is already in EG(exception) and is left there as is.
+class Php_Exception_Pending {};
+
 namespace FBP
 {
 

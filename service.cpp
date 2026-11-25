@@ -86,49 +86,93 @@ PHP_METHOD(FireBird_Service, get_db_info)
 
 PHP_METHOD(FireBird_Service, backup)
 {
+    zend_string *dbname;
+    zval *zstream;
+    zend_long options = 0;
+    php_stream *stream;
 
-    TODO("PHP_METHOD(FireBird_Service, backup)");
-#if 0
-    char *dbname, *bkpname;
-    zend_long dbname_len, bkpname_len;
-
-    ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_STRING(dbname, dbname_len)
-        Z_PARAM_STRING(bkpname, bkpname_len)
+    ZEND_PARSE_PARAMETERS_START(2, 3)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_RESOURCE(zstream)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG(options)
     ZEND_PARSE_PARAMETERS_END();
 
+    php_stream_from_zval(stream, zstream);
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_backup(svc, dbname_len, dbname, bkpname_len, bkpname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_backup(svc->svh, dbname, NULL, stream, options, NULL, NULL)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
 PHP_METHOD(FireBird_Service, restore)
 {
-    TODO("PHP_METHOD(FireBird_Service, restore)");
-#if 0
-    char *dbname, *bkpname;
-    zend_long dbname_len, bkpname_len;
+    zval *zstream;
+    zend_string *dbname;
+    zend_long options = 0;
+    zend_fcall_info fci = empty_fcall_info;
+    zend_fcall_info_cache fcc = empty_fcall_info_cache;
+    php_stream *stream;
 
-    ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_STRING(bkpname, bkpname_len)
-        Z_PARAM_STRING(dbname, dbname_len)
+    ZEND_PARSE_PARAMETERS_START(2, 4)
+        Z_PARAM_RESOURCE(zstream)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG(options)
+        Z_PARAM_FUNC_OR_NULL(fci, fcc)
+    ZEND_PARSE_PARAMETERS_END();
+
+    php_stream_from_zval(stream, zstream);
+    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+
+    if (fbu_service_restore(svc->svh, NULL, stream, dbname, options, &fci, &fcc)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Service, backup_on_server)
+{
+    zend_string *dbname, *bkp_file;
+    zend_long options = 0;
+    zend_fcall_info fci = empty_fcall_info;
+    zend_fcall_info_cache fcc = empty_fcall_info_cache;
+
+    ZEND_PARSE_PARAMETERS_START(2, 4)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_STR(bkp_file)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG(options)
+        Z_PARAM_FUNC_OR_NULL(fci, fcc)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_restore(svc, bkpname_len, bkpname, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_backup(svc->svh, dbname, bkp_file, NULL, options, &fci, &fcc)) {
+        RETURN_THROWS();
     }
+}
 
-    RETURN_TRUE;
-#endif
+PHP_METHOD(FireBird_Service, restore_on_server)
+{
+    zend_string *bkp_file, *dbname;
+    zend_long options = 0;
+    zend_fcall_info fci = empty_fcall_info;
+    zend_fcall_info_cache fcc = empty_fcall_info_cache;
+
+    ZEND_PARSE_PARAMETERS_START(2, 4)
+        Z_PARAM_STR(bkp_file)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_LONG(options)
+        Z_PARAM_FUNC_OR_NULL(fci, fcc)
+    ZEND_PARSE_PARAMETERS_END();
+
+    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+
+    if (fbu_service_restore(svc->svh, bkp_file, NULL, dbname, options, &fci, &fcc)) {
+        RETURN_THROWS();
+    }
 }
 
 PHP_METHOD(FireBird_Service, shutdown_db)

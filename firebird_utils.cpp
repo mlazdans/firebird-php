@@ -196,6 +196,8 @@ void fbu_handle_exception(const char *file, size_t line)
         fbu_server_exception_from_status(&ex, e.getStatus(), file, line);
         zend_throw_exception_object(&ex);
         return;
+    } catch (const Php_Exception_Pending&) {
+        return;
     } catch (const Php_Firebird_Exception& error) {
         ce = error.ce;
         code = error.fb_code;
@@ -1005,6 +1007,24 @@ int fbu_service_get_db_info(size_t svh, zval *server_db_info)
     FBDEBUG("%s(svh=%zu)", __func__, svh);
     fbu_ex_wrap_start();
         get_sv(svh)->get_db_info(server_db_info);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_backup(size_t svh, zend_string *dbname, zend_string *bkp_file, php_stream *out,
+    zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->backup(dbname, bkp_file, out, options, fci, fcc);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_restore(size_t svh, zend_string *bkp_file, php_stream *in, zend_string *dbname,
+    zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->restore(bkp_file, in, dbname, options, fci, fcc);
     fbu_ex_wrap_end();
 }
 

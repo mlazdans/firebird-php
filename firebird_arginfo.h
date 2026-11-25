@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: bd373cbfe4cd317b13ed79877f126021dc588579 */
+ * Stub hash: f072052bd1e6869f55b7126370e23b3966ceebd8 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -283,6 +283,33 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Service_get_db_info, 0, 0, FireBird\\Server_Db_Info, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_backup, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_INFO(0, stream)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_restore, 0, 2, IS_VOID, 0)
+	ZEND_ARG_INFO(0, stream)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, progress, IS_CALLABLE, 1, "null")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_backup_on_server, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, bkp_file, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, progress, IS_CALLABLE, 1, "null")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_restore_on_server, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, bkp_file, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, progress, IS_CALLABLE, 1, "null")
+ZEND_END_ARG_INFO()
+
 #define arginfo_class_FireBird_Transaction_Builder___construct arginfo_class_FireBird_Database___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_read_only, 0, 0, FireBird\\Transaction_Builder, 0)
@@ -421,6 +448,10 @@ ZEND_METHOD(FireBird_Service, connect);
 ZEND_METHOD(FireBird_Service, disconnect);
 ZEND_METHOD(FireBird_Service, get_server_info);
 ZEND_METHOD(FireBird_Service, get_db_info);
+ZEND_METHOD(FireBird_Service, backup);
+ZEND_METHOD(FireBird_Service, restore);
+ZEND_METHOD(FireBird_Service, backup_on_server);
+ZEND_METHOD(FireBird_Service, restore_on_server);
 ZEND_METHOD(FireBird_Transaction_Builder, __construct);
 ZEND_METHOD(FireBird_Transaction_Builder, read_only);
 ZEND_METHOD(FireBird_Transaction_Builder, ignore_limbo);
@@ -576,6 +607,10 @@ static const zend_function_entry class_FireBird_Service_methods[] = {
 	ZEND_ME(FireBird_Service, disconnect, arginfo_class_FireBird_Service_disconnect, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, get_server_info, arginfo_class_FireBird_Service_get_server_info, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, get_db_info, arginfo_class_FireBird_Service_get_db_info, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, backup, arginfo_class_FireBird_Service_backup, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, restore, arginfo_class_FireBird_Service_restore, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, backup_on_server, arginfo_class_FireBird_Service_backup_on_server, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, restore_on_server, arginfo_class_FireBird_Service_restore_on_server, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -618,6 +653,25 @@ static void register_firebird_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("FireBird\\SM_MULTI", 1, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\SM_SINGLE", 2, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\SM_FULL", 3, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_CHECKSUMS", isc_spb_bkp_ignore_checksums, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_LIMBO", isc_spb_bkp_ignore_limbo, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_METADATA_ONLY", isc_spb_bkp_metadata_only, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_NO_GARBAGE_COLLECT", isc_spb_bkp_no_garbage_collect, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_NON_TRANSPORTABLE", isc_spb_bkp_non_transportable, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_CONVERT", isc_spb_bkp_convert, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_EXPAND", isc_spb_bkp_expand, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_NO_TRIGGERS", isc_spb_bkp_no_triggers, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_ZIP", isc_spb_bkp_zip, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\BKP_DIRECT_IO", isc_spb_bkp_direct_io, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_CREATE", isc_spb_res_create, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_REPLACE", isc_spb_res_replace, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_DEACTIVATE_IDX", isc_spb_res_deactivate_idx, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_NO_SHADOW", isc_spb_res_no_shadow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_NO_VALIDITY", isc_spb_res_no_validity, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_ONE_AT_A_TIME", isc_spb_res_one_at_a_time, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_USE_ALL_SPACE", isc_spb_res_use_all_space, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_METADATA_ONLY", isc_spb_res_metadata_only, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FireBird\\RES_DIRECT_IO", isc_spb_res_direct_io, CONST_PERSISTENT);
 }
 
 static zend_class_entry *register_class_FireBird_Database(void)

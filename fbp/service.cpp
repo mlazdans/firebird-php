@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstring>
 #include <vector>
 #include <memory>
 #include <firebird/Interface.h>
@@ -158,6 +160,202 @@ void Service::get_db_info(zval *server_db_info)
     zval_ptr_dtor(&databases);
 
     return;
+}
+
+// Detaching is the only way to stop a running service action
+void Service::terminate_connection()
+{
+    if (!srv) return;
+
+    try {
+        ScopedStatus s;
+        srv->detach(&s);
+    } catch (...) {
+        srv->release();
+    }
+    srv = nullptr;
+}
+
+namespace {
+
+// isc_portable_integer() sign extends, lengths >= 32768 would go negative
+uint32_t read_le(const unsigned char *p, size_t len)
+{
+    uint32_t v = 0;
+    for (size_t i = len; i-- > 0; ) v = (v << 8) | p[i];
+    return v;
+}
+
+// Calls progress with one line of service output
+void call_progress(zend_fcall_info *fci, zend_fcall_info_cache *fcc, const char *line, size_t len)
+{
+    zval arg, retval;
+    ZVAL_STRINGL(&arg, line, len);
+    ZVAL_UNDEF(&retval);
+
+    fci->params = &arg;
+    fci->param_count = 1;
+    fci->retval = &retval;
+    zend_call_function(fci, fcc);
+    fci->params = nullptr;
+    fci->param_count = 0;
+
+    zval_ptr_dtor(&arg);
+    zval_ptr_dtor(&retval);
+
+    if (EG(exception)) throw Php_Exception_Pending();
+}
+
+} // anonymous namespace
+
+// Runs the action until finished. Output goes to out (backup data) or, as lines, to
+// progress. in feeds stdin (restore data). Any error terminates the connection: the
+// server keeps a failed action's status and would repeat it on the next query.
+void Service::run(IXpbBuilder *spb, php_stream *out, php_stream *in,
+    zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    // query2() takes USHORT buffer lengths
+    constexpr size_t BUF_SIZE = 0xFFFF;
+    const unsigned char timeout[] = { isc_info_svc_timeout, 4, 0, 1, 0, 0, 0 };
+    // minus timeout, isc_info_svc_line header, isc_info_end
+    constexpr size_t MAX_STDIN_CHUNK = BUF_SIZE - sizeof(timeout) - 3 - 1;
+
+    const bool verbose = fci && ZEND_FCI_INITIALIZED(*fci);
+    const unsigned char recv_out[] = { isc_info_svc_to_eof };
+    const unsigned char recv_out_in[] = { isc_info_svc_to_eof, isc_info_svc_stdin };
+    const unsigned char *recv = in ? recv_out_in : recv_out;
+    const unsigned recv_len = in ? sizeof(recv_out_in) : sizeof(recv_out);
+
+    std::vector<unsigned char> send(BUF_SIZE), resp(BUF_SIZE);
+    std::string partial_line;
+    ISC_ULONG stdin_request = 0;
+
+    IService *svc = get();
+
+    try {
+        // gbak errors can come from start() already
+        svc->start(&st, spb->getBufferLength(&st), spb->getBuffer(&st));
+
+        for (;;) {
+            memcpy(send.data(), timeout, sizeof(timeout));
+            size_t send_len = sizeof(timeout);
+
+            if (stdin_request) {
+                size_t want = std::min<size_t>(stdin_request, MAX_STDIN_CHUNK);
+                unsigned char *data = send.data() + send_len + 3;
+                size_t got = 0;
+                while (got < want) {
+                    ssize_t n = php_stream_read(in, reinterpret_cast<char *>(data + got), want - got);
+                    if (n < 0) {
+                        throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Could not read backup data from stream");
+                    }
+                    if (n == 0) break; // EOF, an empty chunk ends gbak's input
+                    got += n;
+                }
+                send[send_len++] = isc_info_svc_line;
+                send[send_len++] = got & 0xFF;
+                send[send_len++] = (got >> 8) & 0xFF;
+                send_len += got;
+                stdin_request = 0;
+            }
+            send[send_len++] = isc_info_end;
+
+            svc->query(&st, send_len, send.data(), recv_len, recv, resp.size(), resp.data());
+
+            bool more = false;
+            const unsigned char *p = resp.data(), *end = p + resp.size();
+            while (p < end && *p != isc_info_end) {
+                const unsigned char tag = *p++;
+                switch (tag) {
+                    case isc_info_svc_stdin: // no length prefix
+                        if (end - p < 4) throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Malformed service response");
+                        stdin_request = read_le(p, 4);
+                        p += 4;
+                        break;
+                    case isc_info_svc_to_eof:
+                    case isc_info_length: {
+                        if (end - p < 2) throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Malformed service response");
+                        const size_t len = read_le(p, 2);
+                        p += 2;
+                        if (static_cast<size_t>(end - p) < len) throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Malformed service response");
+
+                        if (tag == isc_info_svc_to_eof && len) {
+                            more = true;
+                            if (out) {
+                                if (php_stream_write(out, reinterpret_cast<const char *>(p), len) != static_cast<ssize_t>(len)) {
+                                    throw Php_Firebird_Exception(FireBird_Fb_Exception_ce, "Could not write backup data to stream");
+                                }
+                            } else if (verbose) {
+                                partial_line.append(reinterpret_cast<const char *>(p), len);
+                                size_t start = 0, nl;
+                                while ((nl = partial_line.find('\n', start)) != std::string::npos) {
+                                    call_progress(fci, fcc, partial_line.data() + start, nl - start);
+                                    start = nl + 1;
+                                }
+                                partial_line.erase(0, start);
+                            }
+                        }
+                        p += len;
+                    } break;
+                    case isc_info_truncated:
+                    case isc_info_svc_timeout:
+                    case isc_info_data_not_ready:
+                        more = true;
+                        break;
+                    default:
+                        throw Php_Firebird_Exception(FireBird_Fb_Exception_ce,
+                            "Unexpected service response item " + std::to_string(tag));
+                }
+            }
+
+            if (!more && !stdin_request) break;
+        }
+
+        if (verbose && !partial_line.empty()) {
+            call_progress(fci, fcc, partial_line.data(), partial_line.size());
+        }
+    } catch (...) {
+        terminate_connection();
+        throw;
+    }
+}
+
+// bkp_file null: stream to out (Firebird allows no verbose output then)
+void Service::backup(zend_string *dbname, zend_string *bkp_file, php_stream *out, zend_long options,
+    zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+
+    spb->insertTag(&st, isc_action_svc_backup);
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    if (bkp_file) {
+        spb->insertBytes(&st, isc_spb_bkp_file, ZSTR_VAL(bkp_file), ZSTR_LEN(bkp_file));
+    } else {
+        spb->insertString(&st, isc_spb_bkp_file, "stdout");
+    }
+    if (options) spb->insertInt(&st, isc_spb_options, static_cast<int>(options));
+    if (fci && ZEND_FCI_INITIALIZED(*fci)) spb->insertTag(&st, isc_spb_verbose);
+
+    run(spb.get(), bkp_file ? nullptr : out, nullptr, fci, fcc);
+}
+
+// bkp_file null: read the backup from in
+void Service::restore(zend_string *bkp_file, php_stream *in, zend_string *dbname, zend_long options,
+    zend_fcall_info *fci, zend_fcall_info_cache *fcc)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+
+    spb->insertTag(&st, isc_action_svc_restore);
+    if (bkp_file) {
+        spb->insertBytes(&st, isc_spb_bkp_file, ZSTR_VAL(bkp_file), ZSTR_LEN(bkp_file));
+    } else {
+        spb->insertString(&st, isc_spb_bkp_file, "stdin");
+    }
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    if (options) spb->insertInt(&st, isc_spb_options, static_cast<int>(options));
+    if (fci && ZEND_FCI_INITIALIZED(*fci)) spb->insertTag(&st, isc_spb_verbose);
+
+    run(spb.get(), nullptr, bkp_file ? nullptr : in, fci, fcc);
 }
 
 

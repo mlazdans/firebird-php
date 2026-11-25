@@ -114,5 +114,9 @@ int fbu_service_free(size_t svh);
 int fbu_service_disconnect(size_t svh);
 int fbu_service_connect(size_t svh, zval *args);
 int fbu_service_get_server_info(size_t svh, zval *Server_Info);
+int fbu_service_backup(size_t svh, zend_string *dbname, zend_string *bkp_file, php_stream *out,
+    zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+int fbu_service_restore(size_t svh, zend_string *bkp_file, php_stream *in, zend_string *dbname,
+    zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 
 }

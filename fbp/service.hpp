@@ -49,6 +49,9 @@ class Service: Base
     Service& operator=(const Service&) = delete;
 private:
     IService *srv = nullptr;
+    void terminate_connection();
+    void run(IXpbBuilder *spb, php_stream *out, php_stream *in,
+        zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 public:
     Service();
     ~Service();
@@ -57,6 +60,10 @@ public:
     void disconnect();
     void get_info(zval *server_info);
     void get_db_info(zval *server_db_info);
+    void backup(zend_string *dbname, zend_string *bkp_file, php_stream *out, zend_long options,
+        zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+    void restore(zend_string *bkp_file, php_stream *in, zend_string *dbname, zend_long options,
+        zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 };
 
 }
