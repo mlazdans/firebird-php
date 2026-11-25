@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 4af1ae9a7b9b8d579153bf78d9b0da6a0a69e943 */
+ * Stub hash: af6ffabeae4f429b57eca515e259565913606779 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -322,6 +322,26 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_online, 0
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Online_Mode, 0, "FireBird\\Online_Mode::Normal")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_page_buffers, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, buffers, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_sweep_interval, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, interval, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_write_mode, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Write_Mode, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_access_mode, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Access_Mode, 0)
+ZEND_END_ARG_INFO()
+
 #define arginfo_class_FireBird_Transaction_Builder___construct arginfo_class_FireBird_Database___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_read_only, 0, 0, FireBird\\Transaction_Builder, 0)
@@ -466,6 +486,10 @@ ZEND_METHOD(FireBird_Service, backup_on_server);
 ZEND_METHOD(FireBird_Service, restore_on_server);
 ZEND_METHOD(FireBird_Service, shutdown);
 ZEND_METHOD(FireBird_Service, online);
+ZEND_METHOD(FireBird_Service, set_page_buffers);
+ZEND_METHOD(FireBird_Service, set_sweep_interval);
+ZEND_METHOD(FireBird_Service, set_write_mode);
+ZEND_METHOD(FireBird_Service, set_access_mode);
 ZEND_METHOD(FireBird_Transaction_Builder, __construct);
 ZEND_METHOD(FireBird_Transaction_Builder, read_only);
 ZEND_METHOD(FireBird_Transaction_Builder, ignore_limbo);
@@ -627,6 +651,10 @@ static const zend_function_entry class_FireBird_Service_methods[] = {
 	ZEND_ME(FireBird_Service, restore_on_server, arginfo_class_FireBird_Service_restore_on_server, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, shutdown, arginfo_class_FireBird_Service_shutdown, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Service, online, arginfo_class_FireBird_Service_online, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, set_page_buffers, arginfo_class_FireBird_Service_set_page_buffers, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, set_sweep_interval, arginfo_class_FireBird_Service_set_sweep_interval, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, set_write_mode, arginfo_class_FireBird_Service_set_write_mode, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Service, set_access_mode, arginfo_class_FireBird_Service_set_access_mode, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -721,6 +749,28 @@ static zend_class_entry *register_class_FireBird_Online_Mode(void)
 	zend_enum_add_case_cstr(class_entry, "Multi", NULL);
 
 	zend_enum_add_case_cstr(class_entry, "Single", NULL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Write_Mode(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Write_Mode", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Sync", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Async", NULL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Access_Mode(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Access_Mode", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "ReadWrite", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "ReadOnly", NULL);
 
 	return class_entry;
 }

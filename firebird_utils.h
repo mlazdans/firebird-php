@@ -122,5 +122,9 @@ int fbu_service_restore(size_t svh, zend_string *bkp_file, php_stream *in, zend_
     zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 int fbu_service_shutdown(size_t svh, zend_string *dbname, zend_object *method, zend_object *mode, zend_long timeout);
 int fbu_service_online(size_t svh, zend_string *dbname, zend_object *mode);
+int fbu_service_set_page_buffers(size_t svh, zend_string *dbname, zend_long buffers);
+int fbu_service_set_sweep_interval(size_t svh, zend_string *dbname, zend_long interval);
+int fbu_service_set_write_mode(size_t svh, zend_string *dbname, zend_object *mode);
+int fbu_service_set_access_mode(size_t svh, zend_string *dbname, zend_object *mode);
 
 }

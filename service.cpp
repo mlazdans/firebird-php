@@ -224,190 +224,86 @@ PHP_METHOD(FireBird_Service, online)
     }
 }
 
+// Fits SPB int item
+static bool check_spb_int(zend_long v, uint32_t arg)
+{
+    if (v < 0 || v > INT32_MAX) {
+        zend_argument_value_error(arg, "must be between 0 and %d", INT32_MAX);
+        return false;
+    }
+    return true;
+}
+
 PHP_METHOD(FireBird_Service, set_page_buffers)
 {
-    TODO("PHP_METHOD(FireBird_Service, set_page_buffers)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
+    zend_string *dbname;
     zend_long buffers;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_STRING(dbname, dbname_len)
+        Z_PARAM_STR(dbname)
         Z_PARAM_LONG(buffers)
     ZEND_PARSE_PARAMETERS_END();
 
+    if (!check_spb_int(buffers, 2)) RETURN_THROWS();
+
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_set_page_buffers(svc, dbname_len, dbname, buffers)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_set_page_buffers(svc->svh, dbname, buffers)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
 PHP_METHOD(FireBird_Service, set_sweep_interval)
 {
-    TODO("PHP_METHOD(FireBird_Service, set_sweep_interval)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
+    zend_string *dbname;
     zend_long interval;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_STRING(dbname, dbname_len)
+        Z_PARAM_STR(dbname)
         Z_PARAM_LONG(interval)
     ZEND_PARSE_PARAMETERS_END();
 
+    if (!check_spb_int(interval, 2)) RETURN_THROWS();
+
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_set_sweep_interval(svc, dbname_len, dbname, interval)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_set_sweep_interval(svc->svh, dbname, interval)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
-PHP_METHOD(FireBird_Service, deny_new_attachments)
+PHP_METHOD(FireBird_Service, set_write_mode)
 {
-    TODO("PHP_METHOD(FireBird_Service, deny_new_attachments)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
+    zend_string *dbname;
+    zend_object *mode;
 
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
+    ZEND_PARSE_PARAMETERS_START(2, 2)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Write_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_deny_new_attachments(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_set_write_mode(svc->svh, dbname, mode)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
-PHP_METHOD(FireBird_Service, deny_new_transactions)
+PHP_METHOD(FireBird_Service, set_access_mode)
 {
-    TODO("PHP_METHOD(FireBird_Service, deny_new_transactions)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
+    zend_string *dbname;
+    zend_object *mode;
 
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
+    ZEND_PARSE_PARAMETERS_START(2, 2)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Access_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_deny_new_transactions(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_set_access_mode(svc->svh, dbname, mode)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
-}
-
-PHP_METHOD(FireBird_Service, set_write_mode_async)
-{
-    TODO("PHP_METHOD(FireBird_Service, set_write_mode_async)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbp_service_set_write_mode_async(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
-    }
-
-    RETURN_TRUE;
-#endif
-}
-
-PHP_METHOD(FireBird_Service, set_write_mode_sync)
-{
-    TODO("PHP_METHOD(FireBird_Service, set_write_mode_sync)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbp_service_set_write_mode_sync(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
-    }
-
-    RETURN_TRUE;
-#endif
-}
-
-PHP_METHOD(FireBird_Service, set_access_mode_readonly)
-{
-    TODO("PHP_METHOD(FireBird_Service, set_access_mode_readonly)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbp_service_set_access_mode_readonly(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
-    }
-
-    RETURN_TRUE;
-#endif
-}
-
-PHP_METHOD(FireBird_Service, set_access_mode_readwrite)
-{
-    TODO("PHP_METHOD(FireBird_Service, set_access_mode_readwrite)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long interval;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_STRING(dbname, dbname_len)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbp_service_set_access_mode_readwrite(svc, dbname_len, dbname)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
-    }
-
-    RETURN_TRUE;
-#endif
 }
 
 PHP_METHOD(FireBird_Service, enable_reserve_space)

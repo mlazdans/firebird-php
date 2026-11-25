@@ -61,10 +61,22 @@ enum class Online_Mode : unsigned char {
     Single = isc_spb_prp_sm_single,
 };
 
+enum class Write_Mode : unsigned char {
+    Sync = isc_spb_prp_wm_sync,
+    Async = isc_spb_prp_wm_async,
+};
+
+enum class Access_Mode : unsigned char {
+    ReadWrite = isc_spb_prp_am_readwrite,
+    ReadOnly = isc_spb_prp_am_readonly,
+};
+
 // PHP enum case -> C++ enum
 Shutdown_Mode to_shutdown_mode(zend_object *e);
 Shutdown_Method to_shutdown_method(zend_object *e);
 Online_Mode to_online_mode(zend_object *e);
+Write_Mode to_write_mode(zend_object *e);
+Access_Mode to_access_mode(zend_object *e);
 
 class Service: Base
 {
@@ -75,6 +87,8 @@ private:
     void terminate_connection();
     void run(IXpbBuilder *spb, php_stream *out, php_stream *in,
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+    void set_property_int(zend_string *dbname, unsigned char tag, zend_long value);
+    void set_property_byte(zend_string *dbname, unsigned char tag, unsigned char value);
 public:
     Service();
     ~Service();
@@ -89,6 +103,10 @@ public:
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
     void shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout);
     void online(zend_string *dbname, Online_Mode mode);
+    void set_page_buffers(zend_string *dbname, zend_long buffers);
+    void set_sweep_interval(zend_string *dbname, zend_long interval);
+    void set_write_mode(zend_string *dbname, Write_Mode mode);
+    void set_access_mode(zend_string *dbname, Access_Mode mode);
 };
 
 }

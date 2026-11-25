@@ -379,6 +379,16 @@ Online_Mode to_online_mode(zend_object *e)
     return Online_Mode::Normal;
 }
 
+Write_Mode to_write_mode(zend_object *e)
+{
+    return fbu_is_enum_case(e, "Async") ? Write_Mode::Async : Write_Mode::Sync;
+}
+
+Access_Mode to_access_mode(zend_object *e)
+{
+    return fbu_is_enum_case(e, "ReadOnly") ? Access_Mode::ReadOnly : Access_Mode::ReadWrite;
+}
+
 void Service::shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout)
 {
     XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
@@ -392,16 +402,53 @@ void Service::shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method 
     run(spb.get(), nullptr, nullptr, nullptr, nullptr);
 }
 
-void Service::online(zend_string *dbname, Online_Mode mode)
+// isc_action_svc_properties with one int item
+void Service::set_property_int(zend_string *dbname, unsigned char tag, zend_long value)
 {
     XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
-    const unsigned char m = static_cast<unsigned char>(mode);
 
     spb->insertTag(&st, isc_action_svc_properties);
     spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
-    spb->insertBytes(&st, isc_spb_prp_online_mode, &m, 1);
+    spb->insertInt(&st, tag, static_cast<int>(value));
 
     run(spb.get(), nullptr, nullptr, nullptr, nullptr);
+}
+
+// isc_action_svc_properties with one byte item
+void Service::set_property_byte(zend_string *dbname, unsigned char tag, unsigned char value)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+
+    spb->insertTag(&st, isc_action_svc_properties);
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    spb->insertBytes(&st, tag, &value, 1);
+
+    run(spb.get(), nullptr, nullptr, nullptr, nullptr);
+}
+
+void Service::online(zend_string *dbname, Online_Mode mode)
+{
+    set_property_byte(dbname, isc_spb_prp_online_mode, static_cast<unsigned char>(mode));
+}
+
+void Service::set_page_buffers(zend_string *dbname, zend_long buffers)
+{
+    set_property_int(dbname, isc_spb_prp_page_buffers, buffers);
+}
+
+void Service::set_sweep_interval(zend_string *dbname, zend_long interval)
+{
+    set_property_int(dbname, isc_spb_prp_sweep_interval, interval);
+}
+
+void Service::set_write_mode(zend_string *dbname, Write_Mode mode)
+{
+    set_property_byte(dbname, isc_spb_prp_write_mode, static_cast<unsigned char>(mode));
+}
+
+void Service::set_access_mode(zend_string *dbname, Access_Mode mode)
+{
+    set_property_byte(dbname, isc_spb_prp_access_mode, static_cast<unsigned char>(mode));
 }
 
 } // namespace

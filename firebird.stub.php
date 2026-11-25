@@ -107,6 +107,22 @@ enum Online_Mode
     case Single;
 }
 
+/** @see Service::set_write_mode() */
+enum Write_Mode
+{
+    /** Forced writes on */
+    case Sync;
+    /** Forced writes off, OS decides when to flush */
+    case Async;
+}
+
+/** @see Service::set_access_mode() */
+enum Access_Mode
+{
+    case ReadWrite;
+    case ReadOnly;
+}
+
 /**
  * Ignore checksum errors (gbak -ignore)
  * @see Service::backup(), Service::backup_on_server()
@@ -769,14 +785,26 @@ class Service
     /** Brings the database (partly) back online. Disconnects on error. */
     public function online(string $dbname, Online_Mode $mode = \FireBird\Online_Mode::Normal): void { die; }
 
-    // public function set_page_buffers(string $dbname, int $buffers): void { die; }
-    // public function set_sweep_interval(string $dbname, int $interval): void { die; }
-    // public function deny_new_attachments(string $dbname): void { die; }
-    // public function deny_new_transactions(string $dbname): void { die; }
-    // public function set_write_mode_async(string $dbname): void { die; }
-    // public function set_write_mode_sync(string $dbname): void { die; }
-    // public function set_access_mode_readonly(string $dbname): void { die; }
-    // public function set_access_mode_readwrite(string $dbname): void { die; }
+    /**
+     * Sets the database page cache size. Disconnects on error.
+     *
+     * @param int $buffers pages, 0 = server default
+     */
+    public function set_page_buffers(string $dbname, int $buffers): void { die; }
+
+    /**
+     * Sets the automatic sweep interval. Disconnects on error.
+     *
+     * @param int $interval transactions, 0 = disable auto-sweep
+     */
+    public function set_sweep_interval(string $dbname, int $interval): void { die; }
+
+    /** Turns forced writes on or off. Disconnects on error. */
+    public function set_write_mode(string $dbname, Write_Mode $mode): void { die; }
+
+    /** Makes the database read-only or read-write. Disconnects on error. */
+    public function set_access_mode(string $dbname, Access_Mode $mode): void { die; }
+
     // public function enable_reserve_space(string $database): void { die; }
     // public function disable_reserve_space(string $database): void { die; }
     // public function set_sql_dialect(string $database, int $dialect): void { die; }

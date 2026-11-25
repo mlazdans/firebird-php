@@ -1050,4 +1050,36 @@ int fbu_service_online(size_t svh, zend_string *dbname, zend_object *mode)
     fbu_ex_wrap_end();
 }
 
+int fbu_service_set_page_buffers(size_t svh, zend_string *dbname, zend_long buffers)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->set_page_buffers(dbname, buffers);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_set_sweep_interval(size_t svh, zend_string *dbname, zend_long interval)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->set_sweep_interval(dbname, interval);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_set_write_mode(size_t svh, zend_string *dbname, zend_object *mode)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->set_write_mode(dbname, FBP::to_write_mode(mode));
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_set_access_mode(size_t svh, zend_string *dbname, zend_object *mode)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->set_access_mode(dbname, FBP::to_access_mode(mode));
+    fbu_ex_wrap_end();
+}
+
 } // extern "C"
