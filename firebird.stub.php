@@ -822,8 +822,15 @@ class Service
      */
     public function get_server_log_lines(callable $line): void { die; }
 
-    // case isc_spb_rpr_recover_two_phase:
-    // case isc_spb_rpr_par_workers:
+    // MAYBE
+    // isc_action_svc_trace_start, isc_action_svc_trace_stop, isc_action_svc_trace_suspend, isc_action_svc_trace_resume, isc_action_svc_trace_list
+    // isc_action_svc_nbak, isc_action_svc_nrest, isc_action_svc_nfix
+    // isc_action_svc_validate
+    // - **Filters:** include/exclude patterns for tables and indexes (`val_tab_incl/excl`, `val_idx_incl/excl`). They use `SIMILAR TO` syntax and are case-insensitive.
+    // - **Lock timeout:** `val_lock_timeout`, in seconds, default 10. A table whose lock can't be taken in time is skipped and the output says so.
+    // - **Output:** the result is text only, with timestamped lines like "Relation 128 (T1) is ok" or "Error: ..." ([validation.cpp](/usr/src/Firebird-5.0.3.1683-0-source/src/jrd/validation.cpp)). There's no status code for corruption, and the output is sent even without verbose.
+    // isc_spb_rpr_recover_two_phase:
+    // isc_spb_rpr_par_workers:
 }
 
 /**
