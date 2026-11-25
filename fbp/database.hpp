@@ -19,6 +19,8 @@ class Blob;
 class Batch;
 class Event;
 struct Event_Signal;
+class Dtc_Attachments;
+using Dtc_Attachments_Ptr = std::shared_ptr<Dtc_Attachments>;
 
 class Database: Base {
     Database(const Database&) = delete;
@@ -31,12 +33,12 @@ private:
     Handle_List<Batch> ba_list;
     Handle_List<Event> ev_list;
     std::shared_ptr<Event_Signal> ev_sig;
-    std::vector<ITransaction*> limbo_list;
+    std::vector<std::pair<ITransaction*, Dtc_Attachments_Ptr>> limbo_list;
     void free_handles();
     void check_no_active_transactions(const char *action);
     void release_limbo();
 public:
-    void keep_in_limbo(ITransaction *tra);
+    void keep_in_limbo(ITransaction *tra, const Dtc_Attachments_Ptr &dtc_atts);
     std::unique_ptr<Transaction> &get_transaction(size_t trh);
     std::unique_ptr<Statement> &get_statement(size_t sth);
     std::unique_ptr<Blob> &get_blob(size_t blh);

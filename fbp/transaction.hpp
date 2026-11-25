@@ -49,6 +49,21 @@ class Database;
 class Statement;
 class Blob;
 
+// Firebird's distributed transaction points to its participants' attachments without
+// holding them: releasing it after a participant detached touches freed memory. Every
+// holder of a reference to it also holds this, and releases the transaction first.
+class Dtc_Attachments
+{
+    Dtc_Attachments(const Dtc_Attachments&) = delete;
+    Dtc_Attachments& operator=(const Dtc_Attachments&) = delete;
+    std::vector<IAttachment*> atts;
+public:
+    Dtc_Attachments() = default;
+    ~Dtc_Attachments() { for (auto att: atts) att->release(); }
+    void add(IAttachment *att) { atts.push_back(att); att->addRef(); }
+};
+using Dtc_Attachments_Ptr = std::shared_ptr<Dtc_Attachments>;
+
 class Transaction: Base
 {
     Transaction(const Transaction&) = delete;
@@ -59,6 +74,8 @@ private:
     firebird_trans_info info = {0};
     bool is_prepared = false;
     bool in_dtc = false;
+    // Destroyed after the destructor body has released tra
+    Dtc_Attachments_Ptr dtc_atts;
     void check_dtc_statement(IStatement *statement);
 public:
     Transaction(Database &dba);
@@ -94,7 +111,7 @@ public:
     void prepare();
 
     // Part of a Dtc: tra is shared, Dtc commits, rolls back and prepares it
-    void dtc_set(ITransaction *dtc_tra);
+    void dtc_set(ITransaction *dtc_tra, const Dtc_Attachments_Ptr &atts);
     void dtc_prepared() { is_prepared = true; }
     void dtc_end();
 };
@@ -112,6 +129,8 @@ private:
         firebird_tbuilder builder;
     };
     std::vector<Member> members;
+    // Destroyed after the destructor body has released tra
+    Dtc_Attachments_Ptr atts;
     ITransaction *tra = nullptr;
     bool is_prepared = false;
     Transaction *find_member(const Member &m);

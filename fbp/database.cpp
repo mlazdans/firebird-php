@@ -54,14 +54,15 @@ void Database::create(zval *args)
         dpb->getBufferLength(&st), dpb->getBuffer(&st));
 }
 
-void Database::keep_in_limbo(ITransaction *tra)
+void Database::keep_in_limbo(ITransaction *tra, const Dtc_Attachments_Ptr &dtc_atts)
 {
-    limbo_list.push_back(tra);
+    limbo_list.emplace_back(tra, dtc_atts);
 }
 
+// Transactions first: a distributed one needs its attachments until released
 void Database::release_limbo()
 {
-    for (auto tra: limbo_list) tra->release();
+    for (auto &l: limbo_list) l.first->release();
     limbo_list.clear();
 }
 

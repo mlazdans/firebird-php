@@ -146,7 +146,7 @@ Transaction::~Transaction()
         // Prepared for two-phase commit: leave it in limbo. Releasing the interface
         // while still attached would let the client resolve it, so the database keeps
         // it until after detach.
-        dba.keep_in_limbo(tra);
+        dba.keep_in_limbo(tra, dtc_atts);
         tra = nullptr;
     }
 
@@ -350,9 +350,10 @@ void Transaction::check_dtc_statement(IStatement *statement)
     }
 }
 
-void Transaction::dtc_set(ITransaction *dtc_tra)
+void Transaction::dtc_set(ITransaction *dtc_tra, const Dtc_Attachments_Ptr &atts)
 {
     in_dtc = true;
+    dtc_atts = atts;
     set(dtc_tra);
     dtc_tra->addRef();
     is_prepared = false;
@@ -366,6 +367,7 @@ void Transaction::dtc_end()
         tra->release();
         tra = nullptr;
     }
+    dtc_atts.reset();
     is_prepared = false;
 }
 
@@ -417,11 +419,13 @@ void Dtc::start()
 
     // addWithTpb() keeps the pointer, not a copy: TPBs must live until start()
     std::vector<XpbBuilderPtr> tpbs;
+    auto new_atts = std::make_shared<Dtc_Attachments>();
     IDtcStart *ds = master->getDtc()->startBuilder(&st);
     try {
         for (auto &m: members) {
             Transaction &tr = get_member(m);
             IAttachment *att = tr.get_database().get();
+            new_atts->add(att);
             XpbBuilderPtr tpb(tr.build_tpb(m.has_builder ? &m.builder : nullptr));
             if (tpb) {
                 ds->addWithTpb(&st, att, tpb->getBufferLength(&st), tpb->getBuffer(&st));
@@ -437,8 +441,9 @@ void Dtc::start()
         throw;
     }
 
+    atts = std::move(new_atts);
     is_prepared = false;
-    for (auto &m: members) get_member(m).dtc_set(tra);
+    for (auto &m: members) get_member(m).dtc_set(tra, atts);
 }
 
 void Dtc::end_members()
