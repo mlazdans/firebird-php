@@ -491,16 +491,16 @@ void Database::get_info(zval *db_info)
 
         fb_info_parallel_workers,
 
-        // Wire stats items, implemented by Remote provider only
-        // fb_info_wire_out_packets = 150,
-        // fb_info_wire_in_packets = 151,
-        // fb_info_wire_out_bytes = 152,
-        // fb_info_wire_in_bytes = 153,
-        // fb_info_wire_snd_packets = 154,
-        // fb_info_wire_rcv_packets = 155,
-        // fb_info_wire_snd_bytes = 156,
-        // fb_info_wire_rcv_bytes = 157,
-        // fb_info_wire_roundtrips = 158,
+        // Wire stats, answered by the remote client itself; absent on embedded connections
+        fb_info_wire_out_packets,
+        fb_info_wire_in_packets,
+        fb_info_wire_out_bytes,
+        fb_info_wire_in_bytes,
+        fb_info_wire_snd_packets,
+        fb_info_wire_rcv_packets,
+        fb_info_wire_snd_bytes,
+        fb_info_wire_rcv_bytes,
+        fb_info_wire_roundtrips,
     };
 
     unsigned char resp[1024] = { 0 };
@@ -576,6 +576,15 @@ void Database::get_info(zval *db_info)
             case fb_info_username             : READ_STRING("username"); break;
             case fb_info_sqlrole              : READ_STRING("sqlrole"); break;
             case fb_info_parallel_workers     : READ_BIGINT("parallel_workers"); break;
+            case fb_info_wire_out_packets     : READ_BIGINT("wire_out_packets"); break;
+            case fb_info_wire_in_packets      : READ_BIGINT("wire_in_packets"); break;
+            case fb_info_wire_out_bytes       : READ_BIGINT("wire_out_bytes"); break;
+            case fb_info_wire_in_bytes        : READ_BIGINT("wire_in_bytes"); break;
+            case fb_info_wire_snd_packets     : READ_BIGINT("wire_snd_packets"); break;
+            case fb_info_wire_rcv_packets     : READ_BIGINT("wire_rcv_packets"); break;
+            case fb_info_wire_snd_bytes       : READ_BIGINT("wire_snd_bytes"); break;
+            case fb_info_wire_rcv_bytes       : READ_BIGINT("wire_rcv_bytes"); break;
+            case fb_info_wire_roundtrips      : READ_BIGINT("wire_roundtrips"); break;
 
             default:
                 // Unknown to this build (e.g. a newer server): ignore

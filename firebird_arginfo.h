@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 1c6192cca3a7f6ed649a5bbb3249260c48078154 */
+ * Stub hash: 54184d048459b5cac4ce1165ea0c6ceefd902e75 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -1304,6 +1304,60 @@ static zend_class_entry *register_class_FireBird_Db_Info(void)
 	zend_string *property_parallel_workers_name = zend_string_init("parallel_workers", sizeof("parallel_workers") - 1, true);
 	zend_declare_typed_property(class_entry, property_parallel_workers_name, &property_parallel_workers_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release_ex(property_parallel_workers_name, true);
+
+	zval property_wire_out_packets_default_value;
+	ZVAL_UNDEF(&property_wire_out_packets_default_value);
+	zend_string *property_wire_out_packets_name = zend_string_init("wire_out_packets", sizeof("wire_out_packets") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_out_packets_name, &property_wire_out_packets_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_out_packets_name, true);
+
+	zval property_wire_in_packets_default_value;
+	ZVAL_UNDEF(&property_wire_in_packets_default_value);
+	zend_string *property_wire_in_packets_name = zend_string_init("wire_in_packets", sizeof("wire_in_packets") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_in_packets_name, &property_wire_in_packets_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_in_packets_name, true);
+
+	zval property_wire_out_bytes_default_value;
+	ZVAL_UNDEF(&property_wire_out_bytes_default_value);
+	zend_string *property_wire_out_bytes_name = zend_string_init("wire_out_bytes", sizeof("wire_out_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_out_bytes_name, &property_wire_out_bytes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_out_bytes_name, true);
+
+	zval property_wire_in_bytes_default_value;
+	ZVAL_UNDEF(&property_wire_in_bytes_default_value);
+	zend_string *property_wire_in_bytes_name = zend_string_init("wire_in_bytes", sizeof("wire_in_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_in_bytes_name, &property_wire_in_bytes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_in_bytes_name, true);
+
+	zval property_wire_snd_packets_default_value;
+	ZVAL_UNDEF(&property_wire_snd_packets_default_value);
+	zend_string *property_wire_snd_packets_name = zend_string_init("wire_snd_packets", sizeof("wire_snd_packets") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_snd_packets_name, &property_wire_snd_packets_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_snd_packets_name, true);
+
+	zval property_wire_rcv_packets_default_value;
+	ZVAL_UNDEF(&property_wire_rcv_packets_default_value);
+	zend_string *property_wire_rcv_packets_name = zend_string_init("wire_rcv_packets", sizeof("wire_rcv_packets") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_rcv_packets_name, &property_wire_rcv_packets_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_rcv_packets_name, true);
+
+	zval property_wire_snd_bytes_default_value;
+	ZVAL_UNDEF(&property_wire_snd_bytes_default_value);
+	zend_string *property_wire_snd_bytes_name = zend_string_init("wire_snd_bytes", sizeof("wire_snd_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_snd_bytes_name, &property_wire_snd_bytes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_snd_bytes_name, true);
+
+	zval property_wire_rcv_bytes_default_value;
+	ZVAL_UNDEF(&property_wire_rcv_bytes_default_value);
+	zend_string *property_wire_rcv_bytes_name = zend_string_init("wire_rcv_bytes", sizeof("wire_rcv_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_rcv_bytes_name, &property_wire_rcv_bytes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_rcv_bytes_name, true);
+
+	zval property_wire_roundtrips_default_value;
+	ZVAL_UNDEF(&property_wire_roundtrips_default_value);
+	zend_string *property_wire_roundtrips_name = zend_string_init("wire_roundtrips", sizeof("wire_roundtrips") - 1, true);
+	zend_declare_typed_property(class_entry, property_wire_roundtrips_name, &property_wire_roundtrips_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_wire_roundtrips_name, true);
 
 	return class_entry;
 }

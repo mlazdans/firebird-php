@@ -795,6 +795,17 @@ class Db_Info
     public string $username;
     public string $sqlrole;
     public int $parallel_workers;
+
+    // Remote connections only
+    public int $wire_out_packets;
+    public int $wire_in_packets;
+    public int $wire_out_bytes;
+    public int $wire_in_bytes;
+    public int $wire_snd_packets;
+    public int $wire_rcv_packets;
+    public int $wire_snd_bytes;
+    public int $wire_rcv_bytes;
+    public int $wire_roundtrips;
 }
 
 class Var_Info
