@@ -5,6 +5,7 @@
 extern "C" {
 
 #include "php.h"
+#include "zend_enum.h"
 
 fbp_object_accessor(firebird_service);
 static zend_object_handlers FireBird_Service_object_handlers;
@@ -175,56 +176,52 @@ PHP_METHOD(FireBird_Service, restore_on_server)
     }
 }
 
-PHP_METHOD(FireBird_Service, shutdown_db)
+PHP_METHOD(FireBird_Service, shutdown)
 {
-    TODO("PHP_METHOD(FireBird_Service, shutdown_db)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long mode = 0, timeout = 0;
+    zend_string *dbname;
+    zend_object *method, *mode = NULL;
+    zend_long timeout;
 
-    ZEND_PARSE_PARAMETERS_START(1, 3)
-        Z_PARAM_STRING(dbname, dbname_len)
-        Z_PARAM_OPTIONAL
-        Z_PARAM_LONG(mode)
+    ZEND_PARSE_PARAMETERS_START(3, 4)
+        Z_PARAM_STR(dbname)
+        Z_PARAM_OBJ_OF_CLASS(method, FireBird_Shutdown_Method_ce)
         Z_PARAM_LONG(timeout)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Shutdown_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
+
+    // gfix limit
+    if (timeout < 0 || timeout > 32767) {
+        zend_argument_value_error(3, "must be between 0 and 32767");
+        RETURN_THROWS();
+    }
+    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Shutdown_Mode_ce, "Multi");
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_shutdown_db(svc, dbname_len, dbname, mode, timeout)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_shutdown(svc->svh, dbname, method, mode, timeout)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
-PHP_METHOD(FireBird_Service, db_online)
+PHP_METHOD(FireBird_Service, online)
 {
-    TODO("PHP_METHOD(FireBird_Service, db_online)");
-#if 0
-    char *dbname;
-    size_t dbname_len;
-    zend_long mode = 0, timeout = 0;
+    zend_string *dbname;
+    zend_object *mode = NULL;
 
-    ZEND_PARSE_PARAMETERS_START(1, 3)
-        Z_PARAM_STRING(dbname, dbname_len)
+    ZEND_PARSE_PARAMETERS_START(1, 2)
+        Z_PARAM_STR(dbname)
         Z_PARAM_OPTIONAL
-        Z_PARAM_LONG(mode)
-        Z_PARAM_LONG(timeout)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Online_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
+
+    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Online_Mode_ce, "Normal");
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
-    if (fbp_service_db_online(svc, dbname_len, dbname, mode)) {
-        update_err_props(FBG(status), FireBird_Service_ce, ZEND_THIS);
-        RETURN_FALSE;
+    if (fbu_service_online(svc->svh, dbname, mode)) {
+        RETURN_THROWS();
     }
-
-    RETURN_TRUE;
-#endif
 }
 
 PHP_METHOD(FireBird_Service, set_page_buffers)

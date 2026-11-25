@@ -24,6 +24,7 @@ extern "C" {
 #include "ibase.h"
 #include "php.h"
 #include "zend_exceptions.h"
+#include "zend_enum.h"
 #include "ext/spl/spl_exceptions.h"
 #include "ext/date/php_date.h"
 }
@@ -282,6 +283,11 @@ const char* fbu_get_sql_type_name(firebird_var *var, char *buf, size_t buf_size)
         case SQL_NULL:            return "NULL";
         default:                  return "UNKNOWN";
     }
+}
+
+bool fbu_is_enum_case(zend_object *e, const char *name)
+{
+    return zend_string_equals_cstr(Z_STR_P(zend_enum_fetch_case_name(e)), name, strlen(name));
 }
 
 // Reads a property that must hold a non-empty string, e.g. Connect_Args::$database.
@@ -1025,6 +1031,22 @@ int fbu_service_restore(size_t svh, zend_string *bkp_file, php_stream *in, zend_
     FBDEBUG("%s(svh=%zu)", __func__, svh);
     fbu_ex_wrap_start();
         get_sv(svh)->restore(bkp_file, in, dbname, options, fci, fcc);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_shutdown(size_t svh, zend_string *dbname, zend_object *method, zend_object *mode, zend_long timeout)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->shutdown(dbname, FBP::to_shutdown_mode(mode), FBP::to_shutdown_method(method), timeout);
+    fbu_ex_wrap_end();
+}
+
+int fbu_service_online(size_t svh, zend_string *dbname, zend_object *mode)
+{
+    FBDEBUG("%s(svh=%zu)", __func__, svh);
+    fbu_ex_wrap_start();
+        get_sv(svh)->online(dbname, FBP::to_online_mode(mode));
     fbu_ex_wrap_end();
 }
 

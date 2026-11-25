@@ -77,29 +77,35 @@ const BLOB_SEEK_CURRENT = UNKNOWN;
  */
 const BLOB_SEEK_END = UNKNOWN;
 
-/**
- * @see Service::shutdown_db()
- * @var int
- */
-const SM_NORMAL = 0;
+/** @see Service::shutdown() */
+enum Shutdown_Mode
+{
+    /** Only SYSDBA and the owner, many connections */
+    case Multi;
+    /** Only SYSDBA and the owner, one connection */
+    case Single;
+    /** Nobody, the server closes the file */
+    case Full;
+}
 
-/**
- * @see Service::shutdown_db()
- * @var int
- */
-const SM_MULTI  = 1;
+/** @see Service::shutdown() */
+enum Shutdown_Method
+{
+    /** Disconnect remaining attachments after the timeout */
+    case Force;
+    /** Fail if attachments remain after the timeout */
+    case Attachments;
+    /** Fail if transactions remain after the timeout */
+    case Transactions;
+}
 
-/**
- * @see Service::shutdown_db()
- * @var int
- */
-const SM_SINGLE = 2;
-
-/**
- * @see Service::shutdown_db()
- * @var int
- */
-const SM_FULL   = 3;
+/** @see Service::online() */
+enum Online_Mode
+{
+    case Normal;
+    case Multi;
+    case Single;
+}
 
 /**
  * Ignore checksum errors (gbak -ignore)
@@ -753,25 +759,15 @@ class Service
     public function restore_on_server(string $bkp_file, string $dbname, int $options = 0, ?callable $progress = null): void { die; }
 
     /**
-     * Shuts down the database when:
-     *   There are no connections to the database, or
-     *   At the end of the timeout period you specify
+     * Shuts the database down. Disconnects on error.
      *
-     * @param string $dbname path to database (on service machine)
-     * @param int $mode shutdown mode
-     * @see SM_NORMAL, SM_MULTI, SM_SINGLE, SM_FULL
-     * @param int $timeout wait timeout in seconds
-     * */
-    // public function shutdown_db(string $dbname, int $mode = 0, int $timeout = 0): void { die; }
+     * @param int $timeout seconds to wait before $method applies, 0-32767
+     */
+    public function shutdown(string $dbname, Shutdown_Method $method, int $timeout,
+        Shutdown_Mode $mode = \FireBird\Shutdown_Mode::Multi): void { die; }
 
-    /**
-     * Bring a shutdown database back online
-     *
-     * @param string $dbname path to database (on service machine)
-     * @param int $mode shutdown mode
-     * @see SM_NORMAL, SM_MULTI, SM_SINGLE, SM_FULL
-     * */
-    // public function db_online(string $dbname, int $mode = 0): void { die; }
+    /** Brings the database (partly) back online. Disconnects on error. */
+    public function online(string $dbname, Online_Mode $mode = \FireBird\Online_Mode::Normal): void { die; }
 
     // public function set_page_buffers(string $dbname, int $buffers): void { die; }
     // public function set_sweep_interval(string $dbname, int $interval): void { die; }

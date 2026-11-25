@@ -358,5 +358,50 @@ void Service::restore(zend_string *bkp_file, php_stream *in, zend_string *dbname
     run(spb.get(), nullptr, bkp_file ? nullptr : in, fci, fcc);
 }
 
+Shutdown_Mode to_shutdown_mode(zend_object *e)
+{
+    if (fbu_is_enum_case(e, "Multi")) return Shutdown_Mode::Multi;
+    if (fbu_is_enum_case(e, "Single")) return Shutdown_Mode::Single;
+    return Shutdown_Mode::Full;
+}
+
+Shutdown_Method to_shutdown_method(zend_object *e)
+{
+    if (fbu_is_enum_case(e, "Attachments")) return Shutdown_Method::Attachments;
+    if (fbu_is_enum_case(e, "Transactions")) return Shutdown_Method::Transactions;
+    return Shutdown_Method::Force;
+}
+
+Online_Mode to_online_mode(zend_object *e)
+{
+    if (fbu_is_enum_case(e, "Multi")) return Online_Mode::Multi;
+    if (fbu_is_enum_case(e, "Single")) return Online_Mode::Single;
+    return Online_Mode::Normal;
+}
+
+void Service::shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+    const unsigned char m = static_cast<unsigned char>(mode);
+
+    spb->insertTag(&st, isc_action_svc_properties);
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    spb->insertBytes(&st, isc_spb_prp_shutdown_mode, &m, 1);
+    spb->insertInt(&st, static_cast<unsigned char>(method), static_cast<int>(timeout));
+
+    run(spb.get(), nullptr, nullptr, nullptr, nullptr);
+}
+
+void Service::online(zend_string *dbname, Online_Mode mode)
+{
+    XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
+    const unsigned char m = static_cast<unsigned char>(mode);
+
+    spb->insertTag(&st, isc_action_svc_properties);
+    spb->insertBytes(&st, isc_spb_dbname, ZSTR_VAL(dbname), ZSTR_LEN(dbname));
+    spb->insertBytes(&st, isc_spb_prp_online_mode, &m, 1);
+
+    run(spb.get(), nullptr, nullptr, nullptr, nullptr);
+}
 
 } // namespace

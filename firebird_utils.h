@@ -30,6 +30,8 @@ unsigned fbu_get_client_version(void);
 
 const char* fbu_get_sql_type_name(firebird_var *var, char *buf, size_t buf_size);
 
+bool fbu_is_enum_case(zend_object *e, const char *name);
+
 int fbu_is_valid_dbh(size_t dbh);
 int fbu_is_valid_svh(size_t svh);
 int fbu_is_valid_trh(size_t dbh, size_t trh);
@@ -118,5 +120,7 @@ int fbu_service_backup(size_t svh, zend_string *dbname, zend_string *bkp_file, p
     zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 int fbu_service_restore(size_t svh, zend_string *bkp_file, php_stream *in, zend_string *dbname,
     zend_long options, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+int fbu_service_shutdown(size_t svh, zend_string *dbname, zend_object *method, zend_object *mode, zend_long timeout);
+int fbu_service_online(size_t svh, zend_string *dbname, zend_object *mode);
 
 }

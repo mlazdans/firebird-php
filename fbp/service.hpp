@@ -43,6 +43,29 @@ using namespace Firebird;
 
 namespace FBP {
 
+enum class Shutdown_Mode : unsigned char {
+    Multi = isc_spb_prp_sm_multi,
+    Single = isc_spb_prp_sm_single,
+    Full = isc_spb_prp_sm_full,
+};
+
+enum class Shutdown_Method : unsigned char {
+    Force = isc_spb_prp_force_shutdown,
+    Attachments = isc_spb_prp_attachments_shutdown,
+    Transactions = isc_spb_prp_transactions_shutdown,
+};
+
+enum class Online_Mode : unsigned char {
+    Normal = isc_spb_prp_sm_normal,
+    Multi = isc_spb_prp_sm_multi,
+    Single = isc_spb_prp_sm_single,
+};
+
+// PHP enum case -> C++ enum
+Shutdown_Mode to_shutdown_mode(zend_object *e);
+Shutdown_Method to_shutdown_method(zend_object *e);
+Online_Mode to_online_mode(zend_object *e);
+
 class Service: Base
 {
     Service(const Service&) = delete;
@@ -64,6 +87,8 @@ public:
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
     void restore(zend_string *bkp_file, php_stream *in, zend_string *dbname, zend_long options,
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
+    void shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout);
+    void online(zend_string *dbname, Online_Mode mode);
 };
 
 }
