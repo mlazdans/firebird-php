@@ -98,158 +98,6 @@ enum Access_Mode
     case ReadOnly;
 }
 
-/**
- * Ignore checksum errors (gbak -ignore)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_ignore_checksums
- */
-const BKP_IGNORE_CHECKSUMS = UNKNOWN;
-
-/**
- * Ignore transactions in limbo (gbak -limbo)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_ignore_limbo
- */
-const BKP_IGNORE_LIMBO = UNKNOWN;
-
-/**
- * Back up metadata only, no data (gbak -metadata)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_metadata_only
- */
-const BKP_METADATA_ONLY = UNKNOWN;
-
-/**
- * Do not collect garbage during backup (gbak -garbage_collect)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_no_garbage_collect
- */
-const BKP_NO_GARBAGE_COLLECT = UNKNOWN;
-
-/**
- * Non-transportable (non-XDR) format (gbak -nt)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_non_transportable
- */
-const BKP_NON_TRANSPORTABLE = UNKNOWN;
-
-/**
- * Back up external tables as regular tables (gbak -convert)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_convert
- */
-const BKP_CONVERT = UNKNOWN;
-
-/**
- * Do not compress records in the backup (gbak -expand)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_expand
- */
-const BKP_EXPAND = UNKNOWN;
-
-/**
- * Do not run database triggers (gbak -nodbtriggers)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_no_triggers
- */
-const BKP_NO_TRIGGERS = UNKNOWN;
-
-/**
- * Compress the backup (gbak -zip)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_zip
- */
-const BKP_ZIP = UNKNOWN;
-
-/**
- * Direct I/O for the backup file on the server (gbak -direct_io)
- * @see Service::backup(), Service::backup_on_server()
- * @var int
- * @cvalue isc_spb_bkp_direct_io
- */
-const BKP_DIRECT_IO = UNKNOWN;
-
-/**
- * Create a new database, fail if it exists (gbak -create). The default
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_create
- */
-const RES_CREATE = UNKNOWN;
-
-/**
- * Replace the database if it exists (gbak -replace)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_replace
- */
-const RES_REPLACE = UNKNOWN;
-
-/**
- * Do not build indexes (gbak -inactive)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_deactivate_idx
- */
-const RES_DEACTIVATE_IDX = UNKNOWN;
-
-/**
- * Do not restore shadow definitions (gbak -kill)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_no_shadow
- */
-const RES_NO_SHADOW = UNKNOWN;
-
-/**
- * Do not restore validity constraints (gbak -no_validity)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_no_validity
- */
-const RES_NO_VALIDITY = UNKNOWN;
-
-/**
- * Commit after each table (gbak -one_at_a_time)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_one_at_a_time
- */
-const RES_ONE_AT_A_TIME = UNKNOWN;
-
-/**
- * Fill data pages completely, no reserve (gbak -use_all_space)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_use_all_space
- */
-const RES_USE_ALL_SPACE = UNKNOWN;
-
-/**
- * Restore metadata only, no data (gbak -metadata)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_metadata_only
- */
-const RES_METADATA_ONLY = UNKNOWN;
-
-/**
- * Direct I/O for the backup file on the server (gbak -direct_io)
- * @see Service::restore(), Service::restore_on_server()
- * @var int
- * @cvalue isc_spb_res_direct_io
- */
-const RES_DIRECT_IO = UNKNOWN;
-
 function get_client_version(): float { die; }
 function get_client_major_version(): int { die; }
 function get_client_minor_version(): int { die; }
@@ -696,6 +544,120 @@ final class Event
 
 class Service
 {
+    /**
+     * Ignore checksum errors (gbak -ignore)
+     * @cvalue isc_spb_bkp_ignore_checksums
+     */
+    public const int BKP_IGNORE_CHECKSUMS = UNKNOWN;
+
+    /**
+     * Ignore transactions in limbo (gbak -limbo)
+     * @cvalue isc_spb_bkp_ignore_limbo
+     */
+    public const int BKP_IGNORE_LIMBO = UNKNOWN;
+
+    /**
+     * Back up metadata only, no data (gbak -metadata)
+     * @cvalue isc_spb_bkp_metadata_only
+     */
+    public const int BKP_METADATA_ONLY = UNKNOWN;
+
+    /**
+     * Do not collect garbage during backup (gbak -garbage_collect)
+     * @cvalue isc_spb_bkp_no_garbage_collect
+     */
+    public const int BKP_NO_GARBAGE_COLLECT = UNKNOWN;
+
+    /**
+     * Non-transportable (non-XDR) format (gbak -nt)
+     * @cvalue isc_spb_bkp_non_transportable
+     */
+    public const int BKP_NON_TRANSPORTABLE = UNKNOWN;
+
+    /**
+     * Back up external tables as regular tables (gbak -convert)
+     * @cvalue isc_spb_bkp_convert
+     */
+    public const int BKP_CONVERT = UNKNOWN;
+
+    /**
+     * Do not compress records in the backup (gbak -expand)
+     * @cvalue isc_spb_bkp_expand
+     */
+    public const int BKP_EXPAND = UNKNOWN;
+
+    /**
+     * Do not run database triggers (gbak -nodbtriggers)
+     * @cvalue isc_spb_bkp_no_triggers
+     */
+    public const int BKP_NO_TRIGGERS = UNKNOWN;
+
+    /**
+     * Compress the backup (gbak -zip)
+     * @cvalue isc_spb_bkp_zip
+     */
+    public const int BKP_ZIP = UNKNOWN;
+
+    /**
+     * Direct I/O for the backup file on the server (gbak -direct_io)
+     * @cvalue isc_spb_bkp_direct_io
+     */
+    public const int BKP_DIRECT_IO = UNKNOWN;
+
+    /**
+     * Create a new database, fail if it exists (gbak -create). The default
+     * @cvalue isc_spb_res_create
+     */
+    public const int RES_CREATE = UNKNOWN;
+
+    /**
+     * Replace the database if it exists (gbak -replace)
+     * @cvalue isc_spb_res_replace
+     */
+    public const int RES_REPLACE = UNKNOWN;
+
+    /**
+     * Do not build indexes (gbak -inactive)
+     * @cvalue isc_spb_res_deactivate_idx
+     */
+    public const int RES_DEACTIVATE_IDX = UNKNOWN;
+
+    /**
+     * Do not restore shadow definitions (gbak -kill)
+     * @cvalue isc_spb_res_no_shadow
+     */
+    public const int RES_NO_SHADOW = UNKNOWN;
+
+    /**
+     * Do not restore validity constraints (gbak -no_validity)
+     * @cvalue isc_spb_res_no_validity
+     */
+    public const int RES_NO_VALIDITY = UNKNOWN;
+
+    /**
+     * Commit after each table (gbak -one_at_a_time)
+     * @cvalue isc_spb_res_one_at_a_time
+     */
+    public const int RES_ONE_AT_A_TIME = UNKNOWN;
+
+    /**
+     * Fill data pages completely, no reserve (gbak -use_all_space)
+     * @cvalue isc_spb_res_use_all_space
+     */
+    public const int RES_USE_ALL_SPACE = UNKNOWN;
+
+    /**
+     * Restore metadata only, no data (gbak -metadata)
+     * @cvalue isc_spb_res_metadata_only
+     */
+    public const int RES_METADATA_ONLY = UNKNOWN;
+
+    /**
+     * Direct I/O for the backup file on the server (gbak -direct_io)
+     * @cvalue isc_spb_res_direct_io
+     */
+    public const int RES_DIRECT_IO = UNKNOWN;
+
     public readonly Service_Connect_Args $args;
 
     /**
@@ -713,7 +675,7 @@ class Service
      * Disconnects on error. FB5 bug: later verbose output on this connection is lost.
      *
      * @param resource $stream writable
-     * @param int $options BKP_* flags
+     * @param int $options Service::BKP_* flags
      */
     public function backup(string $dbname, $stream, int $options = 0): void { die; }
 
@@ -721,7 +683,7 @@ class Service
      * Restores from a local stream. Throwing from $progress stops it. Disconnects on error.
      *
      * @param resource $stream readable
-     * @param int $options RES_* flags
+     * @param int $options Service::RES_* flags
      * @param callable|null $progress gets gbak output, line by line
      */
     public function restore($stream, string $dbname, int $options = 0, ?callable $progress = null): void { die; }
@@ -729,7 +691,7 @@ class Service
     /**
      * Backs up to a file on the server. Disconnects on error, the backup keeps running.
      *
-     * @param int $options BKP_* flags
+     * @param int $options Service::BKP_* flags
      * @param callable|null $progress gets gbak output, line by line
      */
     public function backup_on_server(string $dbname, string $bkp_file, int $options = 0, ?callable $progress = null): void { die; }
@@ -737,7 +699,7 @@ class Service
     /**
      * Restores from a file on the server. Disconnects on error, the restore keeps running.
      *
-     * @param int $options RES_* flags
+     * @param int $options Service::RES_* flags
      * @param callable|null $progress gets gbak output, line by line
      */
     public function restore_on_server(string $bkp_file, string $dbname, int $options = 0, ?callable $progress = null): void { die; }

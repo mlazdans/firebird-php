@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: c405f150b2aaed4e1b05733f66ffe7798d4d5e7a */
+ * Stub hash: 827163a69727226b603c166b93d176019cd3e9ed */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -706,25 +706,6 @@ static void register_firebird_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("FireBird\\FETCH_DATETIME_TICKS", FBP_FETCH_DATETIME_TICKS, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\TICKS_PER_SECOND", FBP_TICKS_PER_SECOND, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\TICKS_PER_DAY", FBP_TICKS_PER_DAY, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_CHECKSUMS", isc_spb_bkp_ignore_checksums, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_LIMBO", isc_spb_bkp_ignore_limbo, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_METADATA_ONLY", isc_spb_bkp_metadata_only, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_NO_GARBAGE_COLLECT", isc_spb_bkp_no_garbage_collect, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_NON_TRANSPORTABLE", isc_spb_bkp_non_transportable, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_CONVERT", isc_spb_bkp_convert, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_EXPAND", isc_spb_bkp_expand, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_NO_TRIGGERS", isc_spb_bkp_no_triggers, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_ZIP", isc_spb_bkp_zip, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BKP_DIRECT_IO", isc_spb_bkp_direct_io, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_CREATE", isc_spb_res_create, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_REPLACE", isc_spb_res_replace, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_DEACTIVATE_IDX", isc_spb_res_deactivate_idx, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_NO_SHADOW", isc_spb_res_no_shadow, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_NO_VALIDITY", isc_spb_res_no_validity, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_ONE_AT_A_TIME", isc_spb_res_one_at_a_time, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_USE_ALL_SPACE", isc_spb_res_use_all_space, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_METADATA_ONLY", isc_spb_res_metadata_only, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\RES_DIRECT_IO", isc_spb_res_direct_io, CONST_PERSISTENT);
 }
 
 static zend_class_entry *register_class_FireBird_Blob_Type(void)
@@ -1032,6 +1013,120 @@ static zend_class_entry *register_class_FireBird_Service(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Service", class_FireBird_Service_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+
+	zval const_BKP_IGNORE_CHECKSUMS_value;
+	ZVAL_LONG(&const_BKP_IGNORE_CHECKSUMS_value, isc_spb_bkp_ignore_checksums);
+	zend_string *const_BKP_IGNORE_CHECKSUMS_name = zend_string_init_interned("BKP_IGNORE_CHECKSUMS", sizeof("BKP_IGNORE_CHECKSUMS") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_IGNORE_CHECKSUMS_name, &const_BKP_IGNORE_CHECKSUMS_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_IGNORE_CHECKSUMS_name, true);
+
+	zval const_BKP_IGNORE_LIMBO_value;
+	ZVAL_LONG(&const_BKP_IGNORE_LIMBO_value, isc_spb_bkp_ignore_limbo);
+	zend_string *const_BKP_IGNORE_LIMBO_name = zend_string_init_interned("BKP_IGNORE_LIMBO", sizeof("BKP_IGNORE_LIMBO") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_IGNORE_LIMBO_name, &const_BKP_IGNORE_LIMBO_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_IGNORE_LIMBO_name, true);
+
+	zval const_BKP_METADATA_ONLY_value;
+	ZVAL_LONG(&const_BKP_METADATA_ONLY_value, isc_spb_bkp_metadata_only);
+	zend_string *const_BKP_METADATA_ONLY_name = zend_string_init_interned("BKP_METADATA_ONLY", sizeof("BKP_METADATA_ONLY") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_METADATA_ONLY_name, &const_BKP_METADATA_ONLY_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_METADATA_ONLY_name, true);
+
+	zval const_BKP_NO_GARBAGE_COLLECT_value;
+	ZVAL_LONG(&const_BKP_NO_GARBAGE_COLLECT_value, isc_spb_bkp_no_garbage_collect);
+	zend_string *const_BKP_NO_GARBAGE_COLLECT_name = zend_string_init_interned("BKP_NO_GARBAGE_COLLECT", sizeof("BKP_NO_GARBAGE_COLLECT") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_NO_GARBAGE_COLLECT_name, &const_BKP_NO_GARBAGE_COLLECT_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_NO_GARBAGE_COLLECT_name, true);
+
+	zval const_BKP_NON_TRANSPORTABLE_value;
+	ZVAL_LONG(&const_BKP_NON_TRANSPORTABLE_value, isc_spb_bkp_non_transportable);
+	zend_string *const_BKP_NON_TRANSPORTABLE_name = zend_string_init_interned("BKP_NON_TRANSPORTABLE", sizeof("BKP_NON_TRANSPORTABLE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_NON_TRANSPORTABLE_name, &const_BKP_NON_TRANSPORTABLE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_NON_TRANSPORTABLE_name, true);
+
+	zval const_BKP_CONVERT_value;
+	ZVAL_LONG(&const_BKP_CONVERT_value, isc_spb_bkp_convert);
+	zend_string *const_BKP_CONVERT_name = zend_string_init_interned("BKP_CONVERT", sizeof("BKP_CONVERT") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_CONVERT_name, &const_BKP_CONVERT_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_CONVERT_name, true);
+
+	zval const_BKP_EXPAND_value;
+	ZVAL_LONG(&const_BKP_EXPAND_value, isc_spb_bkp_expand);
+	zend_string *const_BKP_EXPAND_name = zend_string_init_interned("BKP_EXPAND", sizeof("BKP_EXPAND") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_EXPAND_name, &const_BKP_EXPAND_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_EXPAND_name, true);
+
+	zval const_BKP_NO_TRIGGERS_value;
+	ZVAL_LONG(&const_BKP_NO_TRIGGERS_value, isc_spb_bkp_no_triggers);
+	zend_string *const_BKP_NO_TRIGGERS_name = zend_string_init_interned("BKP_NO_TRIGGERS", sizeof("BKP_NO_TRIGGERS") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_NO_TRIGGERS_name, &const_BKP_NO_TRIGGERS_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_NO_TRIGGERS_name, true);
+
+	zval const_BKP_ZIP_value;
+	ZVAL_LONG(&const_BKP_ZIP_value, isc_spb_bkp_zip);
+	zend_string *const_BKP_ZIP_name = zend_string_init_interned("BKP_ZIP", sizeof("BKP_ZIP") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_ZIP_name, &const_BKP_ZIP_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_ZIP_name, true);
+
+	zval const_BKP_DIRECT_IO_value;
+	ZVAL_LONG(&const_BKP_DIRECT_IO_value, isc_spb_bkp_direct_io);
+	zend_string *const_BKP_DIRECT_IO_name = zend_string_init_interned("BKP_DIRECT_IO", sizeof("BKP_DIRECT_IO") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_BKP_DIRECT_IO_name, &const_BKP_DIRECT_IO_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_BKP_DIRECT_IO_name, true);
+
+	zval const_RES_CREATE_value;
+	ZVAL_LONG(&const_RES_CREATE_value, isc_spb_res_create);
+	zend_string *const_RES_CREATE_name = zend_string_init_interned("RES_CREATE", sizeof("RES_CREATE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_CREATE_name, &const_RES_CREATE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_CREATE_name, true);
+
+	zval const_RES_REPLACE_value;
+	ZVAL_LONG(&const_RES_REPLACE_value, isc_spb_res_replace);
+	zend_string *const_RES_REPLACE_name = zend_string_init_interned("RES_REPLACE", sizeof("RES_REPLACE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_REPLACE_name, &const_RES_REPLACE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_REPLACE_name, true);
+
+	zval const_RES_DEACTIVATE_IDX_value;
+	ZVAL_LONG(&const_RES_DEACTIVATE_IDX_value, isc_spb_res_deactivate_idx);
+	zend_string *const_RES_DEACTIVATE_IDX_name = zend_string_init_interned("RES_DEACTIVATE_IDX", sizeof("RES_DEACTIVATE_IDX") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_DEACTIVATE_IDX_name, &const_RES_DEACTIVATE_IDX_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_DEACTIVATE_IDX_name, true);
+
+	zval const_RES_NO_SHADOW_value;
+	ZVAL_LONG(&const_RES_NO_SHADOW_value, isc_spb_res_no_shadow);
+	zend_string *const_RES_NO_SHADOW_name = zend_string_init_interned("RES_NO_SHADOW", sizeof("RES_NO_SHADOW") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_NO_SHADOW_name, &const_RES_NO_SHADOW_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_NO_SHADOW_name, true);
+
+	zval const_RES_NO_VALIDITY_value;
+	ZVAL_LONG(&const_RES_NO_VALIDITY_value, isc_spb_res_no_validity);
+	zend_string *const_RES_NO_VALIDITY_name = zend_string_init_interned("RES_NO_VALIDITY", sizeof("RES_NO_VALIDITY") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_NO_VALIDITY_name, &const_RES_NO_VALIDITY_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_NO_VALIDITY_name, true);
+
+	zval const_RES_ONE_AT_A_TIME_value;
+	ZVAL_LONG(&const_RES_ONE_AT_A_TIME_value, isc_spb_res_one_at_a_time);
+	zend_string *const_RES_ONE_AT_A_TIME_name = zend_string_init_interned("RES_ONE_AT_A_TIME", sizeof("RES_ONE_AT_A_TIME") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_ONE_AT_A_TIME_name, &const_RES_ONE_AT_A_TIME_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_ONE_AT_A_TIME_name, true);
+
+	zval const_RES_USE_ALL_SPACE_value;
+	ZVAL_LONG(&const_RES_USE_ALL_SPACE_value, isc_spb_res_use_all_space);
+	zend_string *const_RES_USE_ALL_SPACE_name = zend_string_init_interned("RES_USE_ALL_SPACE", sizeof("RES_USE_ALL_SPACE") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_USE_ALL_SPACE_name, &const_RES_USE_ALL_SPACE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_USE_ALL_SPACE_name, true);
+
+	zval const_RES_METADATA_ONLY_value;
+	ZVAL_LONG(&const_RES_METADATA_ONLY_value, isc_spb_res_metadata_only);
+	zend_string *const_RES_METADATA_ONLY_name = zend_string_init_interned("RES_METADATA_ONLY", sizeof("RES_METADATA_ONLY") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_METADATA_ONLY_name, &const_RES_METADATA_ONLY_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_METADATA_ONLY_name, true);
+
+	zval const_RES_DIRECT_IO_value;
+	ZVAL_LONG(&const_RES_DIRECT_IO_value, isc_spb_res_direct_io);
+	zend_string *const_RES_DIRECT_IO_name = zend_string_init_interned("RES_DIRECT_IO", sizeof("RES_DIRECT_IO") - 1, true);
+	zend_declare_typed_class_constant(class_entry, const_RES_DIRECT_IO_name, &const_RES_DIRECT_IO_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(const_RES_DIRECT_IO_name, true);
 
 	zval property_args_default_value;
 	ZVAL_UNDEF(&property_args_default_value);

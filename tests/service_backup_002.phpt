@@ -43,7 +43,7 @@ require_once('functions.inc');
 
     print "--- without progress\n";
     $svc->backup_on_server($src, $bk);
-    $svc->restore_on_server($bk, $dst, \FireBird\RES_REPLACE);
+    $svc->restore_on_server($bk, $dst, \FireBird\Service::RES_REPLACE);
 
     $ca = new \FireBird\Connect_Args;
     $ca->database = Config::$host . ":$dst";

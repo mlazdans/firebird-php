@@ -59,7 +59,7 @@ function try_restore($stream, string $dst, int $options, ?callable $progress = n
 
     print "--- backup to a stream\n";
     $bk = fopen('php://temp', 'w+');
-    svc()->backup($src, $bk, \FireBird\BKP_ZIP);
+    svc()->backup($src, $bk, \FireBird\Service::BKP_ZIP);
     var_dump(ftell($bk) > 0);
 
     print "--- restore from the stream, with progress\n";
@@ -76,18 +76,18 @@ function try_restore($stream, string $dst, int $options, ?callable $progress = n
     $g = fopen('php://temp', 'w+');
     fwrite($g, str_repeat("garbage!", 1000));
     rewind($g);
-    try_restore($g, $dst, \FireBird\RES_REPLACE);
+    try_restore($g, $dst, \FireBird\Service::RES_REPLACE);
 
     print "--- truncated input\n";
     rewind($bk);
     $tr = fopen('php://temp', 'w+');
     fwrite($tr, fread($bk, 1000));
     rewind($tr);
-    try_restore($tr, $dst, \FireBird\RES_REPLACE);
+    try_restore($tr, $dst, \FireBird\Service::RES_REPLACE);
 
     print "--- progress throws\n";
     rewind($bk);
-    try_restore($bk, $dst, \FireBird\RES_REPLACE, function(string $l) { throw new \RuntimeException("stop"); });
+    try_restore($bk, $dst, \FireBird\Service::RES_REPLACE, function(string $l) { throw new \RuntimeException("stop"); });
 
     print "--- backup to a read-only stream\n";
     $svc = svc();
@@ -99,7 +99,7 @@ function try_restore($stream, string $dst, int $options, ?callable $progress = n
 
     print "--- replace works after the failures\n";
     rewind($bk);
-    svc()->restore($bk, $dst, \FireBird\RES_REPLACE);
+    svc()->restore($bk, $dst, \FireBird\Service::RES_REPLACE);
     var_dump(count_rows($dst));
 
     $a = new \FireBird\Connect_Args;
