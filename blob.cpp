@@ -4,6 +4,7 @@
 extern "C" {
 
 #include "php.h"
+#include "zend_enum.h"
 // #include "php_firebird_includes.h"
 
 fbp_object_accessor(firebird_blob);
@@ -203,25 +204,25 @@ int FireBird_Blob_seek(zval *self, int mode, int offset, int *new_offset)
 
 PHP_METHOD(FireBird_Blob, seek)
 {
-    zend_long offset, mode;
+    zend_long offset;
+    zend_object *mode_obj;
     int new_offset = 0;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
         Z_PARAM_LONG(offset)
-        Z_PARAM_LONG(mode)
+        Z_PARAM_OBJ_OF_CLASS(mode_obj, FireBird_Blob_Seek_ce)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (mode != FBP_BLOB_SEEK_START && mode != FBP_BLOB_SEEK_CURRENT && mode != FBP_BLOB_SEEK_END) {
-        FBU_THROW(FireBird_Fb_Value_Exception_ce, "Invalid mode argument. Use one of BLOB_SEEK_* constants");
-        RETURN_THROWS();
-    }
+    int mode = fbu_is_enum_case(mode_obj, "Start") ? FBP_BLOB_SEEK_START
+             : fbu_is_enum_case(mode_obj, "Current") ? FBP_BLOB_SEEK_CURRENT
+             : FBP_BLOB_SEEK_END;
 
     if (offset < INT_MIN || offset > INT_MAX) {
         FBU_THROW(FireBird_Fb_Value_Exception_ce, "offset argument must be between %d and %d", INT_MIN, INT_MAX);
         RETURN_THROWS();
     }
 
-    if (FireBird_Blob_seek(ZEND_THIS, (int)mode, (int)offset, &new_offset)) {
+    if (FireBird_Blob_seek(ZEND_THIS, mode, (int)offset, &new_offset)) {
         RETURN_THROWS();
     }
 
@@ -346,7 +347,8 @@ static zval* FireBird_Blob_read_property(zend_object *obj, zend_string *name, in
     } else if (zend_string_equals_literal(name, "total_length")) {
         ZVAL_LONG(rv, info->total_length);
     } else if (zend_string_equals_literal(name, "type")) {
-        ZVAL_LONG(rv, info->type);
+        ZVAL_OBJ_COPY(rv, zend_enum_get_case_cstr(FireBird_Blob_Type_ce,
+            info->type == FBP_BLOB_TYPE_STREAMED ? "Streamed" : "Segmented"));
     } else if (zend_string_equals_literal(name, "position")) {
         ZVAL_LONG(rv, info->position);
     } else {

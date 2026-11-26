@@ -7,8 +7,7 @@ FireBird: out-of-range integer arguments throw Fb_Value_Exception
 
 namespace FireBirdTests;
 
-use const FireBird\BLOB_SEEK_START;
-use const FireBird\BLOB_SEEK_END;
+use FireBird\Blob_Seek;
 
 require_once('functions.inc');
 
@@ -38,11 +37,9 @@ function try_call(string $label, callable $f): void
 
     echo "-- Blob::seek\n";
     $b = $t->create_blob();
-    try_call("seek(0, -1)", fn() => $b->seek(0, -1));
-    try_call("seek(0, 3)", fn() => $b->seek(0, 3));
-    try_call("seek(2**31, START)", fn() => $b->seek(2**31, BLOB_SEEK_START));
-    try_call("seek(-2**31 - 1, END)", fn() => $b->seek(-2**31 - 1, BLOB_SEEK_END));
-    try_call("seek(PHP_INT_MAX, START)", fn() => $b->seek(PHP_INT_MAX, BLOB_SEEK_START));
+    try_call("seek(2**31, START)", fn() => $b->seek(2**31, Blob_Seek::Start));
+    try_call("seek(-2**31 - 1, END)", fn() => $b->seek(-2**31 - 1, Blob_Seek::End));
+    try_call("seek(PHP_INT_MAX, START)", fn() => $b->seek(PHP_INT_MAX, Blob_Seek::Start));
     $b->cancel();
 
     $t->rollback();
@@ -64,8 +61,6 @@ get_limbo_transactions(32767): OK
 get_limbo_transactions(32768): FireBird\Fb_Value_Exception: Invalid max_count argument. Valid range 1 - 32767
 get_limbo_transactions(-1): FireBird\Fb_Value_Exception: Invalid max_count argument. Valid range 1 - 32767
 -- Blob::seek
-seek(0, -1): FireBird\Fb_Value_Exception: Invalid mode argument. Use one of BLOB_SEEK_* constants
-seek(0, 3): FireBird\Fb_Value_Exception: Invalid mode argument. Use one of BLOB_SEEK_* constants
 seek(2**31, START): FireBird\Fb_Value_Exception: offset argument must be between -2147483648 and 2147483647
 seek(-2**31 - 1, END): FireBird\Fb_Value_Exception: offset argument must be between -2147483648 and 2147483647
 seek(PHP_INT_MAX, START): FireBird\Fb_Value_Exception: offset argument must be between -2147483648 and 2147483647

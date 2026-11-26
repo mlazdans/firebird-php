@@ -135,11 +135,11 @@ require_once('functions.inc');
     $r = $q->fetch_object();
     $b = $t->open_blob($r->BLOB_1);
 
-    $b->seek(4 * (strlen("Put number: 0") + 1), \FireBird\BLOB_SEEK_START);
+    $b->seek(4 * (strlen("Put number: 0") + 1), \FireBird\Blob_Seek::Start);
     $data = $b->get(strlen("Put number: 0") + 1);
     print "Seeked data: $data";
 
-    $b->seek(-2 * (strlen("Put number: 0") + 1), \FireBird\BLOB_SEEK_END);
+    $b->seek(-2 * (strlen("Put number: 0") + 1), \FireBird\Blob_Seek::End);
     $data = $b->get(strlen("Put number: 0") + 1);
     print "Seeked data: $data";
     $b->close();

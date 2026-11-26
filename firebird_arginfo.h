@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 8351f1d4f119eb1f8785b94b40de583bed5dcc81 */
+ * Stub hash: c405f150b2aaed4e1b05733f66ffe7798d4d5e7a */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -262,7 +262,7 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Blob_seek, 0, 2, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, mode, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Blob_Seek, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Event___construct arginfo_class_FireBird_Database___construct
@@ -706,11 +706,6 @@ static void register_firebird_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("FireBird\\FETCH_DATETIME_TICKS", FBP_FETCH_DATETIME_TICKS, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\TICKS_PER_SECOND", FBP_TICKS_PER_SECOND, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\TICKS_PER_DAY", FBP_TICKS_PER_DAY, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BLOB_TYPE_SEGMENTED", FBP_BLOB_TYPE_SEGMENTED, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BLOB_TYPE_STREAMED", FBP_BLOB_TYPE_STREAMED, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BLOB_SEEK_START", FBP_BLOB_SEEK_START, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BLOB_SEEK_CURRENT", FBP_BLOB_SEEK_CURRENT, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("FireBird\\BLOB_SEEK_END", FBP_BLOB_SEEK_END, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_CHECKSUMS", isc_spb_bkp_ignore_checksums, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\BKP_IGNORE_LIMBO", isc_spb_bkp_ignore_limbo, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\BKP_METADATA_ONLY", isc_spb_bkp_metadata_only, CONST_PERSISTENT);
@@ -730,6 +725,30 @@ static void register_firebird_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("FireBird\\RES_USE_ALL_SPACE", isc_spb_res_use_all_space, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\RES_METADATA_ONLY", isc_spb_res_metadata_only, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FireBird\\RES_DIRECT_IO", isc_spb_res_direct_io, CONST_PERSISTENT);
+}
+
+static zend_class_entry *register_class_FireBird_Blob_Type(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Blob_Type", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Segmented", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Streamed", NULL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Blob_Seek(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Blob_Seek", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Start", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Current", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "End", NULL);
+
+	return class_entry;
 }
 
 static zend_class_entry *register_class_FireBird_Shutdown_Mode(void)
@@ -961,7 +980,8 @@ static zend_class_entry *register_class_FireBird_Blob(void)
 
 	zval property_type_default_value;
 	ZVAL_UNDEF(&property_type_default_value);
-	zend_declare_typed_property(class_entry, ZSTR_KNOWN(ZEND_STR_TYPE), &property_type_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string *property_type_class_FireBird_Blob_Type = zend_string_init("FireBird\\Blob_Type", sizeof("FireBird\\Blob_Type")-1, 1);
+	zend_declare_typed_property(class_entry, ZSTR_KNOWN(ZEND_STR_TYPE), &property_type_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_type_class_FireBird_Blob_Type, 0, 0));
 
 	zval property_position_default_value;
 	ZVAL_UNDEF(&property_position_default_value);

@@ -37,45 +37,20 @@ const TICKS_PER_SECOND = UNKNOWN;
  */
 const TICKS_PER_DAY = UNKNOWN;
 
-/**
- * Option to check if Used Blob->type is segmented.
- * @see Blob::$type
- * @var int
- * @cvalue FBP_BLOB_TYPE_SEGMENTED
- */
-const BLOB_TYPE_SEGMENTED = UNKNOWN;
+/** @see Blob::$type */
+enum Blob_Type
+{
+    case Segmented;
+    case Streamed;
+}
 
-/**
- * Option to check if Used Blob->type is streamed.
- * @see Blob::$type
- * @var int
- * @cvalue FBP_BLOB_TYPE_STREAMED
- */
-const BLOB_TYPE_STREAMED = UNKNOWN;
-
-/**
- * Option to seek blob from start position. Applies only on streamed blob type.
- * @see Blob::seek()
- * @var int
- * @cvalue FBP_BLOB_SEEK_START
- */
-const BLOB_SEEK_START = UNKNOWN;
-
-/**
- * Option to seek blob from current position. Applies only on streamed blob type.
- * @see Blob::seek()
- * @var int
- * @cvalue FBP_BLOB_SEEK_CURRENT
- */
-const BLOB_SEEK_CURRENT = UNKNOWN;
-
-/**
- * Option to seek blob from end position. Applies only on streamed blob type.
- * @see Blob::seek()
- * @var int
- * @cvalue FBP_BLOB_SEEK_END
- */
-const BLOB_SEEK_END = UNKNOWN;
+/** @see Blob::seek() */
+enum Blob_Seek
+{
+    case Start;
+    case Current;
+    case End;
+}
 
 /** @see Service::shutdown() */
 enum Shutdown_Mode
@@ -685,7 +660,7 @@ class Blob
     /** @virtual */
     public readonly int $total_length;
     /** @virtual */
-    public readonly int $type;
+    public readonly Blob_Type $type;
     /** @virtual */
     public readonly int $position;
     /** @virtual */
@@ -700,7 +675,8 @@ class Blob
     public function cancel(): void { die; }
     public function get(int $max_len = 0): string { die; }
     public function put(string $data): void { die; }
-    public function seek(int $offset, int $mode): int { die; }
+    /** Applies only to streamed blobs. */
+    public function seek(int $offset, Blob_Seek $mode): int { die; }
 }
 
 /**

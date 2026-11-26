@@ -192,6 +192,8 @@ extern zend_class_entry *FireBird_Shutdown_Method_ce;
 extern zend_class_entry *FireBird_Online_Mode_ce;
 extern zend_class_entry *FireBird_Write_Mode_ce;
 extern zend_class_entry *FireBird_Access_Mode_ce;
+extern zend_class_entry *FireBird_Blob_Type_ce;
+extern zend_class_entry *FireBird_Blob_Seek_ce;
 extern zend_class_entry *FireBird_Service_Connect_Args_ce;
 extern zend_class_entry *FireBird_Server_Info_ce;
 extern zend_class_entry *FireBird_Server_Db_Info_ce;

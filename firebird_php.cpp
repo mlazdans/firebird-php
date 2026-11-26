@@ -159,6 +159,8 @@ zend_class_entry *FireBird_Batch_Args_ce;
 zend_class_entry *FireBird_Batch_Result_ce;
 zend_class_entry *FireBird_Blob_ce;
 zend_class_entry *FireBird_Blob_Id_ce;
+zend_class_entry *FireBird_Blob_Type_ce;
+zend_class_entry *FireBird_Blob_Seek_ce;
 zend_class_entry *FireBird_Fb_Exception_ce;
 zend_class_entry *FireBird_Fb_Value_Exception_ce;
 zend_class_entry *FireBird_Fb_Logic_Exception_ce;
@@ -225,6 +227,8 @@ PHP_MINIT_FUNCTION(firebird)
 
     FireBird_Blob_ce = register_class_FireBird_Blob();
     register_FireBird_Blob_object_handlers();
+    FireBird_Blob_Type_ce = register_class_FireBird_Blob_Type();
+    FireBird_Blob_Seek_ce = register_class_FireBird_Blob_Seek();
 
     FireBird_Blob_Id_ce = register_class_FireBird_Blob_Id();
     register_FireBird_Blob_Id_object_handlers();
