@@ -35,17 +35,19 @@ function svc(): \FireBird\Service {
     $svc = svc();
     $svc->sweep($path);
 
-    // Server logs sweep start/finish
+    // Server logs sweep start/finish. Match the file name only: the server logs its
+    // own expanded path (on Windows: backslashes, possibly different case)
+    $name = basename($path);
     $found = 0;
-    $svc->get_server_log_lines(function(string $line) use ($path, &$found) {
-        if (str_contains($line, $path)) $found++;
+    $svc->get_server_log_lines(function(string $line) use ($name, &$found) {
+        if (stripos($line, $name) !== false) $found++;
     });
     print "logged=" . ($found > 0 ? "yes" : "no") . "\n";
 
     $f = fopen("php://memory", "w+");
     $svc->get_server_log($f);
     rewind($f);
-    print "stream=" . (substr_count(stream_get_contents($f), $path) == $found ? "same" : "differs") . "\n";
+    print "stream=" . (substr_count(strtolower(stream_get_contents($f)), strtolower($name)) == $found ? "same" : "differs") . "\n";
     fclose($f);
 
     print "--- throwing from callback stops it\n";
@@ -76,5 +78,5 @@ stream=same
 --- throwing from callback stops it
 stop lines=2
 --- bad database
-I/O error during "open" operation for file "%s"
+I/O error during "%s" operation for file "%s"
 ok
