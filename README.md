@@ -60,7 +60,7 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 | --- | ------------------------- |  ---  |
 |❎    | ibase_add_user           | Manage via SQL |
 |✅    | ibase_affected_rows      |      |
-|❌    | ibase_backup             | C++ refactoring needed |
+|✅    | ibase_backup             |      |
 |✅    | ibase_blob_add           |      |
 |✅    | ibase_blob_cancel        |      |
 |✅    | ibase_blob_close         |      |
@@ -90,14 +90,14 @@ Optionally specify Firebird 5.0 path: --with-firebird=/opt/firebird
 |❎    | ibase_gen_id             | Can be easily done from PHP |
 |❌    | ibase_maintain_db        | C++ refactoring needed |
 |❎    | ibase_modify_user        | Manage via SQL |
-|❌    | ibase_name_result        | C++ refactoring needed |
+|✅    | ibase_name_result        |      |
 |✅    | ibase_num_fields         |      |
 |✅    | ibase_num_params         |      |
 |✅    | ibase_param_info         |      |
-|❓    | ibase_pconnect           | Not sure if this is a good idea. Most likely this will be used inproperly anyways, leaving around long running transactions. [ALTER SESSION RESET](https://firebirdsql.org/file/documentation/html/en/refdocs/fblangref50/firebird-50-language-reference.html#fblangref50-management-session-reset-alter)     |
+|✅    | ibase_pconnect           |      |
 |✅    | ibase_prepare            |      |
 |✅    | ibase_query              |      |
-|❌    | ibase_restore            | C++ refactoring needed |
+|✅    | ibase_restore            |      |
 |✅    | ibase_rollback           |      |
 |✅    | ibase_rollback_ret       |      |
 |✅    | ibase_server_info        |  |
