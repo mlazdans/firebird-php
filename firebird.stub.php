@@ -118,6 +118,12 @@ class Database
     static public function connect(Connect_Args $args): Database { die; }
 
     /**
+     * Pooled connect(), see firebird.max_persistent.
+     * @throws Fb_Exception
+     */
+    static public function pconnect(Connect_Args $args): Database { die; }
+
+    /**
      * @throws Fb_Exception
      */
     static public function create(Create_Args $args): Database { die; }
@@ -152,6 +158,7 @@ class Database
     public function get_info(): Db_Info { die; }
 
     /**
+     * @throws Fb_Logic_Exception on a persistent connection
      * @throws Fb_Exception
      */
     public function disconnect(): void { die; }
@@ -161,7 +168,10 @@ class Database
      */
     public function ping(): bool { die; }
 
+    public function is_persistent(): bool { die; }
+
     /**
+     * @throws Fb_Logic_Exception on a persistent connection
      * @throws Fb_Exception
      */
     public function drop(): void { die; }

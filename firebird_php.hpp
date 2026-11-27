@@ -66,6 +66,9 @@ ZEND_BEGIN_MODULE_GLOBALS(firebird)
     bool debug;
     FBP::Handle_List<FBP::Database> db_list;
     FBP::Handle_List<FBP::Service> sv_list;
+    std::vector<std::unique_ptr<FBP::Database>> db_pool; // Idle persistent, most recent last
+    size_t db_persistent_count; // Idle and in use
+    zend_long max_persistent;
     // int has_error_handler;
     // zend_fcall_info error_fci;
     // zend_fcall_info_cache error_fcc;
@@ -129,6 +132,8 @@ ZEND_TSRMLS_CACHE_EXTERN()
     } while (0)
 #define PROP_SET_LONG(ce, zval_obj, prop, val) \
     zend_update_property_long(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, val)
+#define PROP_SET_BOOL(ce, zval_obj, prop, val) \
+    zend_update_property_bool(ce, Z_OBJ_P(zval_obj), prop, sizeof(prop) - 1, val)
 
 void fbp_error_ex(int level, const char *, ...)
     PHP_ATTRIBUTE_FORMAT(printf,2,3);

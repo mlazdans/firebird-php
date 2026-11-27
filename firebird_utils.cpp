@@ -494,7 +494,11 @@ int fbu_database_disconnect(size_t dbh)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);
     fbu_ex_wrap_start();
-        get_db(dbh)->disconnect();
+        auto &db = get_db(dbh);
+        if (db->is_persistent()) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Cannot disconnect a persistent connection");
+        }
+        db->disconnect();
         FBG(db_list).free(dbh);
     fbu_ex_wrap_end();
 }
@@ -503,7 +507,11 @@ int fbu_database_drop(size_t dbh)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);
     fbu_ex_wrap_start();
-        get_db(dbh)->drop();
+        auto &db = get_db(dbh);
+        if (db->is_persistent()) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Cannot drop database over a persistent connection");
+        }
+        db->drop();
         FBG(db_list).free(dbh);
     fbu_ex_wrap_end();
 }
@@ -516,12 +524,105 @@ int fbu_database_execute_create(size_t dbh, unsigned int len_sql, const char *sq
     fbu_ex_wrap_end();
 }
 
+// A persistent connection goes back to the pool, unless it can't be reused
+static void release_db(size_t dbh)
+{
+    if (!FBG(db_list).get(dbh)->is_persistent()) {
+        FBG(db_list).free(dbh);
+        return;
+    }
+
+    auto db = FBG(db_list).take(dbh);
+    if (db->reset()) {
+        FBG(db_pool).push_back(std::move(db));
+    } else {
+        FBDEBUG("    persistent dbh=%zu not reusable, closing", dbh);
+        db->abandon();
+        FBG(db_persistent_count)--;
+    }
+}
+
 int fbu_database_free(size_t dbh)
 {
     FBDEBUG("%s(dbh=%zu)", __func__, dbh);
     fbu_ex_wrap_start();
         get_db(dbh);
-        FBG(db_list).free(dbh);
+        release_db(dbh);
+    fbu_ex_wrap_end();
+}
+
+// Request end: persistent connections go back to the pool, the rest are closed
+void fbu_database_free_all(void)
+{
+    std::vector<size_t> persistent;
+    FBG(db_list).for_each_handle([&](size_t dbh, Database &db) {
+        if (db.is_persistent()) persistent.push_back(dbh);
+    });
+
+    for (size_t dbh: persistent) {
+        try {
+            release_db(dbh);
+        } catch (...) {
+            fbu_report_exception_as_warning(__FILE__, __LINE__);
+        }
+    }
+
+    FBG(db_list).clear();
+}
+
+// False when not connected
+bool fbu_database_is_persistent(size_t dbh)
+{
+    auto db = fbu_get_database(dbh);
+    return db && db->is_persistent();
+}
+
+// Takes the most recently used idle connection with the same args, or attaches a
+// new one. When the pool is full, the oldest idle connection makes room.
+int fbu_database_pconnect(size_t *dbh, zval *args)
+{
+    FBDEBUG("%s()", __func__);
+    fbu_ex_wrap_start();
+        zend_long max = FBG(max_persistent);
+        if (!max) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+                "Persistent connections are disabled, see firebird.max_persistent");
+        }
+
+        auto &pool = FBG(db_pool);
+        std::string key = Database::make_pool_key(args);
+
+        for (size_t i = pool.size(); i-- > 0;) {
+            if (pool[i]->get_pool_key() != key) continue;
+
+            auto db = std::move(pool[i]);
+            pool.erase(pool.begin() + i);
+            // MAYBE: skip ping when idle less than a few seconds (store last used time)
+            if (db->ping()) {
+                *dbh = FBG(db_list).add(std::move(db));
+                FBDEBUG("    reused dbh=%zu", *dbh);
+                return SUCCESS;
+            }
+            db->abandon();
+            FBG(db_persistent_count)--;
+        }
+
+        if (FBG(db_persistent_count) >= (size_t)max) {
+            if (pool.empty()) {
+                throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+                    "Too many persistent connections (firebird.max_persistent=" + std::to_string(max) + ")");
+            }
+            pool.front()->abandon();
+            pool.erase(pool.begin());
+            FBG(db_persistent_count)--;
+        }
+
+        auto db = std::make_unique<Database>();
+        db->connect(args);
+        db->set_pool_key(std::move(key));
+        *dbh = FBG(db_list).add(std::move(db));
+        FBG(db_persistent_count)++;
+        FBDEBUG("    new dbh=%zu", *dbh);
     fbu_ex_wrap_end();
 }
 

@@ -42,6 +42,9 @@ int fbu_is_valid_evh(size_t dbh, size_t evh);
 
 int fbu_database_init(size_t *dbh);
 int fbu_database_free(size_t dbh);
+void fbu_database_free_all(void);
+int fbu_database_pconnect(size_t *dbh, zval *args);
+bool fbu_database_is_persistent(size_t dbh);
 int fbu_database_drop(size_t dbh);
 int fbu_database_disconnect(size_t dbh);
 int fbu_database_ping(size_t dbh, bool *alive);

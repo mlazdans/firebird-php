@@ -100,9 +100,22 @@ ZEND_INI_MH(OnUpdateDebug)
     return SUCCESS;
 }
 
+ZEND_INI_MH(OnUpdateMaxPersistent)
+{
+    zend_long tmp = zend_ini_parse_quantity_warn(new_value, entry->name);
+    if (tmp < 0) {
+        return FAILURE;
+    }
+
+    *(zend_long *) ZEND_INI_GET_ADDR() = tmp;
+
+    return SUCCESS;
+}
+
 /* {{{ startup, shutdown and info functions */
 PHP_INI_BEGIN()
     STD_PHP_INI_ENTRY("firebird.debug", "0", PHP_INI_ALL, OnUpdateDebug, debug, zend_firebird_globals, firebird_globals)
+    STD_PHP_INI_ENTRY("firebird.max_persistent", "0", PHP_INI_SYSTEM, OnUpdateMaxPersistent, max_persistent, zend_firebird_globals, firebird_globals)
 PHP_INI_END()
 
 static PHP_GINIT_FUNCTION(firebird)
@@ -117,7 +130,11 @@ static PHP_GINIT_FUNCTION(firebird)
     // destroys at exit) itself.
     new (&firebird_globals->db_list) FBP::Handle_List<FBP::Database>();
     new (&firebird_globals->sv_list) FBP::Handle_List<FBP::Service>();
+    new (&firebird_globals->db_pool) std::vector<std::unique_ptr<FBP::Database>>();
 #endif
+
+    firebird_globals->db_persistent_count = 0;
+    firebird_globals->max_persistent = 0;
 
     firebird_globals->debug = false;
     firebird_globals->client_version = 0;
@@ -127,15 +144,20 @@ static PHP_GINIT_FUNCTION(firebird)
 
 static PHP_GSHUTDOWN_FUNCTION(firebird)
 {
+    // Process (or thread) end: close idle persistent connections
+    for (auto &db: firebird_globals->db_pool) db->abandon();
+    firebird_globals->db_pool.clear();
+    firebird_globals->db_persistent_count = 0;
+
 #ifdef ZTS
     using db_list_t = FBP::Handle_List<FBP::Database>;
     using sv_list_t = FBP::Handle_List<FBP::Service>;
+    using db_pool_t = std::vector<std::unique_ptr<FBP::Database>>;
 
     // Emptied in RSHUTDOWN already; only the storage remains
     firebird_globals->db_list.~db_list_t();
     firebird_globals->sv_list.~sv_list_t();
-#else
-    (void)firebird_globals;
+    firebird_globals->db_pool.~db_pool_t();
 #endif
 }
 
@@ -287,7 +309,7 @@ PHP_MSHUTDOWN_FUNCTION(firebird)
 
 PHP_RSHUTDOWN_FUNCTION(firebird)
 {
-    FBG(db_list).clear();
+    fbu_database_free_all();
     FBG(sv_list).clear();
 
     return SUCCESS;

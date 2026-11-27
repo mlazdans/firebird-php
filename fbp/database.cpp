@@ -25,17 +25,79 @@ Database::Database(): ev_sig(std::make_shared<Event_Signal>())
 {
 }
 
+static XpbBuilderPtr connect_dpb(ThrowStatusWrapper *st, zval *args)
+{
+    auto util = fb_get_master_interface()->getUtilInterface();
+    XpbBuilderPtr dpb(util->getXpbBuilder(st, IXpbBuilder::DPB, NULL, 0));
+    fbu_xpb_insert_object(dpb.get(), args, FireBird_Connect_Args_ce, &fbp_database_connect_zmap);
+    return dpb;
+}
+
 void Database::connect(zval *args)
 {
-    auto util = master->getUtilInterface();
     ReleasePtr<IProvider> prov(master->getDispatcher());
 
     const char *database = fbu_read_required_string_prop(FireBird_Connect_Args_ce, args, "database");
-    XpbBuilderPtr dpb(util->getXpbBuilder(&st, IXpbBuilder::DPB, NULL, 0));
-    fbu_xpb_insert_object(dpb.get(), args, FireBird_Connect_Args_ce, &fbp_database_connect_zmap);
+    XpbBuilderPtr dpb = connect_dpb(&st, args);
 
     att = prov->attachDatabase(&st, database,
         dpb->getBufferLength(&st), dpb->getBuffer(&st));
+}
+
+// Same args, same key: the database plus the DPB built from the rest
+std::string Database::make_pool_key(zval *args)
+{
+    ScopedStatus st;
+    const char *database = fbu_read_required_string_prop(FireBird_Connect_Args_ce, args, "database");
+    XpbBuilderPtr dpb = connect_dpb(&st, args);
+
+    std::string key(database);
+    key.push_back('\0');
+    key.append(reinterpret_cast<const char *>(dpb->getBuffer(&st)), dpb->getBufferLength(&st));
+    return key;
+}
+
+// Makes a persistent connection reusable by the next request: rolls back, frees
+// everything the request left and resets the session. False if it can't be reused.
+bool Database::reset()
+{
+    free_handles();
+    tr_list.clear();
+    ev_sig = std::make_shared<Event_Signal>();
+
+    // Prepared transactions must stay attached until resolved
+    if (!att || !limbo_list.empty()) return false;
+
+    try {
+        att->execute(&st, nullptr, 0, "ALTER SESSION RESET", SQL_DIALECT_CURRENT,
+            nullptr, nullptr, nullptr, nullptr);
+    } catch (const FbException &) {
+        return false;
+    }
+
+    return true;
+}
+
+// Closes without reporting errors: the connection is lost or no longer wanted
+void Database::abandon()
+{
+    free_handles();
+    tr_list.clear();
+
+    if (att) {
+        try {
+            att->detach(&st);
+            att = nullptr;
+        } catch (const FbException &) {
+        }
+    }
+
+    if (att) {
+        att->release();
+        att = nullptr;
+    }
+
+    release_limbo();
 }
 
 void Database::create(zval *args)

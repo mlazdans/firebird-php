@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 #include <memory>
 #include <firebird/Interface.h>
@@ -34,6 +35,7 @@ private:
     Handle_List<Event> ev_list;
     std::shared_ptr<Event_Signal> ev_sig;
     std::vector<std::pair<ITransaction*, Dtc_Attachments_Ptr>> limbo_list;
+    std::string pool_key; // Non-empty for persistent connections
     void free_handles();
     void check_no_active_transactions(const char *action);
     void release_limbo();
@@ -48,6 +50,12 @@ public:
     ~Database();
     IAttachment *get();
     void connect(zval *args);
+    static std::string make_pool_key(zval *args);
+    void set_pool_key(std::string key) { pool_key = std::move(key); }
+    const std::string &get_pool_key() const { return pool_key; }
+    bool is_persistent() const { return !pool_key.empty(); }
+    bool reset();
+    void abandon();
     void create(zval *args);
     void disconnect();
     bool ping();

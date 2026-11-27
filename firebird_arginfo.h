@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 827163a69727226b603c166b93d176019cd3e9ed */
+ * Stub hash: b6527d1db1737c4a90506a0ca14a811b4cd65241 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -15,6 +15,8 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_connect, 0, 1, FireBird\\Database, 0)
 	ZEND_ARG_OBJ_INFO(0, args, FireBird\\Connect_Args, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Database_pconnect arginfo_class_FireBird_Database_connect
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_create, 0, 1, FireBird\\Database, 0)
 	ZEND_ARG_OBJ_INFO(0, args, FireBird\\Create_Args, 0)
@@ -49,6 +51,8 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_ping, 0, 0, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Database_is_persistent arginfo_class_FireBird_Database_ping
 
 #define arginfo_class_FireBird_Database_drop arginfo_class_FireBird_Database_disconnect
 
@@ -404,6 +408,7 @@ ZEND_FUNCTION(FireBird_get_client_major_version);
 ZEND_FUNCTION(FireBird_get_client_minor_version);
 ZEND_METHOD(FireBird_Database, __construct);
 ZEND_METHOD(FireBird_Database, connect);
+ZEND_METHOD(FireBird_Database, pconnect);
 ZEND_METHOD(FireBird_Database, create);
 ZEND_METHOD(FireBird_Database, execute_create);
 ZEND_METHOD(FireBird_Database, start_transaction);
@@ -413,6 +418,7 @@ ZEND_METHOD(FireBird_Database, new_transaction);
 ZEND_METHOD(FireBird_Database, get_info);
 ZEND_METHOD(FireBird_Database, disconnect);
 ZEND_METHOD(FireBird_Database, ping);
+ZEND_METHOD(FireBird_Database, is_persistent);
 ZEND_METHOD(FireBird_Database, drop);
 ZEND_METHOD(FireBird_Database, on_event);
 ZEND_METHOD(FireBird_Database, consume_events);
@@ -532,6 +538,7 @@ static const zend_function_entry ext_functions[] = {
 static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, __construct, arginfo_class_FireBird_Database___construct, ZEND_ACC_PRIVATE)
 	ZEND_ME(FireBird_Database, connect, arginfo_class_FireBird_Database_connect, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(FireBird_Database, pconnect, arginfo_class_FireBird_Database_pconnect, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(FireBird_Database, create, arginfo_class_FireBird_Database_create, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(FireBird_Database, execute_create, arginfo_class_FireBird_Database_execute_create, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(FireBird_Database, start_transaction, arginfo_class_FireBird_Database_start_transaction, ZEND_ACC_PUBLIC)
@@ -541,6 +548,7 @@ static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, get_info, arginfo_class_FireBird_Database_get_info, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, disconnect, arginfo_class_FireBird_Database_disconnect, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, ping, arginfo_class_FireBird_Database_ping, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database, is_persistent, arginfo_class_FireBird_Database_is_persistent, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, drop, arginfo_class_FireBird_Database_drop, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, on_event, arginfo_class_FireBird_Database_on_event, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, consume_events, arginfo_class_FireBird_Database_consume_events, ZEND_ACC_PUBLIC)

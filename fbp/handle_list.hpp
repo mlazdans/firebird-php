@@ -74,6 +74,16 @@ public:
         if (find(h)) release((h & IDX_MASK) - 1);
     }
 
+    // Removes the object without destroying it. Caller checks is_valid() first
+    std::unique_ptr<T> take(size_t h)
+    {
+        size_t idx = (h & IDX_MASK) - 1;
+        std::unique_ptr<T> p = std::move(slots[idx].ptr);
+        slots[idx].gen++;
+        free_slots.push_back(idx);
+        return p;
+    }
+
     void clear()
     {
         for (size_t i = 0; i < slots.size(); i++) {

@@ -103,6 +103,24 @@ PHP_METHOD(FireBird_Database, connect)
     PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Connect_Args);
 }
 
+PHP_METHOD(FireBird_Database, pconnect)
+{
+    zval *Connect_Args;
+
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_OBJECT_OF_CLASS(Connect_Args, FireBird_Connect_Args_ce)
+    ZEND_PARSE_PARAMETERS_END();
+
+    object_init_ex(return_value, FireBird_Database_ce);
+    firebird_db *db = get_firebird_db_from_zval(return_value);
+
+    if (fbu_database_pconnect(&db->dbh, Connect_Args)) {
+        RETURN_THROWS();
+    }
+
+    PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Connect_Args);
+}
+
 PHP_METHOD(FireBird_Database, create)
 {
     zval *Create_Args = NULL;
@@ -364,6 +382,15 @@ PHP_METHOD(FireBird_Database, disconnect)
     }
 
     db->dbh = 0;
+}
+
+PHP_METHOD(FireBird_Database, is_persistent)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
+
+    RETURN_BOOL(fbu_database_is_persistent(db->dbh));
 }
 
 PHP_METHOD(FireBird_Database, ping)
