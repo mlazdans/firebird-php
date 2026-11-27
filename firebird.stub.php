@@ -998,6 +998,8 @@ final class Connect_Args
     public string $charset;
     public int $num_buffers;
     public int $timeout;
+    /** Shown in MON$ATTACHMENTS.MON$REMOTE_PROCESS; defaults to the executable path */
+    public string $process_name;
 }
 
 final class Create_Args

@@ -67,13 +67,16 @@ firebird_xpb_zmap fbp_database_create_zmap XPB_ZMAP_INIT(
 );
 
 constexpr uint8_t fbp_database_connect_tags[] {
-    isc_dpb_user_name, isc_dpb_password, isc_dpb_lc_ctype, isc_dpb_sql_role_name, isc_dpb_num_buffers, isc_dpb_connect_timeout
+    isc_dpb_user_name, isc_dpb_password, isc_dpb_lc_ctype, isc_dpb_sql_role_name, isc_dpb_num_buffers, isc_dpb_connect_timeout,
+    isc_dpb_process_name
 };
 constexpr const char *fbp_database_connect_names[] {
-    "user_name", "password", "charset", "role_name", "num_buffers", "timeout"
+    "user_name", "password", "charset", "role_name", "num_buffers", "timeout",
+    "process_name"
 };
 constexpr uint32_t fbp_database_connect_ztypes[] {
-    MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING, MAY_BE_LONG, MAY_BE_LONG
+    MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING, MAY_BE_STRING, MAY_BE_LONG, MAY_BE_LONG,
+    MAY_BE_STRING
 };
 firebird_xpb_zmap fbp_database_connect_zmap XPB_ZMAP_INIT(
     fbp_database_connect_tags,

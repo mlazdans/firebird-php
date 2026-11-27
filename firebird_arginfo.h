@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: b6527d1db1737c4a90506a0ca14a811b4cd65241 */
+ * Stub hash: a350a77d263525737cafc0332e19e75e2edfd36e */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -1874,6 +1874,12 @@ static zend_class_entry *register_class_FireBird_Connect_Args(void)
 	zend_string *property_timeout_name = zend_string_init("timeout", sizeof("timeout") - 1, true);
 	zend_declare_typed_property(class_entry, property_timeout_name, &property_timeout_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release_ex(property_timeout_name, true);
+
+	zval property_process_name_default_value;
+	ZVAL_UNDEF(&property_process_name_default_value);
+	zend_string *property_process_name_name = zend_string_init("process_name", sizeof("process_name") - 1, true);
+	zend_declare_typed_property(class_entry, property_process_name_name, &property_process_name_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+	zend_string_release_ex(property_process_name_name, true);
 
 	return class_entry;
 }
