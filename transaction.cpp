@@ -235,6 +235,23 @@ PHP_METHOD(FireBird_Statementable, create_blob)
     }
 }
 
+static void FireBird_Transaction_get_info(INTERNAL_FUNCTION_PARAMETERS)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    firebird_trans *tr = get_firebird_trans_from_zval(ZEND_THIS);
+
+    object_init_ex(return_value, FireBird_Transaction_Info_ce);
+    if (fbu_transaction_get_info(tr->dbh, tr->trh, return_value)) {
+        RETURN_THROWS();
+    }
+}
+
+PHP_METHOD(FireBird_Transaction, get_info)
+{
+    FireBird_Transaction_get_info(INTERNAL_FUNCTION_PARAM_PASSTHRU);
+}
+
 PHP_METHOD(FireBird_Transaction, prepare_2pc)
 {
     ZEND_PARSE_PARAMETERS_NONE();
@@ -272,24 +289,6 @@ static void FireBird_Transaction_free_obj(zend_object *obj)
     zend_object_std_dtor(&tr->std);
 }
 
-static zval* FireBird_Transaction_read_property(zend_object *obj, zend_string *name, int type,
-    void **cache_slot, zval *rv)
-{
-    if (zend_string_equals_literal(name, "id")) {
-        // Looked up on every read: the C++ object is gone once its database is
-        // disconnected, and get_info() then throws instead of reading freed memory
-        firebird_trans *tr = get_firebird_trans_from_obj(obj);
-        const firebird_trans_info *info;
-        if (fbu_transaction_get_info(tr->dbh, tr->trh, &info)) {
-            return &EG(uninitialized_zval);
-        }
-        ZVAL_LONG(rv, info->id);
-        return rv;
-    }
-
-    return zend_std_read_property(obj, name, type, cache_slot, rv);
-}
-
 void register_FireBird_Transaction_object_handlers()
 {
     FireBird_Transaction_ce->default_object_handlers = &FireBird_Transaction_object_handlers;
@@ -299,7 +298,6 @@ void register_FireBird_Transaction_object_handlers()
 
     FireBird_Transaction_object_handlers.offset = offsetof(firebird_trans, std);
     FireBird_Transaction_object_handlers.free_obj = FireBird_Transaction_free_obj;
-    FireBird_Transaction_object_handlers.read_property = FireBird_Transaction_read_property;
 }
 
 // Dtc and Distributed_Transaction
@@ -432,6 +430,12 @@ void register_FireBird_Dtc_object_handlers()
 PHP_METHOD(FireBird_Distributed_Transaction, __construct)
 {
     ZEND_PARSE_PARAMETERS_NONE();
+}
+
+// For its part on this database
+PHP_METHOD(FireBird_Distributed_Transaction, get_info)
+{
+    FireBird_Transaction_get_info(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
 
 void register_FireBird_Distributed_Transaction_object_handlers()

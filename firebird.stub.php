@@ -263,8 +263,6 @@ class Dtc
  */
 abstract class Statementable
 {
-    /** @virtual */
-    public readonly int $id;
     public readonly Database $database;
 
     public function query(string $sql, mixed ...$bind_args): Statement { die; }
@@ -298,6 +296,12 @@ class Distributed_Transaction extends Statementable
 {
     /** Created by Dtc::new_transaction() */
     private function __construct() {}
+
+    /**
+     * Server round trip on every call.
+     * @throws Fb_Exception
+     */
+    public function get_info(): Transaction_Info { die; }
 }
 
 // TODO: auto commit/rollback flag?
@@ -309,6 +313,12 @@ class Transaction extends Statementable
     public function commit_ret(): void { die; }
     public function rollback(): void { die; }
     public function rollback_ret(): void { die; }
+
+    /**
+     * Server round trip on every call.
+     * @throws Fb_Exception
+     */
+    public function get_info(): Transaction_Info { die; }
 
     /**
      * Prepares transaction for two-phase commit.
@@ -866,6 +876,15 @@ final class Fb_Status_Item
     /** Firebird error code, e.g. 335544665 (isc_unique_key_violation). 0 for OS and pre-formatted messages */
     public readonly int $code;
     public readonly string $message;
+}
+
+class Transaction_Info
+{
+    public int $id;
+    public int $oldest_interesting;
+    public int $oldest_snapshot;
+    public int $oldest_active;
+    public int $snapshot_number;
 }
 
 class Db_Info

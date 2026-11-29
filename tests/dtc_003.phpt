@@ -37,7 +37,7 @@ $dtc = new \FireBird\Dtc();
 $a = $dtc->new_transaction($db1);
 $b = $dtc->new_transaction($db2);
 $dtc->start();
-$ids = [$a->id, $b->id];
+$ids = [$a->get_info()->id, $b->get_info()->id];
 $a->execute("INSERT INTO DT VALUES (2)");
 $b->execute("INSERT INTO DT VALUES (2)");
 $dtc->prepare_2pc();

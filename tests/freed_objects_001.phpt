@@ -19,7 +19,7 @@ require_once('functions.inc');
     $q = $t->query("SELECT 1 FROM RDB\$DATABASE");
     $b = $t->create_blob();
 
-    var_dump($q->name, $q->out_vars_count, $t->id > 0, $b->is_writable);
+    var_dump($q->name, $q->out_vars_count, $t->get_info()->id > 0, $b->is_writable);
 
     $t->commit();
     $db->drop();
@@ -27,7 +27,7 @@ require_once('functions.inc');
     foreach ([
         'Statement::$out_vars_count' => fn() => $q->out_vars_count,
         'Statement::$name' => fn() => $q->name,
-        'Transaction::$id' => fn() => $t->id,
+        'Transaction::$id' => fn() => $t->get_info()->id,
         'Blob::$total_length' => fn() => $b->total_length,
         'Blob::id()' => fn() => $b->id(),
     ] as $what => $read) {

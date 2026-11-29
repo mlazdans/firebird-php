@@ -35,36 +35,39 @@ void Transaction::start(const firebird_tbuilder *builder)
     } else {
         tra = dba.get()->startTransaction(&st, 0, NULL);
     }
-    query_info();
 }
 
-void Transaction::query_info()
+void Transaction::get_info(zval *tr_info)
 {
-    if (tra) {
-        auto util = master->getUtilInterface();
+    // Only what changes with the transaction: isolation, access and lock timeout are the TPB
+    const unsigned char req[] = {
+        isc_info_tra_id,
+        isc_info_tra_oldest_interesting,
+        isc_info_tra_oldest_snapshot,
+        isc_info_tra_oldest_active,
+        fb_info_tra_snapshot_number,
+    };
+    unsigned char resp[128];
 
-        unsigned char req[] = { isc_info_tra_id };
-        unsigned char resp[16];
+    // Dtc: this database's sub-transaction, else tra itself
+    ITransaction *own = get()->validate(&st, dba.get());
+    (own ? own : get())->getInfo(&st, sizeof(req), req, sizeof(resp), resp);
 
-        // Dtc: this database's sub-transaction, else tra itself
-        ITransaction *own = get()->validate(&st, dba.get());
-        (own ? own : get())->getInfo(&st, sizeof(req), req, sizeof(resp), resp);
-
-        XpbBuilderPtr dpb(util->getXpbBuilder(&st, IXpbBuilder::INFO_RESPONSE, resp, sizeof(resp)));
-        for (dpb->rewind(&st); !dpb->isEof(&st); dpb->moveNext(&st)) {
-            auto tag = dpb->getTag(&st);
-            if (tag == isc_info_tra_id) {
-                info.id = dpb->getBigInt(&st);
-            }
+    auto util = master->getUtilInterface();
+    XpbBuilderPtr b(util->getXpbBuilder(&st, IXpbBuilder::INFO_RESPONSE, resp, sizeof(resp)));
+    for (b->rewind(&st); !b->isEof(&st); b->moveNext(&st)) {
+        const char *name;
+        switch (b->getTag(&st)) {
+            case isc_info_tra_id:                 name = "id"; break;
+            case isc_info_tra_oldest_interesting: name = "oldest_interesting"; break;
+            case isc_info_tra_oldest_snapshot:    name = "oldest_snapshot"; break;
+            case isc_info_tra_oldest_active:      name = "oldest_active"; break;
+            case fb_info_tra_snapshot_number:     name = "snapshot_number"; break;
+            default: continue;
         }
-    } else {
-        info.id = 0;
+        zend_update_property_long(FireBird_Transaction_Info_ce, Z_OBJ_P(tr_info),
+            name, strlen(name), b->getBigInt(&st));
     }
-}
-
-const firebird_trans_info *Transaction::get_info()
-{
-    return &info;
 }
 
 IXpbBuilder *Transaction::build_tpb(const firebird_tbuilder *builder)
@@ -264,10 +267,7 @@ ITransaction *Transaction::execute(unsigned len_sql, const char *sql)
     // On a change Firebird has released the old interface already
     auto new_tra = dba.get()->execute(&st, tra, len_sql, sql, SQL_DIALECT_CURRENT, NULL, NULL, NULL, NULL);
 
-    if (new_tra != tra) {
-        tra = new_tra;
-        query_info();
-    }
+    tra = new_tra;
 
     return tra;
 }
@@ -300,10 +300,7 @@ void Transaction::execute_statement(IStatement *statement,
 
     auto new_tra = statement->execute(&st, tra, input_metadata, in_buffer, output_metadata, out_buffer);
 
-    if (new_tra != tra) {
-        tra = new_tra;
-        query_info();
-    }
+    tra = new_tra;
 }
 
 IResultSet *Transaction::open_cursor(IStatement *statement,
@@ -371,7 +368,6 @@ void Transaction::dtc_set(ITransaction *dtc_tra, const Dtc_Attachments_Ptr &atts
     set(dtc_tra);
     dtc_tra->addRef();
     is_prepared = false;
-    query_info();
 }
 
 // Dtc committed or rolled back: drop our reference to the finished transaction

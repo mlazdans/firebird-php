@@ -223,7 +223,6 @@ size_t Database::transaction_reconnect(ISC_ULONG tr_id)
 {
     auto tr = std::make_unique<Transaction>(*this);
     tr->set(att->reconnectTransaction(&st, sizeof(tr_id), (const unsigned char*)&tr_id));
-    tr->query_info();
 
     return tr_list.add(std::move(tr));
 }

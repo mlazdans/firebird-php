@@ -29,7 +29,7 @@ var_dump($t1 instanceof \FireBird\Statementable, $t1->database === $db1, $t2->da
 
 echo "commit\n";
 $dtc->start();
-var_dump($t1->id > 0, $t2->id > 0);
+var_dump($t1->get_info()->id > 0, $t2->get_info()->id > 0);
 $t1->execute("INSERT INTO DT (I) VALUES (1)");
 $t2->query("INSERT INTO DT (I) VALUES (?)", 1);
 $db1->prepare($t1, "INSERT INTO DT (I) VALUES (?)")->execute($t1, 2);

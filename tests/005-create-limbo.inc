@@ -26,26 +26,26 @@ require_once(__DIR__.'/functions.inc');
 
         // Insert more data and put transaction in limbo
         $t = $db->start_transaction();
-        $t->query("INSERT INTO TEST_001 (BLOB_1) VALUES (?)", "Hello from transaction $t->id");
+        $t->query("INSERT INTO TEST_001 (BLOB_1) VALUES (?)", "Hello from transaction ".$t->get_info()->id);
         $t->prepare_2pc();
 
-        print "Transaciton ID: $t->id prepared for two-phase commit\n";
+        print "Transaciton ID: ".$t->get_info()->id." prepared for two-phase commit\n";
 
         // These both inserts should fail because transaction has been prepared for 2pc
         try {
-            $t->query("INSERT INTO TEST_001 (BLOB_1) VALUES (?)", "Hello from insert after 2pc transaction $t->id");
+            $t->query("INSERT INTO TEST_001 (BLOB_1) VALUES (?)", "Hello from insert after 2pc transaction ".$t->get_info()->id);
             die2("No insert after prepare_2pc should happen!");
         } catch (\FireBird\Fb_Exception) {
         }
 
         try {
             $p = $t->prepare("INSERT INTO TEST_001 (BLOB_1) VALUES (?)");
-            $p->execute($t, "Hello from prepare after 2pc transaction $t->id");
+            $p->execute($t, "Hello from prepare after 2pc transaction ".$t->get_info()->id);
             die2("No prepare after prepare_2pc should happen!");
         } catch (\FireBird\Fb_Exception) {
         }
 
-        return $t->id;
+        return $t->get_info()->id;
     })();
 
     file_put_contents($share_path, $db->args->database."\n$tr_id");

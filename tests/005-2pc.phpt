@@ -16,7 +16,7 @@ $extra_args = $_SERVER['TEST_PHP_EXTRA_ARGS'] ?? "";
 $cmd .= " $extra_args -d \"firebird.debug=0\" \"".__DIR__.DIRECTORY_SEPARATOR."005-create-limbo.inc".'"';
 
 if((false === exec($cmd, $output, $result)) || $result) {
-    printf("skip Could not execute limbo transaction creating in separate process: %s", join(" ", $output));
+    die("Could not execute limbo transaction creating in separate process: ". join(" ", $output));
 }
 
 ?>

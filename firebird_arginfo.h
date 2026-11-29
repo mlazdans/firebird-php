@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: a350a77d263525737cafc0332e19e75e2edfd36e */
+ * Stub hash: 977c1de8f05edec2a6a2a6bcf32d97847fa5b321 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -123,6 +123,9 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Distributed_Transaction___construct arginfo_class_FireBird_Database___construct
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Distributed_Transaction_get_info, 0, 0, FireBird\\Transaction_Info, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_FireBird_Transaction___construct, 0, 0, 1)
 	ZEND_ARG_OBJ_INFO(0, database, FireBird\\Database, 0)
 ZEND_END_ARG_INFO()
@@ -138,6 +141,8 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_FireBird_Transaction_rollback arginfo_class_FireBird_Database_disconnect
 
 #define arginfo_class_FireBird_Transaction_rollback_ret arginfo_class_FireBird_Database_disconnect
+
+#define arginfo_class_FireBird_Transaction_get_info arginfo_class_FireBird_Distributed_Transaction_get_info
 
 #define arginfo_class_FireBird_Transaction_prepare_2pc arginfo_class_FireBird_Database_disconnect
 
@@ -440,12 +445,14 @@ ZEND_METHOD(FireBird_Statementable, open_blob);
 ZEND_METHOD(FireBird_Statementable, create_blob);
 ZEND_METHOD(FireBird_Statementable, execute);
 ZEND_METHOD(FireBird_Distributed_Transaction, __construct);
+ZEND_METHOD(FireBird_Distributed_Transaction, get_info);
 ZEND_METHOD(FireBird_Transaction, __construct);
 ZEND_METHOD(FireBird_Transaction, start);
 ZEND_METHOD(FireBird_Transaction, commit);
 ZEND_METHOD(FireBird_Transaction, commit_ret);
 ZEND_METHOD(FireBird_Transaction, rollback);
 ZEND_METHOD(FireBird_Transaction, rollback_ret);
+ZEND_METHOD(FireBird_Transaction, get_info);
 ZEND_METHOD(FireBird_Transaction, prepare_2pc);
 ZEND_METHOD(FireBird_Statement, __construct);
 ZEND_METHOD(FireBird_Statement, fetch_object);
@@ -582,6 +589,7 @@ static const zend_function_entry class_FireBird_Statementable_methods[] = {
 
 static const zend_function_entry class_FireBird_Distributed_Transaction_methods[] = {
 	ZEND_ME(FireBird_Distributed_Transaction, __construct, arginfo_class_FireBird_Distributed_Transaction___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(FireBird_Distributed_Transaction, get_info, arginfo_class_FireBird_Distributed_Transaction_get_info, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -592,6 +600,7 @@ static const zend_function_entry class_FireBird_Transaction_methods[] = {
 	ZEND_ME(FireBird_Transaction, commit_ret, arginfo_class_FireBird_Transaction_commit_ret, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction, rollback, arginfo_class_FireBird_Transaction_rollback, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction, rollback_ret, arginfo_class_FireBird_Transaction_rollback_ret, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Transaction, get_info, arginfo_class_FireBird_Transaction_get_info, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Transaction, prepare_2pc, arginfo_class_FireBird_Transaction_prepare_2pc, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
@@ -838,12 +847,6 @@ static zend_class_entry *register_class_FireBird_Statementable(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Statementable", class_FireBird_Statementable_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_ABSTRACT);
-
-	zval property_id_default_value;
-	ZVAL_UNDEF(&property_id_default_value);
-	zend_string *property_id_name = zend_string_init("id", sizeof("id") - 1, true);
-	zend_declare_typed_property(class_entry, property_id_name, &property_id_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release_ex(property_id_name, true);
 
 	zval property_database_default_value;
 	ZVAL_UNDEF(&property_database_default_value);
@@ -1308,6 +1311,46 @@ static zend_class_entry *register_class_FireBird_Fb_Status_Item(void)
 	zval property_message_default_value;
 	ZVAL_UNDEF(&property_message_default_value);
 	zend_declare_typed_property(class_entry, ZSTR_KNOWN(ZEND_STR_MESSAGE), &property_message_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FireBird_Transaction_Info(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Transaction_Info", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+
+	zval property_id_default_value;
+	ZVAL_UNDEF(&property_id_default_value);
+	zend_string *property_id_name = zend_string_init("id", sizeof("id") - 1, true);
+	zend_declare_typed_property(class_entry, property_id_name, &property_id_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_id_name, true);
+
+	zval property_oldest_interesting_default_value;
+	ZVAL_UNDEF(&property_oldest_interesting_default_value);
+	zend_string *property_oldest_interesting_name = zend_string_init("oldest_interesting", sizeof("oldest_interesting") - 1, true);
+	zend_declare_typed_property(class_entry, property_oldest_interesting_name, &property_oldest_interesting_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_oldest_interesting_name, true);
+
+	zval property_oldest_snapshot_default_value;
+	ZVAL_UNDEF(&property_oldest_snapshot_default_value);
+	zend_string *property_oldest_snapshot_name = zend_string_init("oldest_snapshot", sizeof("oldest_snapshot") - 1, true);
+	zend_declare_typed_property(class_entry, property_oldest_snapshot_name, &property_oldest_snapshot_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_oldest_snapshot_name, true);
+
+	zval property_oldest_active_default_value;
+	ZVAL_UNDEF(&property_oldest_active_default_value);
+	zend_string *property_oldest_active_name = zend_string_init("oldest_active", sizeof("oldest_active") - 1, true);
+	zend_declare_typed_property(class_entry, property_oldest_active_name, &property_oldest_active_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_oldest_active_name, true);
+
+	zval property_snapshot_number_default_value;
+	ZVAL_UNDEF(&property_snapshot_number_default_value);
+	zend_string *property_snapshot_number_name = zend_string_init("snapshot_number", sizeof("snapshot_number") - 1, true);
+	zend_declare_typed_property(class_entry, property_snapshot_number_name, &property_snapshot_number_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_snapshot_number_name, true);
 
 	return class_entry;
 }

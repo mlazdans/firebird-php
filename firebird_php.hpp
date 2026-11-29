@@ -178,6 +178,7 @@ extern zend_class_entry *FireBird_Dtc_ce;
 extern zend_class_entry *FireBird_Distributed_Transaction_ce;
 extern zend_class_entry *FireBird_Database_ce;
 extern zend_class_entry *FireBird_Db_Info_ce;
+extern zend_class_entry *FireBird_Transaction_Info_ce;
 extern zend_class_entry *FireBird_Connect_Args_ce;
 extern zend_class_entry *FireBird_Create_Args_ce;
 extern zend_class_entry *FireBird_Statement_ce;

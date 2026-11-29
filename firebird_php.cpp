@@ -172,6 +172,7 @@ zend_class_entry *FireBird_Dtc_ce;
 zend_class_entry *FireBird_Distributed_Transaction_ce;
 zend_class_entry *FireBird_Database_ce;
 zend_class_entry *FireBird_Db_Info_ce;
+zend_class_entry *FireBird_Transaction_Info_ce;
 zend_class_entry *FireBird_Connect_Args_ce;
 zend_class_entry *FireBird_Create_Args_ce;
 zend_class_entry *FireBird_Statement_ce;
@@ -272,6 +273,7 @@ PHP_MINIT_FUNCTION(firebird)
     FireBird_Server_Info_ce = register_class_FireBird_Server_Info();
     FireBird_Server_Db_Info_ce = register_class_FireBird_Server_Db_Info();
     FireBird_Db_Info_ce = register_class_FireBird_Db_Info();
+    FireBird_Transaction_Info_ce = register_class_FireBird_Transaction_Info();
     FireBird_Var_Info_ce = register_class_FireBird_Var_Info();
     FireBird_Statement_Statistics_ce = register_class_FireBird_Statement_Statistics();
 

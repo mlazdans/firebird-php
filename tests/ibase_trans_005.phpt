@@ -12,7 +12,7 @@ require_once('functions.inc');
 (function() {
     $t = init_tmp_db()->new_transaction();
     $t->execute("SET TRANSACTION");
-    var_dump($t->id > 0);
+    var_dump($t->get_info()->id > 0);
 })();
 
 ?>

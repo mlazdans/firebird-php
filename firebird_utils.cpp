@@ -658,11 +658,11 @@ int fbu_transaction_reconnect(size_t dbh, ISC_ULONG id, size_t *trh)
     fbu_ex_wrap_end();
 }
 
-int fbu_transaction_get_info(size_t dbh, size_t trh, const firebird_trans_info **info)
+int fbu_transaction_get_info(size_t dbh, size_t trh, zval *tr_info)
 {
     FBDEBUG("%s(dbh=%zu, trh=%zu)", __func__, dbh, trh);
     fbu_ex_wrap_start();
-        *info = get_db(dbh)->get_transaction(trh)->get_info();
+        get_db(dbh)->get_transaction(trh)->get_info(tr_info);
     fbu_ex_wrap_end();
 }
 

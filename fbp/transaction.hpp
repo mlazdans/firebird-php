@@ -42,10 +42,6 @@ typedef struct firebird_tbuilder {
     zend_object std;
 } firebird_tbuilder;
 
-typedef struct firebird_trans_info {
-    ISC_INT64 id;
-} firebird_trans_info;
-
 }
 
 using namespace Firebird;
@@ -82,7 +78,6 @@ class Transaction: Base
 private:
     Database &dba;
     ITransaction *tra = nullptr;
-    firebird_trans_info info = {0};
     bool is_prepared = false;
     bool in_dtc = false;
     // Destroyed after the destructor body has released tra
@@ -97,13 +92,12 @@ public:
     bool is_active() const { return tra && !is_prepared; }
     void set(ITransaction *tra);
     void start(const firebird_tbuilder *builder);
-    void query_info();
     IXpbBuilder *build_tpb(const firebird_tbuilder *builder);
     void commit();
     void commit_ret();
     void rollback();
     void rollback_ret();
-    const firebird_trans_info *get_info();
+    void get_info(zval *tr_info);
 
     ITransaction *execute(unsigned len_sql, const char *sql);
     IBlob *open_blob(ISC_QUAD *blob_id);
