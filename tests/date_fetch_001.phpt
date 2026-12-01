@@ -34,7 +34,7 @@ require_once('functions.inc');
     var_dump($t->query("SELECT CAST(CAST(? AS TIMESTAMP WITH TIME ZONE) AS VARCHAR(60)) FROM RDB\$DATABASE", $r[0])->fetch_row()[0]);
 
     print "--- each value is its own object\n";
-    $q = $t->query("SELECT CAST('2025-01-01' AS DATE) FROM RDB\$DATABASE UNION ALL SELECT CAST('2025-07-01' AS DATE) FROM RDB\$DATABASE");
+    $q = $t->query("SELECT CAST('2025-01-01 Europe/Riga' AS TIMESTAMP WITH TIME ZONE) FROM RDB\$DATABASE UNION ALL SELECT CAST('2025-07-01 Europe/Riga' AS TIMESTAMP WITH TIME ZONE) FROM RDB\$DATABASE");
     $a = $q->fetch_row()[0];
     $b = $q->fetch_row()[0];
     print $a->format('Y-m-d P') . " " . $b->format('Y-m-d P') . "\n";
@@ -43,10 +43,10 @@ require_once('functions.inc');
 })();
 ?>
 --EXPECTF--
-D: 2025-07-01 00:00:00.000000 +03:00 Europe/Riga ts=1751317200
-T: %s 13:45:59.123400 %r[+]0[23]:00%r Europe/Riga ts=%d
+D: 2025-07-01 00:00:00.000000 +00:00 UTC ts=1751328000
+T: %s 13:45:59.123400 +00:00 UTC ts=%d
 TZ: %s 13:45:59.123400 %r[+]0[23]:00%r Europe/Riga ts=%d
-TS: 2025-07-01 13:45:59.123400 +03:00 Europe/Riga ts=1751366759
+TS: 2025-07-01 13:45:59.123400 +00:00 UTC ts=1751377559
 TSZ: 2025-07-01 13:45:59.123400 +03:00 Europe/Riga ts=1751366759
 OFS: 2025-01-01 00:00:00.000000 +05:30 +05:30 ts=1735669800
 DST_END: 2025-10-26 03:30:00.000000 +03:00 Europe/Riga ts=1761438600

@@ -127,8 +127,11 @@ private:
 
     // One DateTime per zone, updated for each date/time cell and cloned for the
     // value returned. Keyed by Firebird zone id (0..65535); negative keys are ours.
-    static constexpr int32_t ZONE_DEFAULT = -1; // date.timezone, for zone-less types
+    static constexpr int32_t ZONE_UTC = -1; // zone-less types are always UTC, never date.timezone
     std::map<int32_t, zend_object*> date_scratch;
+    // UTC DateTimeZone for parsing strings bound to zone-less types; built on first use
+    zval utc_tz = {};
+    zval *get_utc_tz();
     zend_object *date_scratch_for(int32_t zone_id, const char *zone);
     void make_date_obj(zval *val, unsigned type, unsigned y, unsigned mo, unsigned d,
         unsigned h, unsigned mi, unsigned sec, unsigned frac, int32_t zone_id, const char *zone, int64_t epoch);

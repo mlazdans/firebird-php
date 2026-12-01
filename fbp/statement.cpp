@@ -484,8 +484,12 @@ void Statement::bind_datetime(zval *b_var, unsigned argn, const firebird_var &va
                 fmt("Argument %u: DateTime object is not initialized", argn));
         }
     } else if (Z_TYPE_P(b_var) == IS_STRING) {
+        // Zone-less types parse in UTC, so a wall-clock time that date.timezone skips
+        // (DST gap) is not moved. A zone written in the string still wins.
+        const bool zoneless = sqltype == SQL_TYPE_DATE || sqltype == SQL_TYPE_TIME || sqltype == SQL_TIMESTAMP;
         php_date_instantiate(php_date_get_date_ce(), &dateo);
-        if (!php_date_initialize(Z_PHPDATE_P(&dateo), Z_STRVAL_P(b_var), Z_STRLEN_P(b_var), NULL, NULL, 0)) {
+        if (!php_date_initialize(Z_PHPDATE_P(&dateo), Z_STRVAL_P(b_var), Z_STRLEN_P(b_var), NULL,
+                zoneless ? get_utc_tz() : nullptr, 0)) {
             zval_ptr_dtor(&dateo);
             throw Php_Firebird_Exception(FireBird_Fb_Value_Exception_ce,
                 fmt("Argument %u: could not parse '%s' as %s", argn, Z_STRVAL_P(b_var), type_named));
@@ -649,7 +653,27 @@ int64_t fb_to_epoch(ISC_DATE date, ISC_TIME time)
 
 } // anonymous namespace
 
-// Returns the scratch DateTime for a zone (ZONE_DEFAULT means date.timezone),
+// Builds a DateTimeZone object from a zone name
+static void make_tz_obj(zval *tzo, const char *zone)
+{
+    zval arg;
+    ZVAL_STRING(&arg, zone);
+    zend_result res = object_init_with_constructor(tzo, php_date_get_timezone_ce(), 1, &arg, nullptr);
+    zval_ptr_dtor(&arg);
+    if (res == FAILURE || EG(exception)) {
+        if (EG(exception)) zend_clear_exception();
+        throw Php_Firebird_Exception(FireBird_Fb_Value_Exception_ce,
+            std::string("Time zone '") + zone + "' is not known to PHP");
+    }
+}
+
+zval *Statement::get_utc_tz()
+{
+    if (Z_TYPE(utc_tz) != IS_OBJECT) make_tz_obj(&utc_tz, "UTC");
+    return &utc_tz;
+}
+
+// Returns the scratch DateTime for a zone (ZONE_UTC for zone-less types),
 // building it on first use from the zone name. Built once per zone: this is the only place a DateTimeZone is
 // constructed or "now" is parsed.
 zend_object *Statement::date_scratch_for(int32_t zone_id, const char *zone)
@@ -658,22 +682,10 @@ zend_object *Statement::date_scratch_for(int32_t zone_id, const char *zone)
     if (it != date_scratch.end()) return it->second;
 
     zval tzo, dateo;
-    ZVAL_UNDEF(&tzo);
-
-    if (zone_id != ZONE_DEFAULT) {
-        zval arg;
-        ZVAL_STRING(&arg, zone);
-        zend_result res = object_init_with_constructor(&tzo, php_date_get_timezone_ce(), 1, &arg, nullptr);
-        zval_ptr_dtor(&arg);
-        if (res == FAILURE || EG(exception)) {
-            if (EG(exception)) zend_clear_exception();
-            throw Php_Firebird_Exception(FireBird_Fb_Value_Exception_ce,
-                std::string("Time zone '") + zone + "' is not known to PHP");
-        }
-    }
+    make_tz_obj(&tzo, zone_id == ZONE_UTC ? "UTC" : zone);
 
     php_date_instantiate(php_date_get_date_ce(), &dateo);
-    bool ok = php_date_initialize(Z_PHPDATE_P(&dateo), "", 0, NULL, zone_id != ZONE_DEFAULT ? &tzo : nullptr, 0);
+    bool ok = php_date_initialize(Z_PHPDATE_P(&dateo), "", 0, NULL, &tzo, 0);
     zval_ptr_dtor(&tzo);
 
     if (!ok) {
@@ -719,7 +731,7 @@ void Statement::make_date_obj(zval *val, unsigned type, unsigned y, unsigned mo,
         date_call(scratch, "settimestamp", 1, &arg);
         obj->time->us = usec; // setTimestamp() clears it; the offset does not depend on it
     } else {
-        // Wall-clock fields; TIME types get today's date, like new DateTime('12:00')
+        // Wall-clock fields; TIME types get today's date (in the scratch zone, UTC for TIME)
         if (type == SQL_TYPE_DATE || type == SQL_TIMESTAMP) {
             obj->time->y = y;
             obj->time->m = mo;
@@ -772,7 +784,7 @@ int Statement::var_zval(zval *val, unsigned int index, int flags)
     // Date/time columns: DateTime objects
     unsigned y = 0, mo = 0, d = 0, h = 0, mi = 0, sec = 0, frac = 0;
     char zone[40] = {0};
-    int32_t zone_id = ZONE_DEFAULT;
+    int32_t zone_id = ZONE_UTC;
     int64_t epoch = 0;
 
     switch (type)
@@ -968,6 +980,8 @@ Statement::~Statement()
 
     for (auto &it: date_scratch) OBJ_RELEASE(it.second);
     date_scratch.clear();
+    zval_ptr_dtor(&utc_tz);
+    ZVAL_UNDEF(&utc_tz);
 
     if (info.sql) {
         efree((void *)info.sql);

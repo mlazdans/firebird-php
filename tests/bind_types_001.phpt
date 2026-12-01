@@ -128,29 +128,29 @@ string(31) "2025-07-01 12:00:00.0000 +03:00"
 string(36) "2025-07-01 12:00:00.0000 Europe/Riga"
 string(31) "0001-01-01 00:00:00.0000 +00:00"
 string(20) "13:45:59.0000 +02:00"
-object(DateTime)#8 (3) {
+object(DateTime)#%d (3) {
   ["date"]=>
   string(26) "%s 00:00:00.000000"
   ["timezone_type"]=>
   int(3)
   ["timezone"]=>
-  string(11) "Europe/Riga"
+  string(3) "UTC"
 }
-object(DateTime)#7 (3) {
+object(DateTime)#%d (3) {
   ["date"]=>
   string(26) "0001-01-01 00:00:00.000000"
   ["timezone_type"]=>
   int(3)
   ["timezone"]=>
-  string(11) "Europe/Riga"
+  string(3) "UTC"
 }
-object(DateTime)#9 (3) {
+object(DateTime)#%d (3) {
   ["date"]=>
   string(26) "0001-01-01 00:00:00.000000"
   ["timezone_type"]=>
   int(3)
   ["timezone"]=>
-  string(11) "Europe/Riga"
+  string(3) "UTC"
 }
 --- DateTime objects
 string(41) "2025-07-01 12:00:00.5000 America/New_York"
