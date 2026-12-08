@@ -25,7 +25,7 @@ function ticks(string $ts): int
     return $days * TICKS_PER_DAY + $secs * TICKS_PER_SECOND + intdiv((int)$d->format('u'), 100);
 }
 
-function fetch_ticks(\FireBird\Transaction $t, string $sql, mixed ...$args): mixed
+function fetch_ticks(\FireBird\Queryable $t, string $sql, mixed ...$args): mixed
 {
     try {
         return $t->query($sql, ...$args)->set_fetch_flags(FETCH_DATETIME_TICKS)->fetch_row()[0];
@@ -84,7 +84,7 @@ function check(string $label, mixed $got, mixed $expected): void
     var_dump($q->set_fetch_flags(0)->fetch_row()[0]->format('Y-m-d H:i:s'));
 
     echo "-- scrollable cursor\n";
-    $c = $t->open_scrollable_cursor("SELECT DATE '2026-11-23' D FROM RDB\$DATABASE");
+    $c = $t->open_scrollable("SELECT DATE '2026-11-23' D FROM RDB\$DATABASE");
     check("fetch_first", $c->set_fetch_flags(FETCH_DATETIME_TICKS)->fetch_first()->D, ticks('2026-11-23'));
 
     echo "-- bind round trip\n";

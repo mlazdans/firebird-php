@@ -90,7 +90,7 @@ PHP_METHOD(FireBird_Batch, execute)
     zval *transaction;
 
     ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Queryable_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_batch *batch = get_firebird_batch_from_zval(ZEND_THIS);

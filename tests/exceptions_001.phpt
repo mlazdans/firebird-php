@@ -59,7 +59,7 @@ function show(\Throwable $e): void
 
     print "--- usage, reported with a Firebird code\n";
     try {
-        $t->prepare_scrollable_cursor("SELECT * FROM T")->fetch_next();
+        $t->prepare_scrollable("SELECT * FROM T")->fetch_next();
     } catch (\FireBird\Fb_Logic_Exception $e) {
         show($e);
         var_dump($e->getCode(), $e->getMessage());

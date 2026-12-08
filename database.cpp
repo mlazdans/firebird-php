@@ -311,9 +311,9 @@ PHP_METHOD(FireBird_Database, new_transaction)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    object_init_ex(return_value, FireBird_Transaction_ce);
+    object_init_ex(return_value, FireBird_Database_Transaction_ce);
 
-    if (FireBird_Transaction___construct(return_value, ZEND_THIS)) {
+    if (FireBird_Database_Transaction___construct(return_value, ZEND_THIS)) {
         RETURN_THROWS();
     }
 }
@@ -329,10 +329,10 @@ PHP_METHOD(FireBird_Database, start_transaction)
 
     FBDEBUG("%s(builder=%p)", __func__, builder);
 
-    object_init_ex(return_value, FireBird_Transaction_ce);
+    object_init_ex(return_value, FireBird_Database_Transaction_ce);
 
-    if (FireBird_Transaction___construct(return_value, ZEND_THIS) ||
-        FireBird_Transaction_start(return_value, builder)
+    if (FireBird_Database_Transaction___construct(return_value, ZEND_THIS) ||
+        FireBird_Database_Transaction_start(return_value, builder)
     ) {
         RETURN_THROWS();
     }
@@ -344,7 +344,7 @@ PHP_METHOD(FireBird_Database, prepare)
     zend_string *sql;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Queryable_ce)
         Z_PARAM_STR(sql)
     ZEND_PARSE_PARAMETERS_END();
 
@@ -357,19 +357,19 @@ PHP_METHOD(FireBird_Database, prepare)
     }
 }
 
-PHP_METHOD(FireBird_Database, prepare_scrollable_cursor)
+PHP_METHOD(FireBird_Database, prepare_scrollable)
 {
     zval *transaction;
     zend_string *sql;
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Queryable_ce)
         Z_PARAM_STR(sql)
     ZEND_PARSE_PARAMETERS_END();
 
-    object_init_ex(return_value, FireBird_Scrollable_Cursor_ce);
+    object_init_ex(return_value, FireBird_Scrollable_ce);
 
-    if (FireBird_Scrollable_Cursor_prepare(return_value, ZEND_THIS, transaction, sql)) {
+    if (FireBird_Scrollable_prepare(return_value, ZEND_THIS, transaction, sql)) {
         RETURN_THROWS();
     }
 }
@@ -422,8 +422,8 @@ PHP_METHOD(FireBird_Database, reconnect_transaction)
         Z_PARAM_LONG(id)
     ZEND_PARSE_PARAMETERS_END();
 
-    object_init_ex(return_value, FireBird_Transaction_ce);
-    if (FireBird_Transaction___construct(return_value, ZEND_THIS)) {
+    object_init_ex(return_value, FireBird_Database_Transaction_ce);
+    if (FireBird_Database_Transaction___construct(return_value, ZEND_THIS)) {
         RETURN_THROWS();
     }
 

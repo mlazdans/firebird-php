@@ -27,7 +27,7 @@ enum fbp_row_shape {
     FBP_ROW_HASHED,
 };
 
-// Scrollable_Cursor fetch directions
+// Scrollable fetch directions
 enum fbp_scroll_direction {
     FBP_SCROLL_NEXT,
     FBP_SCROLL_PRIOR,
@@ -81,8 +81,8 @@ int FireBird_Statement_prepare(zval *self, zval *transaction, zend_string *sql);
 int FireBird_Statement_execute(zval *self, zval *transaction, zval *bind_args, uint32_t num_bind_args);
 void FireBird_Statement_fetch(zval *self, fbp_row_shape shape, zval *return_value);
 void register_FireBird_Statement_object_handlers();
-int FireBird_Scrollable_Cursor_prepare(zval *self, zval *database, zval *transaction, zend_string *sql);
-void register_FireBird_Scrollable_Cursor_object_handlers();
+int FireBird_Scrollable_prepare(zval *self, zval *database, zval *transaction, zend_string *sql);
+void register_FireBird_Scrollable_object_handlers();
 
 }
 

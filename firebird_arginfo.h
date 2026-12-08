@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 977c1de8f05edec2a6a2a6bcf32d97847fa5b321 */
+ * Stub hash: 20b94f3f373b9a8567497290c11f8eaebc0d83f2 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -8,6 +8,17 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_major_versio
 ZEND_END_ARG_INFO()
 
 #define arginfo_FireBird_get_client_minor_version arginfo_FireBird_get_client_major_version
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Transaction_start, 0, 0, IS_VOID, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_FireBird_Transaction_commit arginfo_class_FireBird_Transaction_start
+
+#define arginfo_class_FireBird_Transaction_commit_ret arginfo_class_FireBird_Transaction_start
+
+#define arginfo_class_FireBird_Transaction_rollback arginfo_class_FireBird_Transaction_start
+
+#define arginfo_class_FireBird_Transaction_rollback_ret arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_FireBird_Database___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -26,35 +37,34 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_execute_c
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_start_transaction, 0, 0, FireBird\\Transaction, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_start_transaction, 0, 0, FireBird\\Database_Transaction, 0)
 	ZEND_ARG_OBJ_INFO(0, tb, FireBird\\Transaction_Builder, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_prepare, 0, 2, FireBird\\Statement, 0)
-	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Statementable, 0)
+	ZEND_ARG_OBJ_INFO(0, transaction, FireBird\\Queryable, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_prepare_scrollable_cursor, 0, 2, FireBird\\Scrollable_Cursor, 0)
-	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Statementable, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_prepare_scrollable, 0, 2, FireBird\\Scrollable, 0)
+	ZEND_ARG_OBJ_INFO(0, transaction, FireBird\\Queryable, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_new_transaction, 0, 0, FireBird\\Transaction, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_new_transaction, 0, 0, FireBird\\Database_Transaction, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_get_info, 0, 0, FireBird\\Db_Info, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_disconnect, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
+#define arginfo_class_FireBird_Database_disconnect arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_ping, 0, 0, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Database_is_persistent arginfo_class_FireBird_Database_ping
 
-#define arginfo_class_FireBird_Database_drop arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_drop arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_on_event, 0, 2, FireBird\\Event, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
@@ -67,7 +77,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_wait_eve
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, timeout_ms, IS_LONG, 1, "null")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_reconnect_transaction, 0, 1, FireBird\\Transaction, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Database_reconnect_transaction, 0, 1, FireBird\\Database_Transaction, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
@@ -80,71 +90,67 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Dtc_new_transactio
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, builder, FireBird\\Transaction_Builder, 1, "null")
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Dtc_start arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_start arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Dtc_commit arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_commit arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Dtc_commit_ret arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_commit_ret arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Dtc_rollback arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_rollback arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Dtc_rollback_ret arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_rollback_ret arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Dtc_prepare_2pc arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Dtc_prepare_2pc arginfo_class_FireBird_Transaction_start
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_query, 0, 1, FireBird\\Statement, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_query, 0, 1, FireBird\\Statement, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 	ZEND_ARG_VARIADIC_TYPE_INFO(0, bind_args, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_prepare, 0, 1, FireBird\\Statement, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_prepare, 0, 1, FireBird\\Statement, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_open_scrollable_cursor, 0, 1, FireBird\\Scrollable_Cursor, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_open_scrollable, 0, 1, FireBird\\Scrollable, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 	ZEND_ARG_VARIADIC_TYPE_INFO(0, bind_args, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_prepare_scrollable_cursor, 0, 1, FireBird\\Scrollable_Cursor, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_prepare_scrollable, 0, 1, FireBird\\Scrollable, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_open_blob, 0, 1, FireBird\\Blob, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_open_blob, 0, 1, FireBird\\Blob, 0)
 	ZEND_ARG_OBJ_INFO(0, id, FireBird\\Blob_Id, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statementable_create_blob, 0, 0, FireBird\\Blob, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_create_blob, 0, 0, FireBird\\Blob, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statementable_execute, 0, 1, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Queryable_execute, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, sql, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Queryable_get_info, 0, 0, FireBird\\Transaction_Info, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Distributed_Transaction___construct arginfo_class_FireBird_Database___construct
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Distributed_Transaction_get_info, 0, 0, FireBird\\Transaction_Info, 0)
-ZEND_END_ARG_INFO()
+#define arginfo_class_FireBird_Database_Transaction___construct arginfo_class_FireBird_Database___construct
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_FireBird_Transaction___construct, 0, 0, 1)
-	ZEND_ARG_OBJ_INFO(0, database, FireBird\\Database, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Transaction_start, 0, 0, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Database_Transaction_start, 0, 0, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, builder, FireBird\\Transaction_Builder, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Transaction_commit arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_Transaction_commit arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Transaction_commit_ret arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_Transaction_commit_ret arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Transaction_rollback arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_Transaction_rollback arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Transaction_rollback_ret arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_Transaction_rollback_ret arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Transaction_get_info arginfo_class_FireBird_Distributed_Transaction_get_info
-
-#define arginfo_class_FireBird_Transaction_prepare_2pc arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Database_Transaction_prepare_2pc arginfo_class_FireBird_Transaction_start
 
 #define arginfo_class_FireBird_Statement___construct arginfo_class_FireBird_Database___construct
 
@@ -161,13 +167,13 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_set_fet
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Statement_execute, 0, 1, IS_VOID, 0)
-	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Statementable, 0)
+	ZEND_ARG_OBJ_INFO(0, transaction, FireBird\\Queryable, 0)
 	ZEND_ARG_VARIADIC_TYPE_INFO(0, bind_args, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Statement_close_cursor arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Statement_close_cursor arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Statement_free arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Statement_free arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Statement_get_var_info_in, 0, 1, FireBird\\Var_Info, 0)
 	ZEND_ARG_TYPE_INFO(0, num, IS_LONG, 0)
@@ -207,59 +213,59 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Batch_add_array, 
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Batch_execute, 0, 1, FireBird\\Batch_Result, 0)
-	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Statementable, 0)
+	ZEND_ARG_OBJ_INFO(0, transaction, FireBird\\Queryable, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Batch_cancel arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Batch_cancel arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Batch_free arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Batch_free arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Scrollable_Cursor___construct arginfo_class_FireBird_Database___construct
+#define arginfo_class_FireBird_Scrollable___construct arginfo_class_FireBird_Database___construct
 
-#define arginfo_class_FireBird_Scrollable_Cursor_execute arginfo_class_FireBird_Statement_execute
+#define arginfo_class_FireBird_Scrollable_execute arginfo_class_FireBird_Statement_execute
 
-#define arginfo_class_FireBird_Scrollable_Cursor_set_fetch_flags arginfo_class_FireBird_Statement_set_fetch_flags
+#define arginfo_class_FireBird_Scrollable_set_fetch_flags arginfo_class_FireBird_Statement_set_fetch_flags
 
-#define arginfo_class_FireBird_Scrollable_Cursor_fetch_next arginfo_class_FireBird_Statement_fetch_object
+#define arginfo_class_FireBird_Scrollable_fetch_next arginfo_class_FireBird_Statement_fetch_object
 
-#define arginfo_class_FireBird_Scrollable_Cursor_fetch_prior arginfo_class_FireBird_Statement_fetch_object
+#define arginfo_class_FireBird_Scrollable_fetch_prior arginfo_class_FireBird_Statement_fetch_object
 
-#define arginfo_class_FireBird_Scrollable_Cursor_fetch_first arginfo_class_FireBird_Statement_fetch_object
+#define arginfo_class_FireBird_Scrollable_fetch_first arginfo_class_FireBird_Statement_fetch_object
 
-#define arginfo_class_FireBird_Scrollable_Cursor_fetch_last arginfo_class_FireBird_Statement_fetch_object
+#define arginfo_class_FireBird_Scrollable_fetch_last arginfo_class_FireBird_Statement_fetch_object
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_fetch_absolute, 0, 1, IS_OBJECT, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_fetch_absolute, 0, 1, IS_OBJECT, 1)
 	ZEND_ARG_TYPE_INFO(0, position, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_Cursor_fetch_relative, 0, 1, IS_OBJECT, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Scrollable_fetch_relative, 0, 1, IS_OBJECT, 1)
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Scrollable_Cursor_is_bof arginfo_class_FireBird_Database_ping
+#define arginfo_class_FireBird_Scrollable_is_bof arginfo_class_FireBird_Database_ping
 
-#define arginfo_class_FireBird_Scrollable_Cursor_is_eof arginfo_class_FireBird_Database_ping
+#define arginfo_class_FireBird_Scrollable_is_eof arginfo_class_FireBird_Database_ping
 
-#define arginfo_class_FireBird_Scrollable_Cursor_count arginfo_FireBird_get_client_major_version
+#define arginfo_class_FireBird_Scrollable_count arginfo_FireBird_get_client_major_version
 
-#define arginfo_class_FireBird_Scrollable_Cursor_close arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Scrollable_close arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_FireBird_Blob___construct, 0, 0, 1)
-	ZEND_ARG_OBJ_INFO(0, tr, FireBird\\Statementable, 0)
+	ZEND_ARG_OBJ_INFO(0, transaction, FireBird\\Queryable, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Blob_id, 0, 0, FireBird\\Blob_Id, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Blob_create arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Blob_create arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Blob_open, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, id, FireBird\\Blob_Id, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Blob_close arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Blob_close arginfo_class_FireBird_Transaction_start
 
-#define arginfo_class_FireBird_Blob_cancel arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Blob_cancel arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Blob_get, 0, 0, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, max_len, IS_LONG, 0, "0")
@@ -276,7 +282,7 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Event___construct arginfo_class_FireBird_Database___construct
 
-#define arginfo_class_FireBird_Event_cancel arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Event_cancel arginfo_class_FireBird_Transaction_start
 
 #define arginfo_class_FireBird_Service___construct arginfo_class_FireBird_Database___construct
 
@@ -284,7 +290,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Service_connect, 0
 	ZEND_ARG_OBJ_INFO(0, args, FireBird\\Service_Connect_Args, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_FireBird_Service_disconnect arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Service_disconnect arginfo_class_FireBird_Transaction_start
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Service_get_server_info, 0, 0, FireBird\\Server_Info, 0)
 ZEND_END_ARG_INFO()
@@ -397,7 +403,7 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FireBird_Transaction_Builder_isolation_read_committed_read_consistency arginfo_class_FireBird_Transaction_Builder_isolation_snapshot_table_stability
 
-#define arginfo_class_FireBird_Transaction_Builder_dump_state arginfo_class_FireBird_Database_disconnect
+#define arginfo_class_FireBird_Transaction_Builder_dump_state arginfo_class_FireBird_Transaction_start
 
 #define arginfo_class_FireBird_Blob_Id___construct arginfo_class_FireBird_Database___construct
 
@@ -418,7 +424,7 @@ ZEND_METHOD(FireBird_Database, create);
 ZEND_METHOD(FireBird_Database, execute_create);
 ZEND_METHOD(FireBird_Database, start_transaction);
 ZEND_METHOD(FireBird_Database, prepare);
-ZEND_METHOD(FireBird_Database, prepare_scrollable_cursor);
+ZEND_METHOD(FireBird_Database, prepare_scrollable);
 ZEND_METHOD(FireBird_Database, new_transaction);
 ZEND_METHOD(FireBird_Database, get_info);
 ZEND_METHOD(FireBird_Database, disconnect);
@@ -437,23 +443,22 @@ ZEND_METHOD(FireBird_Dtc, commit_ret);
 ZEND_METHOD(FireBird_Dtc, rollback);
 ZEND_METHOD(FireBird_Dtc, rollback_ret);
 ZEND_METHOD(FireBird_Dtc, prepare_2pc);
-ZEND_METHOD(FireBird_Statementable, query);
-ZEND_METHOD(FireBird_Statementable, prepare);
-ZEND_METHOD(FireBird_Statementable, open_scrollable_cursor);
-ZEND_METHOD(FireBird_Statementable, prepare_scrollable_cursor);
-ZEND_METHOD(FireBird_Statementable, open_blob);
-ZEND_METHOD(FireBird_Statementable, create_blob);
-ZEND_METHOD(FireBird_Statementable, execute);
+ZEND_METHOD(FireBird_Queryable, query);
+ZEND_METHOD(FireBird_Queryable, prepare);
+ZEND_METHOD(FireBird_Queryable, open_scrollable);
+ZEND_METHOD(FireBird_Queryable, prepare_scrollable);
+ZEND_METHOD(FireBird_Queryable, open_blob);
+ZEND_METHOD(FireBird_Queryable, create_blob);
+ZEND_METHOD(FireBird_Queryable, execute);
+ZEND_METHOD(FireBird_Queryable, get_info);
 ZEND_METHOD(FireBird_Distributed_Transaction, __construct);
-ZEND_METHOD(FireBird_Distributed_Transaction, get_info);
-ZEND_METHOD(FireBird_Transaction, __construct);
-ZEND_METHOD(FireBird_Transaction, start);
-ZEND_METHOD(FireBird_Transaction, commit);
-ZEND_METHOD(FireBird_Transaction, commit_ret);
-ZEND_METHOD(FireBird_Transaction, rollback);
-ZEND_METHOD(FireBird_Transaction, rollback_ret);
-ZEND_METHOD(FireBird_Transaction, get_info);
-ZEND_METHOD(FireBird_Transaction, prepare_2pc);
+ZEND_METHOD(FireBird_Database_Transaction, __construct);
+ZEND_METHOD(FireBird_Database_Transaction, start);
+ZEND_METHOD(FireBird_Database_Transaction, commit);
+ZEND_METHOD(FireBird_Database_Transaction, commit_ret);
+ZEND_METHOD(FireBird_Database_Transaction, rollback);
+ZEND_METHOD(FireBird_Database_Transaction, rollback_ret);
+ZEND_METHOD(FireBird_Database_Transaction, prepare_2pc);
 ZEND_METHOD(FireBird_Statement, __construct);
 ZEND_METHOD(FireBird_Statement, fetch_object);
 ZEND_METHOD(FireBird_Statement, fetch_array);
@@ -476,19 +481,19 @@ ZEND_METHOD(FireBird_Batch, add_array);
 ZEND_METHOD(FireBird_Batch, execute);
 ZEND_METHOD(FireBird_Batch, cancel);
 ZEND_METHOD(FireBird_Batch, free);
-ZEND_METHOD(FireBird_Scrollable_Cursor, __construct);
-ZEND_METHOD(FireBird_Scrollable_Cursor, execute);
-ZEND_METHOD(FireBird_Scrollable_Cursor, set_fetch_flags);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_next);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_prior);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_first);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_last);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_absolute);
-ZEND_METHOD(FireBird_Scrollable_Cursor, fetch_relative);
-ZEND_METHOD(FireBird_Scrollable_Cursor, is_bof);
-ZEND_METHOD(FireBird_Scrollable_Cursor, is_eof);
-ZEND_METHOD(FireBird_Scrollable_Cursor, count);
-ZEND_METHOD(FireBird_Scrollable_Cursor, close);
+ZEND_METHOD(FireBird_Scrollable, __construct);
+ZEND_METHOD(FireBird_Scrollable, execute);
+ZEND_METHOD(FireBird_Scrollable, set_fetch_flags);
+ZEND_METHOD(FireBird_Scrollable, fetch_next);
+ZEND_METHOD(FireBird_Scrollable, fetch_prior);
+ZEND_METHOD(FireBird_Scrollable, fetch_first);
+ZEND_METHOD(FireBird_Scrollable, fetch_last);
+ZEND_METHOD(FireBird_Scrollable, fetch_absolute);
+ZEND_METHOD(FireBird_Scrollable, fetch_relative);
+ZEND_METHOD(FireBird_Scrollable, is_bof);
+ZEND_METHOD(FireBird_Scrollable, is_eof);
+ZEND_METHOD(FireBird_Scrollable, count);
+ZEND_METHOD(FireBird_Scrollable, close);
 ZEND_METHOD(FireBird_Blob, __construct);
 ZEND_METHOD(FireBird_Blob, id);
 ZEND_METHOD(FireBird_Blob, create);
@@ -542,6 +547,15 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_FireBird_Transaction_methods[] = {
+	ZEND_RAW_FENTRY("start", NULL, arginfo_class_FireBird_Transaction_start, ZEND_ACC_PUBLIC|ZEND_ACC_ABSTRACT, NULL, NULL)
+	ZEND_RAW_FENTRY("commit", NULL, arginfo_class_FireBird_Transaction_commit, ZEND_ACC_PUBLIC|ZEND_ACC_ABSTRACT, NULL, NULL)
+	ZEND_RAW_FENTRY("commit_ret", NULL, arginfo_class_FireBird_Transaction_commit_ret, ZEND_ACC_PUBLIC|ZEND_ACC_ABSTRACT, NULL, NULL)
+	ZEND_RAW_FENTRY("rollback", NULL, arginfo_class_FireBird_Transaction_rollback, ZEND_ACC_PUBLIC|ZEND_ACC_ABSTRACT, NULL, NULL)
+	ZEND_RAW_FENTRY("rollback_ret", NULL, arginfo_class_FireBird_Transaction_rollback_ret, ZEND_ACC_PUBLIC|ZEND_ACC_ABSTRACT, NULL, NULL)
+	ZEND_FE_END
+};
+
 static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, __construct, arginfo_class_FireBird_Database___construct, ZEND_ACC_PRIVATE)
 	ZEND_ME(FireBird_Database, connect, arginfo_class_FireBird_Database_connect, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
@@ -550,7 +564,7 @@ static const zend_function_entry class_FireBird_Database_methods[] = {
 	ZEND_ME(FireBird_Database, execute_create, arginfo_class_FireBird_Database_execute_create, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(FireBird_Database, start_transaction, arginfo_class_FireBird_Database_start_transaction, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, prepare, arginfo_class_FireBird_Database_prepare, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Database, prepare_scrollable_cursor, arginfo_class_FireBird_Database_prepare_scrollable_cursor, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database, prepare_scrollable, arginfo_class_FireBird_Database_prepare_scrollable, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, new_transaction, arginfo_class_FireBird_Database_new_transaction, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, get_info, arginfo_class_FireBird_Database_get_info, ZEND_ACC_PUBLIC)
 	ZEND_ME(FireBird_Database, disconnect, arginfo_class_FireBird_Database_disconnect, ZEND_ACC_PUBLIC)
@@ -576,32 +590,31 @@ static const zend_function_entry class_FireBird_Dtc_methods[] = {
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_FireBird_Statementable_methods[] = {
-	ZEND_ME(FireBird_Statementable, query, arginfo_class_FireBird_Statementable_query, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, prepare, arginfo_class_FireBird_Statementable_prepare, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, open_scrollable_cursor, arginfo_class_FireBird_Statementable_open_scrollable_cursor, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, prepare_scrollable_cursor, arginfo_class_FireBird_Statementable_prepare_scrollable_cursor, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, open_blob, arginfo_class_FireBird_Statementable_open_blob, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, create_blob, arginfo_class_FireBird_Statementable_create_blob, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Statementable, execute, arginfo_class_FireBird_Statementable_execute, ZEND_ACC_PUBLIC)
+static const zend_function_entry class_FireBird_Queryable_methods[] = {
+	ZEND_ME(FireBird_Queryable, query, arginfo_class_FireBird_Queryable_query, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, prepare, arginfo_class_FireBird_Queryable_prepare, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, open_scrollable, arginfo_class_FireBird_Queryable_open_scrollable, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, prepare_scrollable, arginfo_class_FireBird_Queryable_prepare_scrollable, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, open_blob, arginfo_class_FireBird_Queryable_open_blob, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, create_blob, arginfo_class_FireBird_Queryable_create_blob, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, execute, arginfo_class_FireBird_Queryable_execute, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Queryable, get_info, arginfo_class_FireBird_Queryable_get_info, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
 static const zend_function_entry class_FireBird_Distributed_Transaction_methods[] = {
 	ZEND_ME(FireBird_Distributed_Transaction, __construct, arginfo_class_FireBird_Distributed_Transaction___construct, ZEND_ACC_PRIVATE)
-	ZEND_ME(FireBird_Distributed_Transaction, get_info, arginfo_class_FireBird_Distributed_Transaction_get_info, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_FireBird_Transaction_methods[] = {
-	ZEND_ME(FireBird_Transaction, __construct, arginfo_class_FireBird_Transaction___construct, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, start, arginfo_class_FireBird_Transaction_start, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, commit, arginfo_class_FireBird_Transaction_commit, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, commit_ret, arginfo_class_FireBird_Transaction_commit_ret, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, rollback, arginfo_class_FireBird_Transaction_rollback, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, rollback_ret, arginfo_class_FireBird_Transaction_rollback_ret, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, get_info, arginfo_class_FireBird_Transaction_get_info, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Transaction, prepare_2pc, arginfo_class_FireBird_Transaction_prepare_2pc, ZEND_ACC_PUBLIC)
+static const zend_function_entry class_FireBird_Database_Transaction_methods[] = {
+	ZEND_ME(FireBird_Database_Transaction, __construct, arginfo_class_FireBird_Database_Transaction___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(FireBird_Database_Transaction, start, arginfo_class_FireBird_Database_Transaction_start, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database_Transaction, commit, arginfo_class_FireBird_Database_Transaction_commit, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database_Transaction, commit_ret, arginfo_class_FireBird_Database_Transaction_commit_ret, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database_Transaction, rollback, arginfo_class_FireBird_Database_Transaction_rollback, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database_Transaction, rollback_ret, arginfo_class_FireBird_Database_Transaction_rollback_ret, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Database_Transaction, prepare_2pc, arginfo_class_FireBird_Database_Transaction_prepare_2pc, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -635,20 +648,20 @@ static const zend_function_entry class_FireBird_Batch_methods[] = {
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_FireBird_Scrollable_Cursor_methods[] = {
-	ZEND_ME(FireBird_Scrollable_Cursor, __construct, arginfo_class_FireBird_Scrollable_Cursor___construct, ZEND_ACC_PRIVATE)
-	ZEND_ME(FireBird_Scrollable_Cursor, execute, arginfo_class_FireBird_Scrollable_Cursor_execute, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, set_fetch_flags, arginfo_class_FireBird_Scrollable_Cursor_set_fetch_flags, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_next, arginfo_class_FireBird_Scrollable_Cursor_fetch_next, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_prior, arginfo_class_FireBird_Scrollable_Cursor_fetch_prior, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_first, arginfo_class_FireBird_Scrollable_Cursor_fetch_first, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_last, arginfo_class_FireBird_Scrollable_Cursor_fetch_last, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_absolute, arginfo_class_FireBird_Scrollable_Cursor_fetch_absolute, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, fetch_relative, arginfo_class_FireBird_Scrollable_Cursor_fetch_relative, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, is_bof, arginfo_class_FireBird_Scrollable_Cursor_is_bof, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, is_eof, arginfo_class_FireBird_Scrollable_Cursor_is_eof, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, count, arginfo_class_FireBird_Scrollable_Cursor_count, ZEND_ACC_PUBLIC)
-	ZEND_ME(FireBird_Scrollable_Cursor, close, arginfo_class_FireBird_Scrollable_Cursor_close, ZEND_ACC_PUBLIC)
+static const zend_function_entry class_FireBird_Scrollable_methods[] = {
+	ZEND_ME(FireBird_Scrollable, __construct, arginfo_class_FireBird_Scrollable___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(FireBird_Scrollable, execute, arginfo_class_FireBird_Scrollable_execute, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, set_fetch_flags, arginfo_class_FireBird_Scrollable_set_fetch_flags, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_next, arginfo_class_FireBird_Scrollable_fetch_next, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_prior, arginfo_class_FireBird_Scrollable_fetch_prior, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_first, arginfo_class_FireBird_Scrollable_fetch_first, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_last, arginfo_class_FireBird_Scrollable_fetch_last, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_absolute, arginfo_class_FireBird_Scrollable_fetch_absolute, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, fetch_relative, arginfo_class_FireBird_Scrollable_fetch_relative, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, is_bof, arginfo_class_FireBird_Scrollable_is_bof, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, is_eof, arginfo_class_FireBird_Scrollable_is_eof, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, count, arginfo_class_FireBird_Scrollable_count, ZEND_ACC_PUBLIC)
+	ZEND_ME(FireBird_Scrollable, close, arginfo_class_FireBird_Scrollable_close, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -810,6 +823,16 @@ static zend_class_entry *register_class_FireBird_Access_Mode(void)
 	return class_entry;
 }
 
+static zend_class_entry *register_class_FireBird_Transaction(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Transaction", class_FireBird_Transaction_methods);
+	class_entry = zend_register_internal_interface(&ce);
+
+	return class_entry;
+}
+
 static zend_class_entry *register_class_FireBird_Database(void)
 {
 	zend_class_entry ce, *class_entry;
@@ -831,21 +854,22 @@ static zend_class_entry *register_class_FireBird_Database(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Dtc(void)
+static zend_class_entry *register_class_FireBird_Dtc(zend_class_entry *class_entry_FireBird_Transaction)
 {
 	zend_class_entry ce, *class_entry;
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Dtc", class_FireBird_Dtc_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+	zend_class_implements(class_entry, 1, class_entry_FireBird_Transaction);
 
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Statementable(void)
+static zend_class_entry *register_class_FireBird_Queryable(void)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Statementable", class_FireBird_Statementable_methods);
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Queryable", class_FireBird_Queryable_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_ABSTRACT);
 
 	zval property_database_default_value;
@@ -858,22 +882,23 @@ static zend_class_entry *register_class_FireBird_Statementable(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Distributed_Transaction(zend_class_entry *class_entry_FireBird_Statementable)
+static zend_class_entry *register_class_FireBird_Distributed_Transaction(zend_class_entry *class_entry_FireBird_Queryable)
 {
 	zend_class_entry ce, *class_entry;
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Distributed_Transaction", class_FireBird_Distributed_Transaction_methods);
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_FireBird_Statementable, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_FireBird_Queryable, 0);
 
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Transaction(zend_class_entry *class_entry_FireBird_Statementable)
+static zend_class_entry *register_class_FireBird_Database_Transaction(zend_class_entry *class_entry_FireBird_Queryable, zend_class_entry *class_entry_FireBird_Transaction)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Transaction", class_FireBird_Transaction_methods);
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_FireBird_Statementable, 0);
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Database_Transaction", class_FireBird_Database_Transaction_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_FireBird_Queryable, 0);
+	zend_class_implements(class_entry, 1, class_entry_FireBird_Transaction);
 
 	return class_entry;
 }
@@ -928,11 +953,11 @@ static zend_class_entry *register_class_FireBird_Batch(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Scrollable_Cursor(void)
+static zend_class_entry *register_class_FireBird_Scrollable(void)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Scrollable_Cursor", class_FireBird_Scrollable_Cursor_methods);
+	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Scrollable", class_FireBird_Scrollable_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
 
 	zval property_database_default_value;
@@ -990,8 +1015,8 @@ static zend_class_entry *register_class_FireBird_Blob(void)
 	zval property_transaction_default_value;
 	ZVAL_UNDEF(&property_transaction_default_value);
 	zend_string *property_transaction_name = zend_string_init("transaction", sizeof("transaction") - 1, true);
-	zend_string *property_transaction_class_FireBird_Statementable = zend_string_init("FireBird\\Statementable", sizeof("FireBird\\Statementable")-1, 1);
-	zend_declare_typed_property(class_entry, property_transaction_name, &property_transaction_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transaction_class_FireBird_Statementable, 0, 0));
+	zend_string *property_transaction_class_FireBird_Queryable = zend_string_init("FireBird\\Queryable", sizeof("FireBird\\Queryable")-1, 1);
+	zend_declare_typed_property(class_entry, property_transaction_name, &property_transaction_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transaction_class_FireBird_Queryable, 0, 0));
 	zend_string_release_ex(property_transaction_name, true);
 
 	return class_entry;

@@ -32,7 +32,7 @@ try_("same connection twice", fn() => $dtc->new_transaction($db1));
 try_("start empty", fn() => (new \FireBird\Dtc)->start());
 try_("commit not started", fn() => $dtc->commit());
 try_("new Distributed_Transaction", fn() => new \FireBird\Distributed_Transaction());
-try_("new Statementable", fn() => new \FireBird\Statementable());
+try_("new Queryable", fn() => new \FireBird\Queryable);
 try_("commit on member", fn() => $t1->commit());
 try_("wrong type", fn() => $db1->prepare(new \stdClass, "SELECT 1 FROM RDB\$DATABASE"));
 
@@ -62,9 +62,9 @@ same connection twice: FireBird\Fb_Logic_Exception: Database already has a trans
 start empty: FireBird\Fb_Logic_Exception: Nothing to start: create transactions with Dtc::new_transaction() first
 commit not started: FireBird\Fb_Logic_Exception: invalid transaction handle (expecting explicit transaction start)
 new Distributed_Transaction: Error: Call to private FireBird\Distributed_Transaction::__construct() from global scope
-new Statementable: Error: Cannot instantiate abstract class FireBird\Statementable
+new Queryable: Error: Cannot instantiate abstract class FireBird\Queryable
 commit on member: Error: Call to undefined method FireBird\Distributed_Transaction::commit()
-wrong type: TypeError: FireBird\Database::prepare(): Argument #1 ($tr) must be of type FireBird\Statementable, stdClass given
+wrong type: TypeError: FireBird\Database::prepare(): Argument #1 ($transaction) must be of type FireBird\Queryable, stdClass given
 new_transaction after start: FireBird\Fb_Logic_Exception: Distributed transaction already started
 start twice: FireBird\Fb_Logic_Exception: Distributed transaction already started
 disconnect while active: FireBird\Fb_Logic_Exception: Cannot disconnect with 1 active transaction(s): commit or roll back first

@@ -25,7 +25,7 @@ foreach ([$db1, $db2] as $db) {
 $dtc = new \FireBird\Dtc();
 $t1 = $dtc->new_transaction($db1);
 $t2 = $dtc->new_transaction($db2, (new \FireBird\Transaction_Builder)->read_only(false));
-var_dump($t1 instanceof \FireBird\Statementable, $t1->database === $db1, $t2->database === $db2);
+var_dump($t1 instanceof \FireBird\Queryable, $t1->database === $db1, $t2->database === $db2);
 
 echo "commit\n";
 $dtc->start();

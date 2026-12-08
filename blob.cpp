@@ -36,7 +36,7 @@ PHP_METHOD(FireBird_Blob, __construct)
     zval *Transaction;
 
     ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_OBJECT_OF_CLASS(Transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(Transaction, FireBird_Queryable_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     if (FireBird_Blob___construct(ZEND_THIS, Transaction)) {

@@ -102,6 +102,15 @@ function get_client_version(): float { die; }
 function get_client_major_version(): int { die; }
 function get_client_minor_version(): int { die; }
 
+interface Transaction
+{
+    public function start(): void;
+    public function commit(): void;
+    public function commit_ret(): void;
+    public function rollback(): void;
+    public function rollback_ret(): void;
+}
+
 class Database
 {
     public readonly Connect_Args|Create_Args|null $args;
@@ -134,23 +143,23 @@ class Database
     static public function execute_create(string $sql): Database { die; }
 
     /**
-     * Wrapper around (new Transaction($this))->start(Transaction_Builder $tb = UNKNOWN);
+     * Same as new_transaction()->start($tb).
      * @throws Fb_Exception
      */
-    public function start_transaction(Transaction_Builder $tb = UNKNOWN): Transaction { die; }
+    public function start_transaction(Transaction_Builder $tb = UNKNOWN): Database_Transaction { die; }
 
-    public function prepare(Statementable $tr, string $sql): Statement { die; }
-
-    /**
-     * @throws Fb_Exception
-     */
-    public function prepare_scrollable_cursor(Statementable $tr, string $sql): Scrollable_Cursor { die; }
+    public function prepare(Queryable $transaction, string $sql): Statement { die; }
 
     /**
-     * Wrapper around new Transaction($this);
      * @throws Fb_Exception
      */
-    public function new_transaction(): Transaction { die; }
+    public function prepare_scrollable(Queryable $transaction, string $sql): Scrollable { die; }
+
+    /**
+     * Creates a Database_Transaction without starting it. Call start() to begin.
+     * @throws Fb_Exception
+     */
+    public function new_transaction(): Database_Transaction { die; }
 
     /**
      * @throws Fb_Exception
@@ -212,7 +221,7 @@ class Database
      *
      * @see get_limbo_transactions()
      * */
-    public function reconnect_transaction(int $id): Transaction { die; }
+    public function reconnect_transaction(int $id): Database_Transaction { die; }
 
     /** @return int[] */
     public function get_limbo_transactions(int $max_count): array { die; }
@@ -225,7 +234,7 @@ class Database
  * new_transaction() for each database, start(), then query through the returned
  * Distributed_Transaction objects. Commit or roll back through Dtc.
  */
-class Dtc
+class Dtc implements Transaction
 {
     /**
      * Not started until start().
@@ -258,10 +267,11 @@ class Dtc
 }
 
 /**
- * Runs SQL and blobs in a transaction: the query side shared by Transaction and
- * Distributed_Transaction. Transaction control is in Transaction and Dtc.
+ * Runs SQL and blobs in a transaction: the query side shared by Database_Transaction
+ * and Distributed_Transaction. Transaction control is in the Transaction interface,
+ * implemented by Database_Transaction and Dtc.
  */
-abstract class Statementable
+abstract class Queryable
 {
     public readonly Database $database;
 
@@ -273,12 +283,12 @@ abstract class Statementable
      * a cursor: SELECT, EXECUTE BLOCK with SUSPEND, multi-row DML RETURNING.
      * @throws Fb_Exception
      */
-    public function open_scrollable_cursor(string $sql, mixed ...$bind_args): Scrollable_Cursor { die; }
+    public function open_scrollable(string $sql, mixed ...$bind_args): Scrollable { die; }
 
     /**
      * @throws Fb_Exception
      */
-    public function prepare_scrollable_cursor(string $sql): Scrollable_Cursor { die; }
+    public function prepare_scrollable(string $sql): Scrollable { die; }
     public function open_blob(Blob_Id $id): Blob { die; }
     public function create_blob(): Blob { die; }
 
@@ -287,38 +297,31 @@ abstract class Statementable
      * In a Distributed_Transaction SET TRANSACTION, COMMIT and ROLLBACK are refused.
      */
     public function execute(string $sql): void { die; }
+
+    /**
+     * Server round trip on every call.
+     * @throws Fb_Exception
+     */
+    public function get_info(): Transaction_Info { die; }
 }
 
 /**
  * Transaction of a Dtc on one database. Commit, roll back and prepare through Dtc.
  */
-class Distributed_Transaction extends Statementable
+class Distributed_Transaction extends Queryable
 {
-    /** Created by Dtc::new_transaction() */
     private function __construct() {}
-
-    /**
-     * Server round trip on every call.
-     * @throws Fb_Exception
-     */
-    public function get_info(): Transaction_Info { die; }
 }
 
 // TODO: auto commit/rollback flag?
-class Transaction extends Statementable
+class Database_Transaction extends Queryable implements Transaction
 {
-    public function __construct(Database $database) {}
+    private function __construct() {}
     public function start(Transaction_Builder $builder = UNKNOWN): void { die; }
     public function commit(): void { die; }
     public function commit_ret(): void { die; }
     public function rollback(): void { die; }
     public function rollback_ret(): void { die; }
-
-    /**
-     * Server round trip on every call.
-     * @throws Fb_Exception
-     */
-    public function get_info(): Transaction_Info { die; }
 
     /**
      * Prepares transaction for two-phase commit.
@@ -387,7 +390,7 @@ class Statement
      * Runs the statement in the given transaction.
      * @throws Fb_Exception
      */
-    public function execute(Statementable $tr, mixed ...$bind_args): void { die; }
+    public function execute(Queryable $transaction, mixed ...$bind_args): void { die; }
     public function close_cursor(): void { die; }
     public function free(): void { die; }
 
@@ -470,7 +473,7 @@ class Batch
      * Runs the rows added so far. The batch is empty afterwards.
      * @throws Fb_Exception
      */
-    public function execute(Statementable $tr): Batch_Result { die; }
+    public function execute(Queryable $transaction): Batch_Result { die; }
 
     /** Drops the rows added so far */
     public function cancel(): void { die; }
@@ -486,7 +489,7 @@ class Batch
  *
  * @see set_fetch_flags()
  */
-class Scrollable_Cursor
+class Scrollable
 {
     public readonly Database $database;
 
@@ -496,7 +499,7 @@ class Scrollable_Cursor
      * (Re)opens the cursor in the given transaction.
      * @throws Fb_Exception
      */
-    public function execute(Statementable $tr, mixed ...$bind_args): void { die; }
+    public function execute(Queryable $transaction, mixed ...$bind_args): void { die; }
 
     /** @see Statement::set_fetch_flags() */
     public function set_fetch_flags(int $flags): static { die; }
@@ -533,9 +536,9 @@ class Blob
     public readonly int $position;
     /** @virtual */
     public readonly bool $is_writable;
-    public readonly Statementable $transaction;
+    public readonly Queryable $transaction;
 
-    public function __construct(Statementable $tr) {}
+    public function __construct(Queryable $transaction) {}
     public function id(): Blob_Id { die; }
     public function create(): void { die; }
     public function open(Blob_Id $id): void { die; }

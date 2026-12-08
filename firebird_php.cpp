@@ -166,8 +166,9 @@ zend_class_entry *FireBird_Var_Info_ce;
 zend_class_entry *FireBird_Statement_Statistics_ce;
 zend_class_entry *FireBird_Event_ce;
 zend_class_entry *FireBird_Transaction_Builder_ce;
-zend_class_entry *FireBird_Statementable_ce;
 zend_class_entry *FireBird_Transaction_ce;
+zend_class_entry *FireBird_Queryable_ce;
+zend_class_entry *FireBird_Database_Transaction_ce;
 zend_class_entry *FireBird_Dtc_ce;
 zend_class_entry *FireBird_Distributed_Transaction_ce;
 zend_class_entry *FireBird_Database_ce;
@@ -176,7 +177,7 @@ zend_class_entry *FireBird_Transaction_Info_ce;
 zend_class_entry *FireBird_Connect_Args_ce;
 zend_class_entry *FireBird_Create_Args_ce;
 zend_class_entry *FireBird_Statement_ce;
-zend_class_entry *FireBird_Scrollable_Cursor_ce;
+zend_class_entry *FireBird_Scrollable_ce;
 zend_class_entry *FireBird_Batch_ce;
 zend_class_entry *FireBird_Batch_Args_ce;
 zend_class_entry *FireBird_Batch_Result_ce;
@@ -226,22 +227,24 @@ PHP_MINIT_FUNCTION(firebird)
     FireBird_Database_ce = register_class_FireBird_Database();
     register_FireBird_Database_object_handlers();
 
-    FireBird_Statementable_ce = register_class_FireBird_Statementable();
+    FireBird_Transaction_ce = register_class_FireBird_Transaction();
 
-    FireBird_Transaction_ce = register_class_FireBird_Transaction(FireBird_Statementable_ce);
-    register_FireBird_Transaction_object_handlers();
+    FireBird_Queryable_ce = register_class_FireBird_Queryable();
 
-    FireBird_Dtc_ce = register_class_FireBird_Dtc();
+    FireBird_Database_Transaction_ce = register_class_FireBird_Database_Transaction(FireBird_Queryable_ce, FireBird_Transaction_ce);
+    register_FireBird_Database_Transaction_object_handlers();
+
+    FireBird_Dtc_ce = register_class_FireBird_Dtc(FireBird_Transaction_ce);
     register_FireBird_Dtc_object_handlers();
 
-    FireBird_Distributed_Transaction_ce = register_class_FireBird_Distributed_Transaction(FireBird_Statementable_ce);
+    FireBird_Distributed_Transaction_ce = register_class_FireBird_Distributed_Transaction(FireBird_Queryable_ce);
     register_FireBird_Distributed_Transaction_object_handlers();
 
     FireBird_Statement_ce = register_class_FireBird_Statement();
     register_FireBird_Statement_object_handlers();
 
-    FireBird_Scrollable_Cursor_ce = register_class_FireBird_Scrollable_Cursor();
-    register_FireBird_Scrollable_Cursor_object_handlers();
+    FireBird_Scrollable_ce = register_class_FireBird_Scrollable();
+    register_FireBird_Scrollable_object_handlers();
 
     FireBird_Batch_ce = register_class_FireBird_Batch();
     register_FireBird_Batch_object_handlers();

@@ -59,7 +59,7 @@ static void _FireBird_Statement_fetch(INTERNAL_FUNCTION_PARAMETERS, fbp_row_shap
     FireBird_Statement_fetch(ZEND_THIS, shape, return_value);
 }
 
-// Shared by Statement and Scrollable_Cursor
+// Shared by Statement and Scrollable
 static void _FireBird_Statement_set_fetch_flags(INTERNAL_FUNCTION_PARAMETERS)
 {
     zend_long flags;
@@ -164,7 +164,7 @@ PHP_METHOD(FireBird_Statement, execute)
     uint32_t num_bind_args;
 
     ZEND_PARSE_PARAMETERS_START(1, -1)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Queryable_ce)
         Z_PARAM_OPTIONAL
         Z_PARAM_VARIADIC('+', bind_args, num_bind_args)
     ZEND_PARSE_PARAMETERS_END();
@@ -408,11 +408,11 @@ void register_FireBird_Statement_object_handlers()
     FireBird_Statement_object_handlers.get_gc = FireBird_Statement_get_gc;
 }
 
-// Scrollable_Cursor: same firebird_stmt object and FBP::Statement underneath
+// Scrollable: same firebird_stmt object and FBP::Statement underneath
 
-static zend_object_handlers FireBird_Scrollable_Cursor_object_handlers;
+static zend_object_handlers FireBird_Scrollable_object_handlers;
 
-int FireBird_Scrollable_Cursor_prepare(zval *self, zval *database, zval *transaction, zend_string *sql)
+int FireBird_Scrollable_prepare(zval *self, zval *database, zval *transaction, zend_string *sql)
 {
     if (
         FireBird_Statement___construct(self, database) ||
@@ -430,18 +430,18 @@ int FireBird_Scrollable_Cursor_prepare(zval *self, zval *database, zval *transac
     return SUCCESS;
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, __construct)
+PHP_METHOD(FireBird_Scrollable, __construct)
 {
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, execute)
+PHP_METHOD(FireBird_Scrollable, execute)
 {
     zval *transaction;
     zval *bind_args;
     uint32_t num_bind_args;
 
     ZEND_PARSE_PARAMETERS_START(1, -1)
-        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Statementable_ce)
+        Z_PARAM_OBJECT_OF_CLASS(transaction, FireBird_Queryable_ce)
         Z_PARAM_OPTIONAL
         Z_PARAM_VARIADIC('+', bind_args, num_bind_args)
     ZEND_PARSE_PARAMETERS_END();
@@ -451,7 +451,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, execute)
     }
 }
 
-static void _FireBird_Scrollable_Cursor_fetch(zval *self, fbp_scroll_direction direction, zend_long position, zval *return_value)
+static void _FireBird_Scrollable_fetch(zval *self, fbp_scroll_direction direction, zend_long position, zval *return_value)
 {
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
     HashTable *ht = NULL;
@@ -481,14 +481,14 @@ static void _FireBird_Scrollable_Cursor_fetch(zval *self, fbp_scroll_direction d
     convert_to_object(return_value);
 }
 
-static void _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
+static void _FireBird_Scrollable_fetch_dir(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, 0, return_value);
+    _FireBird_Scrollable_fetch(ZEND_THIS, direction, 0, return_value);
 }
 
-static void _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
+static void _FireBird_Scrollable_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, fbp_scroll_direction direction)
 {
     zend_long position;
 
@@ -496,45 +496,45 @@ static void _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAMETERS, 
         Z_PARAM_LONG(position)
     ZEND_PARSE_PARAMETERS_END();
 
-    _FireBird_Scrollable_Cursor_fetch(ZEND_THIS, direction, position, return_value);
+    _FireBird_Scrollable_fetch(ZEND_THIS, direction, position, return_value);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, set_fetch_flags)
+PHP_METHOD(FireBird_Scrollable, set_fetch_flags)
 {
     _FireBird_Statement_set_fetch_flags(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_next)
+PHP_METHOD(FireBird_Scrollable, fetch_next)
 {
-    _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_NEXT);
+    _FireBird_Scrollable_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_NEXT);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_prior)
+PHP_METHOD(FireBird_Scrollable, fetch_prior)
 {
-    _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_PRIOR);
+    _FireBird_Scrollable_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_PRIOR);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_first)
+PHP_METHOD(FireBird_Scrollable, fetch_first)
 {
-    _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_FIRST);
+    _FireBird_Scrollable_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_FIRST);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_last)
+PHP_METHOD(FireBird_Scrollable, fetch_last)
 {
-    _FireBird_Scrollable_Cursor_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_LAST);
+    _FireBird_Scrollable_fetch_dir(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_LAST);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_absolute)
+PHP_METHOD(FireBird_Scrollable, fetch_absolute)
 {
-    _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_ABSOLUTE);
+    _FireBird_Scrollable_fetch_pos(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_ABSOLUTE);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, fetch_relative)
+PHP_METHOD(FireBird_Scrollable, fetch_relative)
 {
-    _FireBird_Scrollable_Cursor_fetch_pos(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_RELATIVE);
+    _FireBird_Scrollable_fetch_pos(INTERNAL_FUNCTION_PARAM_PASSTHRU, FBP_SCROLL_RELATIVE);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, is_bof)
+PHP_METHOD(FireBird_Scrollable, is_bof)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
@@ -548,7 +548,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, is_bof)
     RETURN_BOOL(result);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, is_eof)
+PHP_METHOD(FireBird_Scrollable, is_eof)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
@@ -562,7 +562,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, is_eof)
     RETURN_BOOL(result);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, count)
+PHP_METHOD(FireBird_Scrollable, count)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
@@ -576,7 +576,7 @@ PHP_METHOD(FireBird_Scrollable_Cursor, count)
     RETURN_LONG((zend_long)count);
 }
 
-PHP_METHOD(FireBird_Scrollable_Cursor, close)
+PHP_METHOD(FireBird_Scrollable, close)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
@@ -587,16 +587,16 @@ PHP_METHOD(FireBird_Scrollable_Cursor, close)
     }
 }
 
-void register_FireBird_Scrollable_Cursor_object_handlers()
+void register_FireBird_Scrollable_object_handlers()
 {
-    FireBird_Scrollable_Cursor_ce->default_object_handlers = &FireBird_Scrollable_Cursor_object_handlers;
-    FireBird_Scrollable_Cursor_ce->create_object = FireBird_Statement_create_object;
+    FireBird_Scrollable_ce->default_object_handlers = &FireBird_Scrollable_object_handlers;
+    FireBird_Scrollable_ce->create_object = FireBird_Statement_create_object;
 
-    memcpy(&FireBird_Scrollable_Cursor_object_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+    memcpy(&FireBird_Scrollable_object_handlers, &std_object_handlers, sizeof(zend_object_handlers));
 
-    FireBird_Scrollable_Cursor_object_handlers.offset = offsetof(firebird_stmt, std);
-    FireBird_Scrollable_Cursor_object_handlers.free_obj = FireBird_Statement_free_obj;
-    FireBird_Scrollable_Cursor_object_handlers.get_gc = FireBird_Statement_get_gc;
+    FireBird_Scrollable_object_handlers.offset = offsetof(firebird_stmt, std);
+    FireBird_Scrollable_object_handlers.free_obj = FireBird_Statement_free_obj;
+    FireBird_Scrollable_object_handlers.get_gc = FireBird_Statement_get_gc;
 }
 
 void FireBird_Statement_fetch(zval *self, fbp_row_shape shape, zval *return_value)

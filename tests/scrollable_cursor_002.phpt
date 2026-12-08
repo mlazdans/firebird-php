@@ -14,7 +14,7 @@ for ($i = 1; $i <= 5; $i++) $t->query("INSERT INTO S VALUES (?)", $i);
 $sqls = ["SELECT ID FROM S ORDER BY ID", "SELECT ID FROM S WHERE ID <= ? ORDER BY ID"];
 foreach ($sqls as $sql) {
   foreach ([["count","last"],["count","next"],["count","first"],["count","absolute"],["last"],["next","count","prior"]] as $seq) {
-    $c = $t->open_scrollable_cursor($sql, ...(str_contains($sql, "?") ? [3] : []));
+    $c = $t->open_scrollable($sql, ...(str_contains($sql, "?") ? [3] : []));
     $out = [];
     foreach ($seq as $op) {
         try {
