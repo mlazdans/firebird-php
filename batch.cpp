@@ -131,6 +131,30 @@ PHP_METHOD(FireBird_Batch, free)
     batch->bah = 0;
 }
 
+static zval* FireBird_Batch_read_property(zend_object *obj, zend_string *name, int type,
+    void **cache_slot, zval *rv)
+{
+    uint64_t v[4];
+    const char *names[] = {"pending_bytes", "total_bytes", "blob_count", "blob_bytes"};
+    int i = 0;
+
+    while (i < 4 && !zend_string_equals_cstr(name, names[i], strlen(names[i]))) i++;
+
+    if (i == 4) {
+        return zend_std_read_property(obj, name, type, cache_slot, rv);
+    }
+
+    firebird_batch *batch = get_firebird_batch_from_obj(obj);
+
+    if (fbu_batch_get_stats(batch->dbh, batch->bah, &v[0], &v[1], &v[2], &v[3])) {
+        return &EG(uninitialized_zval);
+    }
+
+    ZVAL_LONG(rv, (zend_long)v[i]);
+
+    return rv;
+}
+
 static zend_object *FireBird_Batch_create_object(zend_class_entry *ce)
 {
     firebird_batch *b = (firebird_batch *)zend_object_alloc(sizeof(firebird_batch), ce);
@@ -163,6 +187,7 @@ void register_FireBird_Batch_object_handlers()
 
     FireBird_Batch_object_handlers.offset = offsetof(firebird_batch, std);
     FireBird_Batch_object_handlers.free_obj = FireBird_Batch_free_obj;
+    FireBird_Batch_object_handlers.read_property = FireBird_Batch_read_property;
 }
 
 }

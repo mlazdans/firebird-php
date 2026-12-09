@@ -34,7 +34,9 @@ namespace {
 struct Batch_Blob_Binder: Blob_Binder {
     IBatch *batch;
     ThrowStatusWrapper &st;
-    Batch_Blob_Binder(IBatch *batch, ThrowStatusWrapper &st): batch(batch), st(st) {}
+    Batch_Blob_Stats &stats;
+    Batch_Blob_Binder(IBatch *batch, ThrowStatusWrapper &st, Batch_Blob_Stats &stats)
+        : batch(batch), st(st), stats(stats) {}
 
     ISC_QUAD from_id(const ISC_QUAD &id) override
     {
@@ -50,6 +52,14 @@ struct Batch_Blob_Binder: Blob_Binder {
         }
         ISC_QUAD batch_id;
         batch->addBlob(&st, static_cast<unsigned>(ZSTR_LEN(s)), ZSTR_VAL(s), &batch_id, 0, nullptr);
+
+        // As stored in the batch blob buffer: id, length and BPB length header, then data,
+        // padded to the alignment (known to the client after the first addBlob)
+        if (!stats.align) stats.align = batch->getBlobAlignment(&st);
+        const uint64_t size = sizeof(ISC_QUAD) + 2 * sizeof(uint32_t) + ZSTR_LEN(s);
+        stats.count++;
+        stats.bytes += (size + stats.align - 1) / stats.align * stats.align;
+
         return batch_id;
     }
 };
@@ -105,7 +115,7 @@ void Batch::add(zval *row_list, unsigned int num_rows)
     if (!num_rows) return;
 
     rows.assign(static_cast<size_t>(aligned_len) * num_rows, 0);
-    Batch_Blob_Binder blobs(b, st);
+    Batch_Blob_Binder blobs(b, st, blob_stats);
     std::vector<zval> values;
 
     for (unsigned int i = 0; i < num_rows; i++) {
@@ -133,6 +143,8 @@ void Batch::add(zval *row_list, unsigned int num_rows)
     }
 
     b->add(&st, num_rows, rows.data());
+    pending_bytes += rows.size();
+    total_bytes += rows.size();
 }
 
 void Batch::execute(size_t trh, zval *result)
@@ -143,6 +155,9 @@ void Batch::execute(size_t trh, zval *result)
     }
     get_statement();
 
+    // Firebird empties the batch on execute, also when it fails
+    pending_bytes = 0;
+    blob_stats.count = blob_stats.bytes = 0;
     IBatchCompletionState *cs = get()->execute(&st, tra.get());
     zval counts, errors;
     array_init(&counts);
@@ -182,6 +197,8 @@ void Batch::execute(size_t trh, zval *result)
 void Batch::cancel()
 {
     get()->cancel(&st);
+    pending_bytes = 0;
+    blob_stats.count = blob_stats.bytes = 0;
 }
 
 Batch::~Batch()

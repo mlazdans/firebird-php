@@ -931,6 +931,18 @@ int fbu_batch_add(size_t dbh, size_t bah, zval *rows, unsigned int num_rows)
     fbu_ex_wrap_end();
 }
 
+int fbu_batch_get_stats(size_t dbh, size_t bah, uint64_t *pending, uint64_t *total, uint64_t *blob_count, uint64_t *blob_bytes)
+{
+    FBDEBUG("%s(dbh=%zu, bah=%zu)", __func__, dbh, bah);
+    fbu_ex_wrap_start();
+        auto &ba = get_db(dbh)->get_batch(bah);
+        *pending = ba->get_pending_bytes();
+        *total = ba->get_total_bytes();
+        *blob_count = ba->get_blob_stats().count;
+        *blob_bytes = ba->get_blob_stats().bytes;
+    fbu_ex_wrap_end();
+}
+
 int fbu_batch_execute(size_t dbh, size_t bah, size_t trh, zval *result)
 {
     FBDEBUG("%s(dbh=%zu, bah=%zu, trh=%zu)", __func__, dbh, bah, trh);

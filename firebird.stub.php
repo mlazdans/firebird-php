@@ -454,6 +454,14 @@ class Statement
 class Batch
 {
     public readonly Statement $statement;
+    /** @virtual Bytes of row data added since the last execute() or cancel() */
+    public readonly int $pending_bytes;
+    /** @virtual Bytes of row data added since the batch was created */
+    public readonly int $total_bytes;
+    /** @virtual Blobs added since the last execute() or cancel() */
+    public readonly int $blob_count;
+    /** @virtual Bytes these blobs take in the batch blob buffer (with header and alignment) */
+    public readonly int $blob_bytes;
 
     private function __construct() {}
 

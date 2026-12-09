@@ -94,6 +94,7 @@ int fbu_statement_get_var_info(size_t dbh, size_t sth, int in, zend_long index, 
 int fbu_batch_init(size_t dbh, size_t sth, zval *args, size_t *bah);
 int fbu_batch_free(size_t dbh, size_t bah);
 int fbu_batch_add(size_t dbh, size_t bah, zval *rows, unsigned int num_rows);
+int fbu_batch_get_stats(size_t dbh, size_t bah, uint64_t *pending, uint64_t *total, uint64_t *blob_count, uint64_t *blob_bytes);
 int fbu_batch_execute(size_t dbh, size_t bah, size_t trh, zval *result);
 int fbu_batch_cancel(size_t dbh, size_t bah);
 

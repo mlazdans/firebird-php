@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 20b94f3f373b9a8567497290c11f8eaebc0d83f2 */
+ * Stub hash: 7c65afc5decc13016a99f6c32f4940e568275aae */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -949,6 +949,30 @@ static zend_class_entry *register_class_FireBird_Batch(void)
 	zend_string *property_statement_class_FireBird_Statement = zend_string_init("FireBird\\Statement", sizeof("FireBird\\Statement")-1, 1);
 	zend_declare_typed_property(class_entry, property_statement_name, &property_statement_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_statement_class_FireBird_Statement, 0, 0));
 	zend_string_release_ex(property_statement_name, true);
+
+	zval property_pending_bytes_default_value;
+	ZVAL_UNDEF(&property_pending_bytes_default_value);
+	zend_string *property_pending_bytes_name = zend_string_init("pending_bytes", sizeof("pending_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_pending_bytes_name, &property_pending_bytes_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_pending_bytes_name, true);
+
+	zval property_total_bytes_default_value;
+	ZVAL_UNDEF(&property_total_bytes_default_value);
+	zend_string *property_total_bytes_name = zend_string_init("total_bytes", sizeof("total_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_total_bytes_name, &property_total_bytes_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_total_bytes_name, true);
+
+	zval property_blob_count_default_value;
+	ZVAL_UNDEF(&property_blob_count_default_value);
+	zend_string *property_blob_count_name = zend_string_init("blob_count", sizeof("blob_count") - 1, true);
+	zend_declare_typed_property(class_entry, property_blob_count_name, &property_blob_count_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_blob_count_name, true);
+
+	zval property_blob_bytes_default_value;
+	ZVAL_UNDEF(&property_blob_bytes_default_value);
+	zend_string *property_blob_bytes_name = zend_string_init("blob_bytes", sizeof("blob_bytes") - 1, true);
+	zend_declare_typed_property(class_entry, property_blob_bytes_name, &property_blob_bytes_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY|ZEND_ACC_VIRTUAL, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release_ex(property_blob_bytes_name, true);
 
 	return class_entry;
 }

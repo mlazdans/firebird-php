@@ -33,6 +33,12 @@ class Statement;
 // IStatement::createBatch(). The IBatch needs its statement until execute: Firebird
 // fails with "invalid request handle" once the statement is freed. The remote client
 // keeps one batch per statement: a second one mixes its rows into the first.
+// Blobs added since execute()/cancel(), including those of rows that failed to bind
+struct Batch_Blob_Stats {
+    uint64_t count = 0, bytes = 0;
+    unsigned align = 0;
+};
+
 class Batch: Base
 {
     Batch(const Batch&) = delete;
@@ -43,6 +49,8 @@ private:
     IBatch *batch = nullptr;
     unsigned msg_len = 0, aligned_len = 0;
     std::vector<unsigned char> rows;
+    uint64_t pending_bytes = 0, total_bytes = 0; // Row data: since execute()/cancel(), since created
+    Batch_Blob_Stats blob_stats;
 
     Statement &get_statement();
     IBatch *get();
@@ -54,6 +62,9 @@ public:
     void execute(size_t trh, zval *result);
     void cancel();
     size_t get_sth() const { return sth; }
+    uint64_t get_pending_bytes() const { return pending_bytes; }
+    uint64_t get_total_bytes() const { return total_bytes; }
+    const Batch_Blob_Stats &get_blob_stats() const { return blob_stats; }
 };
 
 }
