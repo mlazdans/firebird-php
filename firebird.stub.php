@@ -53,7 +53,7 @@ enum Blob_Seek
 }
 
 /** @see Service::shutdown() */
-enum Shutdown_Mode
+enum Db_Shutdown_Mode
 {
     /** Only SYSDBA and the owner, many connections */
     case Multi;
@@ -64,7 +64,7 @@ enum Shutdown_Mode
 }
 
 /** @see Service::shutdown() */
-enum Shutdown_Method
+enum Db_Shutdown_Method
 {
     /** Disconnect remaining attachments after the timeout */
     case Force;
@@ -75,7 +75,7 @@ enum Shutdown_Method
 }
 
 /** @see Service::online() */
-enum Online_Mode
+enum Db_Online_Mode
 {
     case Normal;
     case Multi;
@@ -83,7 +83,7 @@ enum Online_Mode
 }
 
 /** @see Service::set_write_mode() */
-enum Write_Mode
+enum Db_Write_Mode
 {
     /** Forced writes on */
     case Sync;
@@ -92,7 +92,7 @@ enum Write_Mode
 }
 
 /** @see Service::set_access_mode() */
-enum Access_Mode
+enum Db_Access_Mode
 {
     case ReadWrite;
     case ReadOnly;
@@ -752,11 +752,11 @@ class Service
      *
      * @param int $timeout seconds to wait before $method applies, 0-32767
      */
-    public function shutdown(string $dbname, Shutdown_Method $method, int $timeout,
-        Shutdown_Mode $mode = \FireBird\Shutdown_Mode::Multi): void { die; }
+    public function shutdown(string $dbname, Db_Shutdown_Method $method, int $timeout,
+        Db_Shutdown_Mode $mode = \FireBird\Db_Shutdown_Mode::Multi): void { die; }
 
     /** Brings the database (partly) back online. Disconnects on error. */
-    public function online(string $dbname, Online_Mode $mode = \FireBird\Online_Mode::Normal): void { die; }
+    public function online(string $dbname, Db_Online_Mode $mode = \FireBird\Db_Online_Mode::Normal): void { die; }
 
     /**
      * Sets the database page cache size. Disconnects on error.
@@ -773,10 +773,10 @@ class Service
     public function set_sweep_interval(string $dbname, int $interval): void { die; }
 
     /** Turns forced writes on or off. Disconnects on error. */
-    public function set_write_mode(string $dbname, Write_Mode $mode): void { die; }
+    public function set_write_mode(string $dbname, Db_Write_Mode $mode): void { die; }
 
     /** Makes the database read-only or read-write. Disconnects on error. */
-    public function set_access_mode(string $dbname, Access_Mode $mode): void { die; }
+    public function set_access_mode(string $dbname, Db_Access_Mode $mode): void { die; }
 
     /** Sweeps the database (gfix -sweep). Disconnects on error. */
     public function sweep(string $dbname): void { die; }

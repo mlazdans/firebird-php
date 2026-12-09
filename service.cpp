@@ -184,10 +184,10 @@ PHP_METHOD(FireBird_Service, shutdown)
 
     ZEND_PARSE_PARAMETERS_START(3, 4)
         Z_PARAM_STR(dbname)
-        Z_PARAM_OBJ_OF_CLASS(method, FireBird_Shutdown_Method_ce)
+        Z_PARAM_OBJ_OF_CLASS(method, FireBird_Db_Shutdown_Method_ce)
         Z_PARAM_LONG(timeout)
         Z_PARAM_OPTIONAL
-        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Shutdown_Mode_ce)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Shutdown_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     // gfix limit
@@ -195,7 +195,7 @@ PHP_METHOD(FireBird_Service, shutdown)
         zend_argument_value_error(3, "must be between 0 and 32767");
         RETURN_THROWS();
     }
-    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Shutdown_Mode_ce, "Multi");
+    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Db_Shutdown_Mode_ce, "Multi");
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
@@ -212,10 +212,10 @@ PHP_METHOD(FireBird_Service, online)
     ZEND_PARSE_PARAMETERS_START(1, 2)
         Z_PARAM_STR(dbname)
         Z_PARAM_OPTIONAL
-        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Online_Mode_ce)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Online_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Online_Mode_ce, "Normal");
+    if (!mode) mode = zend_enum_get_case_cstr(FireBird_Db_Online_Mode_ce, "Normal");
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
 
@@ -279,7 +279,7 @@ PHP_METHOD(FireBird_Service, set_write_mode)
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
         Z_PARAM_STR(dbname)
-        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Write_Mode_ce)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Write_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
@@ -296,7 +296,7 @@ PHP_METHOD(FireBird_Service, set_access_mode)
 
     ZEND_PARSE_PARAMETERS_START(2, 2)
         Z_PARAM_STR(dbname)
-        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Access_Mode_ce)
+        Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Access_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);

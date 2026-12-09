@@ -35,7 +35,7 @@ function svc(): \FireBird\Service {
     print "--- attachments method fails while attached\n";
     $svc = svc();
     try {
-        $svc->shutdown($path, \FireBird\Shutdown_Method::Attachments, 1, \FireBird\Shutdown_Mode::Full);
+        $svc->shutdown($path, \FireBird\Db_Shutdown_Method::Attachments, 1, \FireBird\Db_Shutdown_Mode::Full);
     } catch (\FireBird\Fb_Server_Exception $e) {
         print $e->getMessage() . "\n";
     }
@@ -48,11 +48,11 @@ function svc(): \FireBird\Service {
     print "--- force shutdown\n";
     $svc = svc();
     try {
-        $svc->shutdown($path, \FireBird\Shutdown_Method::Force, 32768);
+        $svc->shutdown($path, \FireBird\Db_Shutdown_Method::Force, 32768);
     } catch (\ValueError $e) {
         print $e->getMessage() . "\n";
     }
-    $svc->shutdown($path, \FireBird\Shutdown_Method::Force, 0, \FireBird\Shutdown_Mode::Full);
+    $svc->shutdown($path, \FireBird\Db_Shutdown_Method::Force, 0, \FireBird\Db_Shutdown_Mode::Full);
     try {
         $db->start_transaction();
     } catch (\FireBird\Fb_Server_Exception $e) {
@@ -66,7 +66,7 @@ function svc(): \FireBird\Service {
     }
 
     print "--- online multi, then normal\n";
-    $svc->online($path, \FireBird\Online_Mode::Multi);
+    $svc->online($path, \FireBird\Db_Online_Mode::Multi);
     \FireBird\Database::connect($a)->disconnect();
     $svc->online($path);
     \FireBird\Database::connect($a)->drop();

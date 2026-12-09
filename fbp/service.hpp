@@ -43,40 +43,40 @@ using namespace Firebird;
 
 namespace FBP {
 
-enum class Shutdown_Mode : unsigned char {
+enum class Db_Shutdown_Mode : unsigned char {
     Multi = isc_spb_prp_sm_multi,
     Single = isc_spb_prp_sm_single,
     Full = isc_spb_prp_sm_full,
 };
 
-enum class Shutdown_Method : unsigned char {
+enum class Db_Shutdown_Method : unsigned char {
     Force = isc_spb_prp_force_shutdown,
     Attachments = isc_spb_prp_attachments_shutdown,
     Transactions = isc_spb_prp_transactions_shutdown,
 };
 
-enum class Online_Mode : unsigned char {
+enum class Db_Online_Mode : unsigned char {
     Normal = isc_spb_prp_sm_normal,
     Multi = isc_spb_prp_sm_multi,
     Single = isc_spb_prp_sm_single,
 };
 
-enum class Write_Mode : unsigned char {
+enum class Db_Write_Mode : unsigned char {
     Sync = isc_spb_prp_wm_sync,
     Async = isc_spb_prp_wm_async,
 };
 
-enum class Access_Mode : unsigned char {
+enum class Db_Access_Mode : unsigned char {
     ReadWrite = isc_spb_prp_am_readwrite,
     ReadOnly = isc_spb_prp_am_readonly,
 };
 
 // PHP enum case -> C++ enum
-Shutdown_Mode to_shutdown_mode(zend_object *e);
-Shutdown_Method to_shutdown_method(zend_object *e);
-Online_Mode to_online_mode(zend_object *e);
-Write_Mode to_write_mode(zend_object *e);
-Access_Mode to_access_mode(zend_object *e);
+Db_Shutdown_Mode to_shutdown_mode(zend_object *e);
+Db_Shutdown_Method to_shutdown_method(zend_object *e);
+Db_Online_Mode to_online_mode(zend_object *e);
+Db_Write_Mode to_write_mode(zend_object *e);
+Db_Access_Mode to_access_mode(zend_object *e);
 
 class Service: Base
 {
@@ -101,12 +101,12 @@ public:
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
     void restore(zend_string *bkp_file, php_stream *in, zend_string *dbname, zend_long options,
         zend_fcall_info *fci, zend_fcall_info_cache *fcc);
-    void shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout);
-    void online(zend_string *dbname, Online_Mode mode);
+    void shutdown(zend_string *dbname, Db_Shutdown_Mode mode, Db_Shutdown_Method method, zend_long timeout);
+    void online(zend_string *dbname, Db_Online_Mode mode);
     void set_page_buffers(zend_string *dbname, zend_long buffers);
     void set_sweep_interval(zend_string *dbname, zend_long interval);
-    void set_write_mode(zend_string *dbname, Write_Mode mode);
-    void set_access_mode(zend_string *dbname, Access_Mode mode);
+    void set_write_mode(zend_string *dbname, Db_Write_Mode mode);
+    void set_access_mode(zend_string *dbname, Db_Access_Mode mode);
     void sweep(zend_string *dbname);
     void get_server_log(php_stream *out, zend_fcall_info *fci, zend_fcall_info_cache *fcc);
 };

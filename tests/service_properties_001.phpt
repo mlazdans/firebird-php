@@ -51,8 +51,8 @@ function info(\FireBird\Connect_Args $a): void {
 
     $svc->set_page_buffers($path, 1000);
     $svc->set_sweep_interval($path, 0);
-    $svc->set_write_mode($path, \FireBird\Write_Mode::Async);
-    $svc->set_access_mode($path, \FireBird\Access_Mode::ReadOnly);
+    $svc->set_write_mode($path, \FireBird\Db_Write_Mode::Async);
+    $svc->set_access_mode($path, \FireBird\Db_Access_Mode::ReadOnly);
     info($a);
 
     print "--- read-only blocks other changes\n";
@@ -63,10 +63,10 @@ function info(\FireBird\Connect_Args $a): void {
     }
 
     $svc = svc();
-    $svc->set_access_mode($path, \FireBird\Access_Mode::ReadWrite);
+    $svc->set_access_mode($path, \FireBird\Db_Access_Mode::ReadWrite);
     $svc->set_page_buffers($path, 0);
     $svc->set_sweep_interval($path, 20000);
-    $svc->set_write_mode($path, \FireBird\Write_Mode::Sync);
+    $svc->set_write_mode($path, \FireBird\Db_Write_Mode::Sync);
     info($a);
 
     print "--- below server minimum\n";

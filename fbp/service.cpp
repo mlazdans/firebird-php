@@ -359,38 +359,38 @@ void Service::restore(zend_string *bkp_file, php_stream *in, zend_string *dbname
     run(spb.get(), nullptr, bkp_file ? nullptr : in, fci, fcc);
 }
 
-Shutdown_Mode to_shutdown_mode(zend_object *e)
+Db_Shutdown_Mode to_shutdown_mode(zend_object *e)
 {
-    if (fbu_is_enum_case(e, "Multi")) return Shutdown_Mode::Multi;
-    if (fbu_is_enum_case(e, "Single")) return Shutdown_Mode::Single;
-    return Shutdown_Mode::Full;
+    if (fbu_is_enum_case(e, "Multi")) return Db_Shutdown_Mode::Multi;
+    if (fbu_is_enum_case(e, "Single")) return Db_Shutdown_Mode::Single;
+    return Db_Shutdown_Mode::Full;
 }
 
-Shutdown_Method to_shutdown_method(zend_object *e)
+Db_Shutdown_Method to_shutdown_method(zend_object *e)
 {
-    if (fbu_is_enum_case(e, "Attachments")) return Shutdown_Method::Attachments;
-    if (fbu_is_enum_case(e, "Transactions")) return Shutdown_Method::Transactions;
-    return Shutdown_Method::Force;
+    if (fbu_is_enum_case(e, "Attachments")) return Db_Shutdown_Method::Attachments;
+    if (fbu_is_enum_case(e, "Transactions")) return Db_Shutdown_Method::Transactions;
+    return Db_Shutdown_Method::Force;
 }
 
-Online_Mode to_online_mode(zend_object *e)
+Db_Online_Mode to_online_mode(zend_object *e)
 {
-    if (fbu_is_enum_case(e, "Multi")) return Online_Mode::Multi;
-    if (fbu_is_enum_case(e, "Single")) return Online_Mode::Single;
-    return Online_Mode::Normal;
+    if (fbu_is_enum_case(e, "Multi")) return Db_Online_Mode::Multi;
+    if (fbu_is_enum_case(e, "Single")) return Db_Online_Mode::Single;
+    return Db_Online_Mode::Normal;
 }
 
-Write_Mode to_write_mode(zend_object *e)
+Db_Write_Mode to_write_mode(zend_object *e)
 {
-    return fbu_is_enum_case(e, "Async") ? Write_Mode::Async : Write_Mode::Sync;
+    return fbu_is_enum_case(e, "Async") ? Db_Write_Mode::Async : Db_Write_Mode::Sync;
 }
 
-Access_Mode to_access_mode(zend_object *e)
+Db_Access_Mode to_access_mode(zend_object *e)
 {
-    return fbu_is_enum_case(e, "ReadOnly") ? Access_Mode::ReadOnly : Access_Mode::ReadWrite;
+    return fbu_is_enum_case(e, "ReadOnly") ? Db_Access_Mode::ReadOnly : Db_Access_Mode::ReadWrite;
 }
 
-void Service::shutdown(zend_string *dbname, Shutdown_Mode mode, Shutdown_Method method, zend_long timeout)
+void Service::shutdown(zend_string *dbname, Db_Shutdown_Mode mode, Db_Shutdown_Method method, zend_long timeout)
 {
     XpbBuilderPtr spb(master->getUtilInterface()->getXpbBuilder(&st, IXpbBuilder::SPB_START, NULL, 0));
     const unsigned char m = static_cast<unsigned char>(mode);
@@ -427,7 +427,7 @@ void Service::set_property_byte(zend_string *dbname, unsigned char tag, unsigned
     run(spb.get(), nullptr, nullptr, nullptr, nullptr);
 }
 
-void Service::online(zend_string *dbname, Online_Mode mode)
+void Service::online(zend_string *dbname, Db_Online_Mode mode)
 {
     set_property_byte(dbname, isc_spb_prp_online_mode, static_cast<unsigned char>(mode));
 }
@@ -442,12 +442,12 @@ void Service::set_sweep_interval(zend_string *dbname, zend_long interval)
     set_property_int(dbname, isc_spb_prp_sweep_interval, interval);
 }
 
-void Service::set_write_mode(zend_string *dbname, Write_Mode mode)
+void Service::set_write_mode(zend_string *dbname, Db_Write_Mode mode)
 {
     set_property_byte(dbname, isc_spb_prp_write_mode, static_cast<unsigned char>(mode));
 }
 
-void Service::set_access_mode(zend_string *dbname, Access_Mode mode)
+void Service::set_access_mode(zend_string *dbname, Db_Access_Mode mode)
 {
     set_property_byte(dbname, isc_spb_prp_access_mode, static_cast<unsigned char>(mode));
 }

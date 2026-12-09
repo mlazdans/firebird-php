@@ -190,11 +190,11 @@ zend_class_entry *FireBird_Fb_Value_Exception_ce;
 zend_class_entry *FireBird_Fb_Logic_Exception_ce;
 zend_class_entry *FireBird_Fb_Server_Exception_ce;
 zend_class_entry *FireBird_Service_ce;
-zend_class_entry *FireBird_Shutdown_Mode_ce;
-zend_class_entry *FireBird_Shutdown_Method_ce;
-zend_class_entry *FireBird_Online_Mode_ce;
-zend_class_entry *FireBird_Write_Mode_ce;
-zend_class_entry *FireBird_Access_Mode_ce;
+zend_class_entry *FireBird_Db_Shutdown_Mode_ce;
+zend_class_entry *FireBird_Db_Shutdown_Method_ce;
+zend_class_entry *FireBird_Db_Online_Mode_ce;
+zend_class_entry *FireBird_Db_Write_Mode_ce;
+zend_class_entry *FireBird_Db_Access_Mode_ce;
 zend_class_entry *FireBird_Table_Reserve_Mode_ce;
 zend_class_entry *FireBird_Service_Connect_Args_ce;
 zend_class_entry *FireBird_Server_Info_ce;
@@ -267,11 +267,11 @@ PHP_MINIT_FUNCTION(firebird)
     FireBird_Fb_Server_Exception_ce = register_class_FireBird_Fb_Server_Exception(FireBird_Fb_Exception_ce);
 
     FireBird_Service_ce = register_class_FireBird_Service();
-    FireBird_Shutdown_Mode_ce = register_class_FireBird_Shutdown_Mode();
-    FireBird_Shutdown_Method_ce = register_class_FireBird_Shutdown_Method();
-    FireBird_Online_Mode_ce = register_class_FireBird_Online_Mode();
-    FireBird_Write_Mode_ce = register_class_FireBird_Write_Mode();
-    FireBird_Access_Mode_ce = register_class_FireBird_Access_Mode();
+    FireBird_Db_Shutdown_Mode_ce = register_class_FireBird_Db_Shutdown_Mode();
+    FireBird_Db_Shutdown_Method_ce = register_class_FireBird_Db_Shutdown_Method();
+    FireBird_Db_Online_Mode_ce = register_class_FireBird_Db_Online_Mode();
+    FireBird_Db_Write_Mode_ce = register_class_FireBird_Db_Write_Mode();
+    FireBird_Db_Access_Mode_ce = register_class_FireBird_Db_Access_Mode();
     register_FireBird_Service_object_handlers();
 
     FireBird_Service_Connect_Args_ce = register_class_FireBird_Service_Connect_Args();

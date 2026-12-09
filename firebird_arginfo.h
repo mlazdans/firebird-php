@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 78b69e1cf7d24b124837905e263949dd48c72b84 */
+ * Stub hash: 0c6fba439474e63355bb1745a149ae7cf42b50da */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -327,14 +327,14 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_shutdown, 0, 3, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO(0, method, FireBird\\Shutdown_Method, 0)
+	ZEND_ARG_OBJ_INFO(0, method, FireBird\\Db_Shutdown_Method, 0)
 	ZEND_ARG_TYPE_INFO(0, timeout, IS_LONG, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Shutdown_Mode, 0, "FireBird\\Shutdown_Mode::Multi")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Db_Shutdown_Mode, 0, "FireBird\\Db_Shutdown_Mode::Multi")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_online, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Online_Mode, 0, "FireBird\\Online_Mode::Normal")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Db_Online_Mode, 0, "FireBird\\Db_Online_Mode::Normal")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_page_buffers, 0, 2, IS_VOID, 0)
@@ -349,12 +349,12 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_write_mode, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Write_Mode, 0)
+	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Db_Write_Mode, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_set_access_mode, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, dbname, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Access_Mode, 0)
+	ZEND_ARG_OBJ_INFO(0, mode, FireBird\\Db_Access_Mode, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_FireBird_Service_sweep, 0, 1, IS_VOID, 0)
@@ -762,9 +762,9 @@ static zend_class_entry *register_class_FireBird_Blob_Seek(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Shutdown_Mode(void)
+static zend_class_entry *register_class_FireBird_Db_Shutdown_Mode(void)
 {
-	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Shutdown_Mode", IS_UNDEF, NULL);
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Db_Shutdown_Mode", IS_UNDEF, NULL);
 
 	zend_enum_add_case_cstr(class_entry, "Multi", NULL);
 
@@ -775,9 +775,9 @@ static zend_class_entry *register_class_FireBird_Shutdown_Mode(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Shutdown_Method(void)
+static zend_class_entry *register_class_FireBird_Db_Shutdown_Method(void)
 {
-	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Shutdown_Method", IS_UNDEF, NULL);
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Db_Shutdown_Method", IS_UNDEF, NULL);
 
 	zend_enum_add_case_cstr(class_entry, "Force", NULL);
 
@@ -788,9 +788,9 @@ static zend_class_entry *register_class_FireBird_Shutdown_Method(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Online_Mode(void)
+static zend_class_entry *register_class_FireBird_Db_Online_Mode(void)
 {
-	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Online_Mode", IS_UNDEF, NULL);
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Db_Online_Mode", IS_UNDEF, NULL);
 
 	zend_enum_add_case_cstr(class_entry, "Normal", NULL);
 
@@ -801,9 +801,9 @@ static zend_class_entry *register_class_FireBird_Online_Mode(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Write_Mode(void)
+static zend_class_entry *register_class_FireBird_Db_Write_Mode(void)
 {
-	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Write_Mode", IS_UNDEF, NULL);
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Db_Write_Mode", IS_UNDEF, NULL);
 
 	zend_enum_add_case_cstr(class_entry, "Sync", NULL);
 
@@ -812,9 +812,9 @@ static zend_class_entry *register_class_FireBird_Write_Mode(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_FireBird_Access_Mode(void)
+static zend_class_entry *register_class_FireBird_Db_Access_Mode(void)
 {
-	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Access_Mode", IS_UNDEF, NULL);
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Db_Access_Mode", IS_UNDEF, NULL);
 
 	zend_enum_add_case_cstr(class_entry, "ReadWrite", NULL);
 
