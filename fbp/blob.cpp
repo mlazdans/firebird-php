@@ -44,7 +44,8 @@ ISC_QUAD Blob::create()
 {
     blob = tra.create_blob(&info.id);
 
-    query_info();
+    // A new blob is empty: no info round trip. create_blob() makes stream blobs.
+    info.type = 1;
     info.is_writable = 1;
 
     return info.id;
