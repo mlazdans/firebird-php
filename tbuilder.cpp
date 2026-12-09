@@ -122,12 +122,12 @@ PHP_METHOD(FireBird_Transaction_Builder, isolation_read_committed_read_consisten
 PHP_METHOD(FireBird_Transaction_Builder, reserving_table)
 {
     zend_string *table;
-    zend_long mode = FBP_RESERVE_SHARED_READ;
+    zend_object *mode_obj = NULL;
 
     ZEND_PARSE_PARAMETERS_START(1, 2)
         Z_PARAM_STR(table)
         Z_PARAM_OPTIONAL
-        Z_PARAM_LONG(mode)
+        Z_PARAM_OBJ_OF_CLASS(mode_obj, FireBird_Table_Reserve_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
     if (!ZSTR_LEN(table)) {
@@ -135,10 +135,11 @@ PHP_METHOD(FireBird_Transaction_Builder, reserving_table)
         RETURN_THROWS();
     }
 
-    if (mode < FBP_RESERVE_SHARED_READ || mode > FBP_RESERVE_PROTECTED_WRITE) {
-        zend_argument_value_error(2, "must be one of Transaction_Builder::SHARED_READ, PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE");
-        RETURN_THROWS();
-    }
+    zend_long mode = !mode_obj ? FBP_RESERVE_SHARED_READ
+        : fbu_is_enum_case(mode_obj, "SharedRead") ? FBP_RESERVE_SHARED_READ
+        : fbu_is_enum_case(mode_obj, "SharedWrite") ? FBP_RESERVE_SHARED_WRITE
+        : fbu_is_enum_case(mode_obj, "ProtectedRead") ? FBP_RESERVE_PROTECTED_READ
+        : FBP_RESERVE_PROTECTED_WRITE;
 
     firebird_tbuilder *builder = get_firebird_tbuilder_from_zval(ZEND_THIS);
 

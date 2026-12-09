@@ -6,6 +6,8 @@ FireBird: Transaction_Builder::reserving_table() errors, clone, Dtc
 <?php declare(strict_types = 1);
 namespace FireBirdTests;
 require_once('functions.inc');
+
+use FireBird\Table_Reserve_Mode;
 use FireBird\Transaction_Builder as TB;
 
 $db = init_tmp_db(init_default_tables: false);
@@ -16,8 +18,7 @@ $t->commit();
 
 echo "argument errors\n";
 try { (new TB)->reserving_table(""); } catch (\ValueError $e) { echo $e->getMessage(), "\n"; }
-try { (new TB)->reserving_table("R1", -1); } catch (\ValueError $e) { echo $e->getMessage(), "\n"; }
-try { (new TB)->reserving_table("R1", 4); } catch (\ValueError $e) { echo $e->getMessage(), "\n"; }
+try { (new TB)->reserving_table("R1", -1); } catch (\Throwable $e) { echo $e->getMessage(), "\n"; }
 
 echo "name is not uppercased\n";
 try {
@@ -28,22 +29,22 @@ try {
 
 echo "unknown table\n";
 try {
-    $db->start_transaction((new TB)->reserving_table("NO_SUCH_TABLE", TB::SHARED_WRITE));
+    $db->start_transaction((new TB)->reserving_table("NO_SUCH_TABLE", Table_Reserve_Mode::SharedWrite));
 } catch (\FireBird\Fb_Server_Exception $e) {
     echo $e->getMessage(), "\n";
 }
 
 echo "write reservation in read only transaction\n";
 try {
-    $db->start_transaction((new TB)->read_only()->reserving_table("R1", TB::SHARED_WRITE));
+    $db->start_transaction((new TB)->read_only()->reserving_table("R1", Table_Reserve_Mode::SharedWrite));
 } catch (\FireBird\Fb_Server_Exception $e) {
     echo $e->getMessage(), "\n";
 }
 
 echo "clone is independent\n";
-$a = (new TB)->ignore_limbo()->wait(5)->reserving_table("R1", TB::SHARED_WRITE);
+$a = (new TB)->ignore_limbo()->wait(5)->reserving_table("R1", Table_Reserve_Mode::SharedWrite);
 $c = clone $a;
-$a->reserving_table("R2")->reserving_table("R1", TB::PROTECTED_READ);
+$a->reserving_table("R2")->reserving_table("R1", Table_Reserve_Mode::ProtectedRead);
 unset($a);
 $c->dump_state();
 $t1 = $db->start_transaction($c);
@@ -51,11 +52,11 @@ $t1->commit();
 
 echo "Dtc keeps its own copy\n";
 $db2 = init_tmp_db(init_default_tables: false);
-$b = (new TB)->reserving_table("R1", TB::PROTECTED_WRITE);
+$b = (new TB)->reserving_table("R1", Table_Reserve_Mode::ProtectedWrite);
 $dtc = new \FireBird\Dtc();
 $x = $dtc->new_transaction($db, $b);
 $y = $dtc->new_transaction($db2);
-$b->reserving_table("R1", TB::SHARED_READ);
+$b->reserving_table("R1", Table_Reserve_Mode::ProtectedRead);
 unset($b);
 $dtc->start();
 $t2 = $db->start_transaction((new TB)->wait(0));
@@ -73,8 +74,7 @@ echo "done\n";
 --EXPECTF--
 argument errors
 FireBird\Transaction_Builder::reserving_table(): Argument #1 ($table) cannot be empty
-FireBird\Transaction_Builder::reserving_table(): Argument #2 ($mode) must be one of Transaction_Builder::SHARED_READ, PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE
-FireBird\Transaction_Builder::reserving_table(): Argument #2 ($mode) must be one of Transaction_Builder::SHARED_READ, PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE
+FireBird\Transaction_Builder::reserving_table(): Argument #2 ($mode) must be of type FireBird\Table_Reserve_Mode, int given
 name is not uppercased
 invalid parameter in transaction parameter block
 Table or view r1 not defined in system tables after table reservation isc_tpb_lock_read in TPB

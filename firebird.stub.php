@@ -98,6 +98,19 @@ enum Access_Mode
     case ReadOnly;
 }
 
+/** @see Transaction_Builder::reserving_table() */
+enum Table_Reserve_Mode
+{
+    /** We read, others read and write */
+    case SharedRead;
+    /** We read and write, others read and write (except table stability and PROTECTED) */
+    case SharedWrite;
+    /** We read, others only read */
+    case ProtectedRead;
+    /** We read and write, others only read */
+    case ProtectedWrite;
+}
+
 function get_client_version(): float { die; }
 function get_client_major_version(): int { die; }
 function get_client_minor_version(): int { die; }
@@ -313,7 +326,6 @@ class Distributed_Transaction extends Queryable
     private function __construct() {}
 }
 
-// TODO: auto commit/rollback flag?
 class Database_Transaction extends Queryable implements Transaction
 {
     private function __construct() {}
@@ -829,25 +841,13 @@ class Transaction_Builder
      */
     public function wait(int $lock_timeout = -1): Transaction_Builder { die; }
 
-    // | RESTART REQUESTS // The exact semantics and effects of this clause are not clear, and we recommend you do not use this clause.
-
-    /** @cvalue FBP_RESERVE_SHARED_READ */
-    public const int SHARED_READ = UNKNOWN;
-    /** @cvalue FBP_RESERVE_PROTECTED_READ */
-    public const int PROTECTED_READ = UNKNOWN;
-    /** @cvalue FBP_RESERVE_SHARED_WRITE */
-    public const int SHARED_WRITE = UNKNOWN;
-    /** @cvalue FBP_RESERVE_PROTECTED_WRITE */
-    public const int PROTECTED_WRITE = UNKNOWN;
-
     /**
      * RESERVING clause: lock a table when the transaction starts.
      * One mode per table, calling again for the same table replaces it.
      *
      * @param string $table Exact table name, not uppercased: "t1" does not find T1
-     * @param int $mode Transaction_Builder::SHARED_READ (default), PROTECTED_READ, SHARED_WRITE or PROTECTED_WRITE
      */
-    public function reserving_table(string $table, int $mode = Transaction_Builder::SHARED_READ): Transaction_Builder { die; }
+    public function reserving_table(string $table, Table_Reserve_Mode $mode = Table_Reserve_Mode::SharedRead): Transaction_Builder { die; }
 
     /**
      * Isolation Level SNAPSHOT - the default level. Also known as "concurrency"

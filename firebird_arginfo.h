@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 7c65afc5decc13016a99f6c32f4940e568275aae */
+ * Stub hash: 78b69e1cf7d24b124837905e263949dd48c72b84 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FireBird_get_client_version, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -387,7 +387,7 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_reserving_table, 0, 1, FireBird\\Transaction_Builder, 0)
 	ZEND_ARG_TYPE_INFO(0, table, IS_STRING, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, mode, IS_LONG, 0, "FireBird\\Transaction_Builder::SHARED_READ")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, FireBird\\Table_Reserve_Mode, 0, "FireBird\\Table_Reserve_Mode::SharedRead")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_FireBird_Transaction_Builder_isolation_snapshot, 0, 0, FireBird\\Transaction_Builder, 0)
@@ -823,6 +823,21 @@ static zend_class_entry *register_class_FireBird_Access_Mode(void)
 	return class_entry;
 }
 
+static zend_class_entry *register_class_FireBird_Table_Reserve_Mode(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("FireBird\\Table_Reserve_Mode", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "SharedRead", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "SharedWrite", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "ProtectedRead", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "ProtectedWrite", NULL);
+
+	return class_entry;
+}
+
 static zend_class_entry *register_class_FireBird_Transaction(void)
 {
 	zend_class_entry ce, *class_entry;
@@ -1202,30 +1217,6 @@ static zend_class_entry *register_class_FireBird_Transaction_Builder(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "FireBird", "Transaction_Builder", class_FireBird_Transaction_Builder_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
-
-	zval const_SHARED_READ_value;
-	ZVAL_LONG(&const_SHARED_READ_value, FBP_RESERVE_SHARED_READ);
-	zend_string *const_SHARED_READ_name = zend_string_init_interned("SHARED_READ", sizeof("SHARED_READ") - 1, true);
-	zend_declare_typed_class_constant(class_entry, const_SHARED_READ_name, &const_SHARED_READ_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release_ex(const_SHARED_READ_name, true);
-
-	zval const_PROTECTED_READ_value;
-	ZVAL_LONG(&const_PROTECTED_READ_value, FBP_RESERVE_PROTECTED_READ);
-	zend_string *const_PROTECTED_READ_name = zend_string_init_interned("PROTECTED_READ", sizeof("PROTECTED_READ") - 1, true);
-	zend_declare_typed_class_constant(class_entry, const_PROTECTED_READ_name, &const_PROTECTED_READ_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release_ex(const_PROTECTED_READ_name, true);
-
-	zval const_SHARED_WRITE_value;
-	ZVAL_LONG(&const_SHARED_WRITE_value, FBP_RESERVE_SHARED_WRITE);
-	zend_string *const_SHARED_WRITE_name = zend_string_init_interned("SHARED_WRITE", sizeof("SHARED_WRITE") - 1, true);
-	zend_declare_typed_class_constant(class_entry, const_SHARED_WRITE_name, &const_SHARED_WRITE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release_ex(const_SHARED_WRITE_name, true);
-
-	zval const_PROTECTED_WRITE_value;
-	ZVAL_LONG(&const_PROTECTED_WRITE_value, FBP_RESERVE_PROTECTED_WRITE);
-	zend_string *const_PROTECTED_WRITE_name = zend_string_init_interned("PROTECTED_WRITE", sizeof("PROTECTED_WRITE") - 1, true);
-	zend_declare_typed_class_constant(class_entry, const_PROTECTED_WRITE_name, &const_PROTECTED_WRITE_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release_ex(const_PROTECTED_WRITE_name, true);
 
 	zval property_is_read_only_default_value;
 	ZVAL_UNDEF(&property_is_read_only_default_value);

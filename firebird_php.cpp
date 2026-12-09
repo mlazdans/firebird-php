@@ -195,6 +195,7 @@ zend_class_entry *FireBird_Shutdown_Method_ce;
 zend_class_entry *FireBird_Online_Mode_ce;
 zend_class_entry *FireBird_Write_Mode_ce;
 zend_class_entry *FireBird_Access_Mode_ce;
+zend_class_entry *FireBird_Table_Reserve_Mode_ce;
 zend_class_entry *FireBird_Service_Connect_Args_ce;
 zend_class_entry *FireBird_Server_Info_ce;
 zend_class_entry *FireBird_Server_Db_Info_ce;
@@ -223,6 +224,7 @@ PHP_MINIT_FUNCTION(firebird)
 
     FireBird_Transaction_Builder_ce = register_class_FireBird_Transaction_Builder();
     register_FireBird_Transaction_Builder_object_handlers();
+    FireBird_Table_Reserve_Mode_ce = register_class_FireBird_Table_Reserve_Mode();
 
     FireBird_Database_ce = register_class_FireBird_Database();
     register_FireBird_Database_object_handlers();
