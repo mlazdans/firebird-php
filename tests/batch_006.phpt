@@ -41,7 +41,7 @@ function exception_name(\Throwable $e): string
     $b->add_array([[3, "x"], [4, null]]);
     counters("add_array(2 rows)", $b);
 
-    // No rows are added, but the blob of the row before the bad one stays: 16 + 2 -> 20
+    // Adds nothing: neither the rows nor the blob of the row before the bad one
     try {
         $b->add_array([[5, "yy"], [[], null]]);
     } catch (\FireBird\Fb_Value_Exception $e) {
@@ -86,6 +86,10 @@ function exception_name(\Throwable $e): string
             $result = exception_name($e);
         }
         printf("%-21s %s: %s\n", "add_array($n $what)", $bytes, $result);
+
+        // Empty after execute(), also after a refused one
+        $b->add(2, $value);
+        printf("%-21s %d rows\n", "add + execute()", count($b->execute($t)->counts));
         $b->free();
     }
 
@@ -99,13 +103,17 @@ add(1, null)          pending_bytes=20  total_bytes=20  blob_count=0 blob_bytes=
 add(2, "hello")       pending_bytes=40  total_bytes=40  blob_count=1 blob_bytes=24
 add_array(2 rows)     pending_bytes=80  total_bytes=80  blob_count=2 blob_bytes=44
 add_array(bad row 2)  Fb_Value_Exception: Row 1: Argument 1: type mismatch 'array' to SQL type 'INTEGER'
-                      pending_bytes=80  total_bytes=80  blob_count=3 blob_bytes=64
+                      pending_bytes=80  total_bytes=80  blob_count=2 blob_bytes=44
 execute()             4 rows
                       pending_bytes=0   total_bytes=80  blob_count=0 blob_bytes=0
 add + cancel()        pending_bytes=0   total_bytes=100 blob_count=0 blob_bytes=0
 read after free()     Fb_Logic_Exception: Batch has been freed
 buffer_bytes_size=1048576
 add_array(52428 rows) pending_bytes=1048560: executed
+add + execute()       1 rows
 add_array(52429 rows) pending_bytes=1048580: Fb_Server_Exception: Internal buffer overflow - batch too big
+add + execute()       1 rows
 add_array(1032 blobs) blob_bytes=1048512: executed
+add + execute()       1 rows
 add_array(1033 blobs) blob_bytes=1049528: Fb_Server_Exception: Dynamic SQL Error; SQL error code = -104; Unknown blob ID %s in the batch message
+add + execute()       1 rows

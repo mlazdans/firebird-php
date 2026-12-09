@@ -33,10 +33,11 @@ class Statement;
 // IStatement::createBatch(). The IBatch needs its statement until execute: Firebird
 // fails with "invalid request handle" once the statement is freed. The remote client
 // keeps one batch per statement: a second one mixes its rows into the first.
-// Blobs added since execute()/cancel(), including those of rows that failed to bind
+// Blobs added since execute()/cancel(); last_id is the last batch blob ID handed out
 struct Batch_Blob_Stats {
     uint64_t count = 0, bytes = 0;
     unsigned align = 0;
+    uint64_t last_id = 0;
 };
 
 class Batch: Base

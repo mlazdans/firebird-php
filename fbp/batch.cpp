@@ -30,19 +30,44 @@ namespace FBP {
 
 namespace {
 
-// Blob arguments of a batch row are added to the batch itself
+// Blob arguments of a batch row get their batch blob IDs while binding, but reach the
+// batch only in send(), after every row is bound: a bad row leaves nothing behind
 struct Batch_Blob_Binder: Blob_Binder {
+    struct Pending {
+        ISC_QUAD id;
+        zend_string *str;       // Added as data, or
+        ISC_QUAD existing;      // registered when str is null
+    };
+
     IBatch *batch;
     ThrowStatusWrapper &st;
     Batch_Blob_Stats &stats;
+    std::vector<Pending> pending;
+
     Batch_Blob_Binder(IBatch *batch, ThrowStatusWrapper &st, Batch_Blob_Stats &stats)
         : batch(batch), st(st), stats(stats) {}
 
-    ISC_QUAD from_id(const ISC_QUAD &id) override
+    ~Batch_Blob_Binder()
     {
-        ISC_QUAD batch_id;
-        batch->registerBlob(&st, &id, &batch_id);
-        return batch_id;
+        for (auto &p: pending) {
+            if (p.str) zend_string_release(p.str);
+        }
+    }
+
+    // Unique until the batch is executed or cancelled; 0 would mean no blob
+    ISC_QUAD next_id()
+    {
+        ISC_QUAD id;
+        stats.last_id++;
+        id.gds_quad_high = static_cast<ISC_LONG>(stats.last_id >> 32);
+        id.gds_quad_low = static_cast<ISC_ULONG>(stats.last_id);
+        return id;
+    }
+
+    ISC_QUAD from_id(const ISC_QUAD &existing) override
+    {
+        pending.push_back({next_id(), nullptr, existing});
+        return pending.back().id;
     }
 
     ISC_QUAD from_string(zend_string *s) override
@@ -50,17 +75,28 @@ struct Batch_Blob_Binder: Blob_Binder {
         if (ZSTR_LEN(s) > UINT_MAX) {
             throw Php_Firebird_Exception(FireBird_Fb_Value_Exception_ce, "Blob too large for a batch");
         }
-        ISC_QUAD batch_id;
-        batch->addBlob(&st, static_cast<unsigned>(ZSTR_LEN(s)), ZSTR_VAL(s), &batch_id, 0, nullptr);
+        pending.push_back({next_id(), nullptr, {}});
+        pending.back().str = zend_string_copy(s);
+        return pending.back().id;
+    }
 
-        // As stored in the batch blob buffer: id, length and BPB length header, then data,
-        // padded to the alignment (known to the client after the first addBlob)
-        if (!stats.align) stats.align = batch->getBlobAlignment(&st);
-        const uint64_t size = sizeof(ISC_QUAD) + 2 * sizeof(uint32_t) + ZSTR_LEN(s);
-        stats.count++;
-        stats.bytes += (size + stats.align - 1) / stats.align * stats.align;
+    void send()
+    {
+        for (auto &p: pending) {
+            if (!p.str) {
+                batch->registerBlob(&st, &p.existing, &p.id);
+                continue;
+            }
 
-        return batch_id;
+            batch->addBlob(&st, static_cast<unsigned>(ZSTR_LEN(p.str)), ZSTR_VAL(p.str), &p.id, 0, nullptr);
+
+            // As stored in the batch blob buffer: id, length and BPB length header, then data,
+            // padded to the alignment (known to the client after the first addBlob)
+            if (!stats.align) stats.align = batch->getBlobAlignment(&st);
+            const uint64_t size = sizeof(ISC_QUAD) + 2 * sizeof(uint32_t) + ZSTR_LEN(p.str);
+            stats.count++;
+            stats.bytes += (size + stats.align - 1) / stats.align * stats.align;
+        }
     }
 };
 
@@ -94,9 +130,10 @@ void Batch::create(zval *args)
     if (args) {
         fbu_xpb_insert_object(pb.get(), args, FireBird_Batch_Args_ce, &fbp_batch_zmap);
     }
-    // Strings bound to blob columns are added with addBlob(), which needs this policy
+    // Blob arguments are added with addBlob()/registerBlob() under IDs we choose,
+    // so they can be sent after all rows of an add() are bound
     if (stmt.has_blob_input()) {
-        pb->insertInt(&st, IBatch::TAG_BLOB_POLICY, IBatch::BLOB_ID_ENGINE);
+        pb->insertInt(&st, IBatch::TAG_BLOB_POLICY, IBatch::BLOB_ID_USER);
     }
 
     msg_len = meta->getMessageLength(&st);
@@ -142,6 +179,7 @@ void Batch::add(zval *row_list, unsigned int num_rows)
         }
     }
 
+    blobs.send();
     b->add(&st, num_rows, rows.data());
     pending_bytes += rows.size();
     total_bytes += rows.size();
