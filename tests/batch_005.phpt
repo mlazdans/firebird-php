@@ -56,7 +56,7 @@ function exception_name(\Throwable $e): string
         printf("%-23s %s\n", "execute()", exception_name($e));
     }
 
-    // Firebird keeps the batch filled after this error: the next execute fails the same way
+    // Firebird keeps the batch filled after this error, execute() cancels it: the next execute works
     $b->add(1001, "small");
     try {
         $b->execute($t);
@@ -87,7 +87,7 @@ add_array(600 rows) #2  Fb_Value_Exception: Row 599: Argument 1: type mismatch '
                         pending_bytes=0  blob_count=1198 blob_bytes=1217168
 add(1000, "small")      pending_bytes=20 blob_count=1199 blob_bytes=1217192
 execute()               Fb_Server_Exception: Dynamic SQL Error; SQL error code = -104; Unknown blob ID %s in the batch message
-add(1001) + execute()   Fb_Server_Exception: Dynamic SQL Error; SQL error code = -104; Unknown blob ID %s in the batch message
 cancel()                pending_bytes=0  blob_count=0    blob_bytes=0
 add(1002) + execute()   1 rows
+table                   ID=1001 B=small
 table                   ID=1002 B=small

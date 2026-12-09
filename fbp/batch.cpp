@@ -155,10 +155,20 @@ void Batch::execute(size_t trh, zval *result)
     }
     get_statement();
 
-    // Firebird empties the batch on execute, also when it fails
+    // The batch is empty afterwards, also when execute fails: for some errors
+    // (e.g. unknown blob ID) Firebird keeps the batch filled, so cancel it here
     pending_bytes = 0;
     blob_stats.count = blob_stats.bytes = 0;
-    IBatchCompletionState *cs = get()->execute(&st, tra.get());
+    IBatchCompletionState *cs;
+    try {
+        cs = get()->execute(&st, tra.get());
+    } catch (...) {
+        try {
+            get()->cancel(&st);
+        } catch (...) {
+        }
+        throw;
+    }
     zval counts, errors;
     array_init(&counts);
     array_init(&errors);
