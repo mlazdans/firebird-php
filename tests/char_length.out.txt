@@ -1,0 +1,7 @@
+5 x A             inserted
+5 x Ā (10 bytes)  inserted
+20 x A            Fb_Server_Exception: arithmetic exception, numeric overflow, or string truncation; string right truncation; expected length 5, actual 20
+10 x Ā (20 bytes) Fb_Server_Exception: arithmetic exception, numeric overflow, or string truncation; string right truncation; expected length 5, actual 10
+21 x A            Fb_Value_Exception: Argument 2: string of size 21 does not fit buffer of size 20
+table             ID=1 S=AAAAA
+table             ID=2 S=ĀĀĀĀĀ
