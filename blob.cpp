@@ -1,4 +1,5 @@
 #include "firebird_php.hpp"
+#include "fbp/database.hpp"
 #include "firebird_utils.h"
 
 extern "C" {
@@ -11,18 +12,26 @@ fbp_object_accessor(firebird_blob);
 fbp_object_accessor(firebird_blob_id);
 static zend_object_handlers FireBird_Blob_object_handlers, FireBird_Blob_Id_object_handlers;
 
+// Throws when the blob was freed or its database disconnected
+static FBP::Blob &get_blob(firebird_blob *blob)
+{
+    return *fbu_db(blob->dbh).get_blob(blob->blh);
+}
+
+static FBP::Blob &get_blob_z(zval *self)
+{
+    return get_blob(get_firebird_blob_from_zval(self));
+}
+
 int FireBird_Blob___construct(zval *self, zval *Transaction)
 {
     firebird_trans *tr = get_firebird_trans_from_zval(Transaction);
     firebird_blob *blob = get_firebird_blob_from_zval(self);
 
-    size_t blh;
+    try {
+        blob->blh = fbu_db(tr->dbh).blob_init(tr->trh);
+    } FBU_CATCH(return FAILURE)
 
-    if (fbu_blob_init(tr->dbh, tr->trh, &blh)) {
-        return FAILURE;
-    }
-
-    blob->blh = blh;
     blob->dbh = tr->dbh;
     blob->trh = tr->trh;
 
@@ -44,54 +53,18 @@ PHP_METHOD(FireBird_Blob, __construct)
     }
 }
 
-int FireBird_Blob_close(zval *self)
-{
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
-
-    if (fbu_blob_close(blob->dbh, blob->blh)) {
-        return FAILURE;
-    }
-
-    return SUCCESS;
-}
-
 PHP_METHOD(FireBird_Blob, close)
 {
-    if (FireBird_Blob_close(ZEND_THIS)) {
-        RETURN_THROWS();
-    }
-}
-
-int FireBird_Blob_cancel(zval *self)
-{
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
-
-    if (fbu_blob_cancel(blob->dbh, blob->blh)) {
-        return FAILURE;
-    }
-
-    return SUCCESS;
+    try {
+        get_blob_z(ZEND_THIS).close();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Blob, cancel)
 {
-    if (FireBird_Blob_cancel(ZEND_THIS)) {
-        RETURN_THROWS();
-    }
-}
-
-int FireBird_Blob_get(zval *self, zval *return_value, zend_long max_len)
-{
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
-    zend_string *data;
-
-    if (fbu_blob_get(blob->dbh, blob->blh, max_len, &data)) {
-        return FAILURE;
-    }
-
-    ZVAL_STR(return_value, data);
-
-    return SUCCESS;
+    try {
+        get_blob_z(ZEND_THIS).cancel();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Blob, get)
@@ -103,20 +76,13 @@ PHP_METHOD(FireBird_Blob, get)
         Z_PARAM_LONG(max_len)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (FireBird_Blob_get(ZEND_THIS, return_value, max_len)) {
-        RETURN_THROWS();
-    }
-}
+    zend_string *data;
 
-int FireBird_Blob_put(zval *self, const char *buf, size_t buf_size)
-{
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
+    try {
+        get_blob_z(ZEND_THIS).get_contents(max_len, &data);
+    } FBU_CATCH(RETURN_THROWS())
 
-    if (fbu_blob_put(blob->dbh, blob->blh, buf_size, buf)) {
-        return FAILURE;
-    }
-
-    return SUCCESS;
+    RETURN_STR(data);
 }
 
 PHP_METHOD(FireBird_Blob, put)
@@ -128,19 +94,18 @@ PHP_METHOD(FireBird_Blob, put)
         Z_PARAM_STRING(data, data_len)
     ZEND_PARSE_PARAMETERS_END();
 
-    if (FireBird_Blob_put(ZEND_THIS, data, data_len)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_blob_z(ZEND_THIS).put_contents(data_len, data);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 int FireBird_Blob_open(zval *self, zval *Blob_Id)
 {
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
     firebird_blob_id *id = get_firebird_blob_id_from_zval(Blob_Id);
 
-    if (fbu_blob_open(blob->dbh, blob->blh, &id->bl_id)) {
-        return FAILURE;
-    }
+    try {
+        get_blob_z(self).open(&id->bl_id);
+    } FBU_CATCH(return FAILURE)
 
     return SUCCESS;
 }
@@ -160,11 +125,9 @@ PHP_METHOD(FireBird_Blob, open)
 
 int FireBird_Blob_create(zval *self)
 {
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
-
-    if (fbu_blob_create(blob->dbh, blob->blh)) {
-        return FAILURE;
-    }
+    try {
+        get_blob_z(self).create();
+    } FBU_CATCH(return FAILURE)
 
     return SUCCESS;
 }
@@ -180,26 +143,14 @@ PHP_METHOD(FireBird_Blob, id)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_blob *blob = get_firebird_blob_from_zval(ZEND_THIS);
     const firebird_blob_info *info;
 
-    if (fbu_blob_get_info(blob->dbh, blob->blh, &info)) {
-        RETURN_THROWS();
-    }
+    try {
+        info = get_blob_z(ZEND_THIS).get_info();
+    } FBU_CATCH(RETURN_THROWS())
 
     object_init_ex(return_value, FireBird_Blob_Id_ce);
     get_firebird_blob_id_from_zval(return_value)->bl_id = info->id;
-}
-
-int FireBird_Blob_seek(zval *self, int mode, int offset, int *new_offset)
-{
-    firebird_blob *blob = get_firebird_blob_from_zval(self);
-
-    if (fbu_blob_seek(blob->dbh, blob->blh, mode, offset, new_offset)) {
-        return FAILURE;
-    }
-
-    return SUCCESS;
 }
 
 PHP_METHOD(FireBird_Blob, seek)
@@ -222,9 +173,9 @@ PHP_METHOD(FireBird_Blob, seek)
         RETURN_THROWS();
     }
 
-    if (FireBird_Blob_seek(ZEND_THIS, mode, (int)offset, &new_offset)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_blob_z(ZEND_THIS).seek(mode, (int)offset, &new_offset);
+    } FBU_CATCH(RETURN_THROWS())
 
     RETURN_LONG(new_offset);
 }
@@ -248,7 +199,9 @@ static void FireBird_Blob_free_obj(zend_object *obj)
     FBDEBUG("~%s(blob=%p)", __func__, blob);
 
     if (fbu_is_valid_blh(blob->dbh, blob->blh)) {
-        fbu_blob_free(blob->dbh, blob->blh);
+        try {
+            fbu_db(blob->dbh).blob_free(blob->blh);
+        } FBU_CATCH((void)0)
     }
 
     blob->blh = 0;
@@ -333,12 +286,11 @@ static zval* FireBird_Blob_read_property(zend_object *obj, zend_string *name, in
     }
 
     // Looked up on every read, see FireBird_Statement_read_property()
-    firebird_blob *blob = get_firebird_blob_from_obj(obj);
     const firebird_blob_info *info;
 
-    if (fbu_blob_get_info(blob->dbh, blob->blh, &info)) {
-        return &EG(uninitialized_zval);
-    }
+    try {
+        info = get_blob(get_firebird_blob_from_obj(obj)).get_info();
+    } FBU_CATCH(return &EG(uninitialized_zval))
 
     if (zend_string_equals_literal(name, "num_segments")) {
         ZVAL_LONG(rv, info->num_segments);

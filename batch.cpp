@@ -2,6 +2,7 @@
 
 #include "firebird_php.hpp"
 #include "fbp/batch.hpp"
+#include "fbp/database.hpp"
 #include "fbp/statement.hpp"
 #include "firebird_utils.h"
 
@@ -13,18 +14,26 @@ extern "C" {
 fbp_object_accessor(firebird_batch);
 static zend_object_handlers FireBird_Batch_object_handlers;
 
+// Throws when the batch was freed or its database disconnected
+static FBP::Batch &get_batch(firebird_batch *batch)
+{
+    return *fbu_db(batch->dbh).get_batch(batch->bah);
+}
+
+static FBP::Batch &get_batch_z(zval *self)
+{
+    return get_batch(get_firebird_batch_from_zval(self));
+}
+
 int FireBird_Batch_create(zval *self, zval *statement, zval *args)
 {
     firebird_batch *batch = get_firebird_batch_from_zval(self);
     firebird_stmt *stmt = get_firebird_stmt_from_zval(statement);
-    size_t bah;
-
-    if (fbu_batch_init(stmt->dbh, stmt->sth, args, &bah)) {
-        return FAILURE;
-    }
+    try {
+        batch->bah = fbu_db(stmt->dbh).batch_init(stmt->sth, args);
+    } FBU_CATCH(return FAILURE)
 
     batch->dbh = stmt->dbh;
-    batch->bah = bah;
 
     // Keeps the statement object alive: the batch fails without its statement
     PROP_SET(FireBird_Batch_ce, self, "statement", statement);
@@ -45,8 +54,6 @@ PHP_METHOD(FireBird_Batch, add)
         Z_PARAM_VARIADIC('*', bind_args, num_bind_args)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_batch *batch = get_firebird_batch_from_zval(ZEND_THIS);
-
     zval row;
     array_init_size(&row, num_bind_args);
     for (uint32_t i = 0; i < num_bind_args; i++) {
@@ -54,10 +61,13 @@ PHP_METHOD(FireBird_Batch, add)
         add_next_index_zval(&row, &bind_args[i]);
     }
 
-    int res = fbu_batch_add(batch->dbh, batch->bah, &row, 1);
+    bool ok = true;
+    try {
+        get_batch_z(ZEND_THIS).add(&row, 1);
+    } FBU_CATCH(ok = false)
     zval_ptr_dtor(&row);
 
-    if (res) {
+    if (!ok) {
         RETURN_THROWS();
     }
 }
@@ -70,8 +80,6 @@ PHP_METHOD(FireBird_Batch, add_array)
         Z_PARAM_ARRAY_HT(rows)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_batch *batch = get_firebird_batch_from_zval(ZEND_THIS);
-
     // The array outlives the call: plain copies, no references taken
     std::vector<zval> list;
     list.reserve(zend_hash_num_elements(rows));
@@ -80,9 +88,9 @@ PHP_METHOD(FireBird_Batch, add_array)
         list.push_back(*row);
     } ZEND_HASH_FOREACH_END();
 
-    if (fbu_batch_add(batch->dbh, batch->bah, list.data(), (unsigned)list.size())) {
-        RETURN_THROWS();
-    }
+    try {
+        get_batch_z(ZEND_THIS).add(list.data(), (unsigned)list.size());
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Batch, execute)
@@ -102,20 +110,18 @@ PHP_METHOD(FireBird_Batch, execute)
     }
 
     object_init_ex(return_value, FireBird_Batch_Result_ce);
-    if (fbu_batch_execute(batch->dbh, batch->bah, tr->trh, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_batch(batch).execute(tr->trh, return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Batch, cancel)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_batch *batch = get_firebird_batch_from_zval(ZEND_THIS);
-
-    if (fbu_batch_cancel(batch->dbh, batch->bah)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_batch_z(ZEND_THIS).cancel();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Batch, free)
@@ -124,9 +130,9 @@ PHP_METHOD(FireBird_Batch, free)
 
     firebird_batch *batch = get_firebird_batch_from_zval(ZEND_THIS);
 
-    if (fbu_batch_free(batch->dbh, batch->bah)) {
-        RETURN_THROWS();
-    }
+    try {
+        fbu_db(batch->dbh).batch_free(batch->bah);
+    } FBU_CATCH(RETURN_THROWS())
 
     batch->bah = 0;
 }
@@ -144,11 +150,13 @@ static zval* FireBird_Batch_read_property(zend_object *obj, zend_string *name, i
         return zend_std_read_property(obj, name, type, cache_slot, rv);
     }
 
-    firebird_batch *batch = get_firebird_batch_from_obj(obj);
-
-    if (fbu_batch_get_stats(batch->dbh, batch->bah, &v[0], &v[1], &v[2], &v[3])) {
-        return &EG(uninitialized_zval);
-    }
+    try {
+        auto &ba = get_batch(get_firebird_batch_from_obj(obj));
+        v[0] = ba.get_pending_bytes();
+        v[1] = ba.get_total_bytes();
+        v[2] = ba.get_blob_stats().count;
+        v[3] = ba.get_blob_stats().bytes;
+    } FBU_CATCH(return &EG(uninitialized_zval))
 
     ZVAL_LONG(rv, (zend_long)v[i]);
 
@@ -172,7 +180,9 @@ static void FireBird_Batch_free_obj(zend_object *obj)
     FBDEBUG("~%s(bah=%zu)", __func__, batch->bah);
 
     if (fbu_is_valid_bah(batch->dbh, batch->bah)) {
-        fbu_batch_free(batch->dbh, batch->bah);
+        try {
+            fbu_db(batch->dbh).batch_free(batch->bah);
+        } FBU_CATCH((void)0)
     }
 
     zend_object_std_dtor(&batch->std);

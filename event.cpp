@@ -15,14 +15,11 @@ int FireBird_Event_create(zval *self, zval *database, zend_string *name, zval *c
 {
     firebird_event *ev = get_firebird_event_from_zval(self);
     firebird_db *db = get_firebird_db_from_zval(database);
-    size_t evh;
-
-    if (fbu_event_init(db->dbh, name, Z_OBJ_P(self), &evh)) {
-        return FAILURE;
-    }
+    try {
+        ev->evh = fbu_db(db->dbh).event_init(name, Z_OBJ_P(self));
+    } FBU_CATCH(return FAILURE)
 
     ev->dbh = db->dbh;
-    ev->evh = evh;
     ZVAL_COPY(&ev->callback, callback);
 
     PROP_SET(FireBird_Event_ce, self, "database", database);
@@ -42,8 +39,10 @@ PHP_METHOD(FireBird_Event, cancel)
     firebird_event *ev = get_firebird_event_from_zval(ZEND_THIS);
 
     // Already gone (cancelled, or the database disconnected): nothing to do
-    if (fbu_is_valid_evh(ev->dbh, ev->evh) && fbu_event_free(ev->dbh, ev->evh)) {
-        RETURN_THROWS();
+    if (fbu_is_valid_evh(ev->dbh, ev->evh)) {
+        try {
+            fbu_db(ev->dbh).event_free(ev->evh);
+        } FBU_CATCH(RETURN_THROWS())
     }
 
     ev->evh = 0;
@@ -70,7 +69,9 @@ static void FireBird_Event_free_obj(zend_object *obj)
     FBDEBUG("~%s(evh=%zu)", __func__, ev->evh);
 
     if (fbu_is_valid_evh(ev->dbh, ev->evh)) {
-        fbu_event_free(ev->dbh, ev->evh);
+        try {
+            fbu_db(ev->dbh).event_free(ev->evh);
+        } FBU_CATCH((void)0)
     }
     zval_ptr_dtor(&ev->callback);
 

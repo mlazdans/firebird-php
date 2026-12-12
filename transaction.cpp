@@ -1,4 +1,5 @@
 #include "firebird_php.hpp"
+#include "fbp/database.hpp"
 #include "firebird_utils.h"
 
 extern "C" {
@@ -13,6 +14,17 @@ fbp_object_accessor(firebird_trans);
 fbp_object_accessor(firebird_tbuilder);
 static zend_object_handlers FireBird_Database_Transaction_object_handlers;
 
+// Throws when the transaction was freed or its database disconnected
+static FBP::Transaction &get_tra(firebird_trans *tr)
+{
+    return *fbu_db(tr->dbh).get_transaction(tr->trh);
+}
+
+static FBP::Transaction &get_tra_z(zval *self)
+{
+    return get_tra(get_firebird_trans_from_zval(self));
+}
+
 // Queryable declares the readonly $database: the only scope allowed to initialize it
 static int transaction_init(zval *self, zval *database)
 {
@@ -21,13 +33,10 @@ static int transaction_init(zval *self, zval *database)
     firebird_trans *tr = get_firebird_trans_from_zval(self);
     firebird_db *db = get_firebird_db_from_zval(database);
 
-    size_t trh;
+    try {
+        tr->trh = fbu_db(db->dbh).transaction_init();
+    } FBU_CATCH(return FAILURE)
 
-    if (fbu_transaction_init(db->dbh, &trh)) {
-        return FAILURE;
-    }
-
-    tr->trh = trh;
     tr->dbh = db->dbh;
 
     return SUCCESS;
@@ -55,7 +64,11 @@ int FireBird_Database_Transaction_start(zval *self, zval *builder)
 
     FBDEBUG("FireBird_Database_Transaction_start(tr=%p, tr->trh=%lu, tb=%p)", tr, tr->trh, tb);
 
-    return fbu_transaction_start(tr->dbh, tr->trh, tb);
+    try {
+        get_tra(tr).start(tb);
+    } FBU_CATCH(return FAILURE)
+
+    return SUCCESS;
 }
 
 PHP_METHOD(FireBird_Database_Transaction, start)
@@ -78,13 +91,11 @@ static void FireBird_Database_Transaction_finalize(INTERNAL_FUNCTION_PARAMETERS,
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_trans *tr = get_firebird_trans_from_zval(ZEND_THIS);
+    FBDEBUG("%s(mode=%d)", __func__, mode);
 
-    FBDEBUG("%s(tr=%p, mode=%d)", __func__, tr, mode);
-
-    if (fbu_transaction_finalize(tr->dbh, tr->trh, mode)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_tra_z(ZEND_THIS).finalize(mode);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database_Transaction, commit) {
@@ -201,11 +212,9 @@ PHP_METHOD(FireBird_Queryable, execute)
         Z_PARAM_STR(sql)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_trans *tr = get_firebird_trans_from_zval(ZEND_THIS);
-
-    if (fbu_transaction_execute(tr->dbh, tr->trh, ZSTR_LEN(sql), ZSTR_VAL(sql))) {
-        RETURN_THROWS();
-    }
+    try {
+        get_tra_z(ZEND_THIS).execute(ZSTR_LEN(sql), ZSTR_VAL(sql));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Queryable, open_blob)
@@ -237,23 +246,19 @@ PHP_METHOD(FireBird_Queryable, get_info)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_trans *tr = get_firebird_trans_from_zval(ZEND_THIS);
-
     object_init_ex(return_value, FireBird_Transaction_Info_ce);
-    if (fbu_transaction_get_info(tr->dbh, tr->trh, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_tra_z(ZEND_THIS).get_info(return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database_Transaction, prepare_2pc)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_trans *tr = get_firebird_trans_from_zval(ZEND_THIS);
-
-    if (fbu_transaction_prepare(tr->dbh, tr->trh)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_tra_z(ZEND_THIS).prepare();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 static zend_object *FireBird_Database_Transaction_create_object(zend_class_entry *ce)
@@ -275,7 +280,9 @@ static void FireBird_Database_Transaction_free_obj(zend_object *obj)
     FBDEBUG("~%s(tr=%p, tr->trh=%zu)", __func__, tr, tr->trh);
 
     if (fbu_is_valid_trh(tr->dbh, tr->trh)) {
-        fbu_transaction_free(tr->dbh, tr->trh);
+        try {
+            fbu_db(tr->dbh).transaction_free(tr->trh);
+        } FBU_CATCH((void)0)
         tr->trh = 0;
     }
 
@@ -325,9 +332,9 @@ PHP_METHOD(FireBird_Dtc, new_transaction)
     }
 
     firebird_trans *tr = get_firebird_trans_from_zval(return_value);
-    if (fbu_dtc_add(d->dtc, tr->dbh, tr->trh, builder ? get_firebird_tbuilder_from_zval(builder) : NULL)) {
-        RETURN_THROWS();
-    }
+    try {
+        d->dtc->add(tr->dbh, tr->trh, builder ? get_firebird_tbuilder_from_zval(builder) : NULL);
+    } FBU_CATCH(RETURN_THROWS())
 
     Z_ADDREF_P(return_value);
     add_next_index_zval(&d->transactions, return_value);
@@ -337,18 +344,18 @@ PHP_METHOD(FireBird_Dtc, start)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    if (fbu_dtc_start(get_firebird_dtc_from_zval(ZEND_THIS)->dtc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_firebird_dtc_from_zval(ZEND_THIS)->dtc->start();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 static void FireBird_Dtc_finalize(INTERNAL_FUNCTION_PARAMETERS, int mode)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    if (fbu_dtc_finalize(get_firebird_dtc_from_zval(ZEND_THIS)->dtc, mode)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_firebird_dtc_from_zval(ZEND_THIS)->dtc->finalize(mode);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Dtc, commit) {
@@ -371,9 +378,9 @@ PHP_METHOD(FireBird_Dtc, prepare_2pc)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    if (fbu_dtc_prepare(get_firebird_dtc_from_zval(ZEND_THIS)->dtc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_firebird_dtc_from_zval(ZEND_THIS)->dtc->prepare();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 static zend_object *FireBird_Dtc_create_object(zend_class_entry *ce)
@@ -384,9 +391,9 @@ static zend_object *FireBird_Dtc_create_object(zend_class_entry *ce)
     object_properties_init(&d->std, ce);
 
     // new of an empty class: only bad_alloc, which PHP treats as fatal anyway
-    if (fbu_dtc_init(&d->dtc)) {
-        d->dtc = nullptr;
-    }
+    try {
+        d->dtc = new FBP::Dtc();
+    } FBU_CATCH(d->dtc = nullptr)
     array_init(&d->transactions);
 
     return &d->std;
@@ -398,11 +405,10 @@ static void FireBird_Dtc_free_obj(zend_object *obj)
 
     FBDEBUG("~%s(d=%p)", __func__, d);
 
-    // Before the transactions: rollback (or limbo hand-off) needs them
-    if (d->dtc) {
-        fbu_dtc_free(d->dtc);
-        d->dtc = nullptr;
-    }
+    // Before the transactions: rollback (or limbo hand-off) needs them.
+    // The destructor reports its own errors as warnings.
+    delete d->dtc;
+    d->dtc = nullptr;
     zval_ptr_dtor(&d->transactions);
 
     zend_object_std_dtor(&d->std);

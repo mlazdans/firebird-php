@@ -1,6 +1,9 @@
 #include <chrono>
+#include <string>
+#include <vector>
 
 #include "firebird_php.hpp"
+#include "fbp/database.hpp"
 #include "fbp/event.hpp"
 #include "firebird_utils.h"
 
@@ -13,6 +16,101 @@ extern "C"
 
 fbp_object_accessor(firebird_db);
 static zend_object_handlers FireBird_Database_object_handlers;
+
+// Persistent connection pool
+
+// A persistent connection goes back to the pool, unless it can't be reused
+static void release_db(size_t dbh)
+{
+    if (!FBG(db_list).get(dbh)->is_persistent()) {
+        FBG(db_list).free(dbh);
+        return;
+    }
+
+    auto db = FBG(db_list).take(dbh);
+    if (db->reset()) {
+        FBG(db_pool).push_back(std::move(db));
+    } else {
+        FBDEBUG("    persistent dbh=%zu not reusable, closing", dbh);
+        db->abandon();
+        FBG(db_persistent_count)--;
+    }
+}
+
+// Request end: persistent connections go back to the pool, the rest are closed
+void FireBird_Database_free_all()
+{
+    std::vector<size_t> persistent;
+    FBG(db_list).for_each_handle([&](size_t dbh, FBP::Database &db) {
+        if (db.is_persistent()) persistent.push_back(dbh);
+    });
+
+    for (size_t dbh: persistent) {
+        try {
+            release_db(dbh);
+        } catch (...) {
+            fbu_report_exception_as_warning(__FILE__, __LINE__);
+        }
+    }
+
+    FBG(db_list).clear();
+}
+
+// Takes the most recently used idle connection with the same args, or attaches a
+// new one. When the pool is full, the oldest idle connection makes room.
+static size_t pconnect(zval *args)
+{
+    zend_long max = FBG(max_persistent);
+    if (!max) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+            "Persistent connections are disabled, see firebird.max_persistent");
+    }
+
+    auto &pool = FBG(db_pool);
+    std::string key = FBP::Database::make_pool_key(args);
+
+    for (size_t i = pool.size(); i-- > 0;) {
+        if (pool[i]->get_pool_key() != key) continue;
+
+        auto db = std::move(pool[i]);
+        pool.erase(pool.begin() + i);
+        // MAYBE: skip ping when idle less than a few seconds (store last used time)
+        if (db->ping()) {
+            size_t dbh = FBG(db_list).add(std::move(db));
+            FBDEBUG("    reused dbh=%zu", dbh);
+            return dbh;
+        }
+        db->abandon();
+        FBG(db_persistent_count)--;
+    }
+
+    if (FBG(db_persistent_count) >= (size_t)max) {
+        if (pool.empty()) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce,
+                "Too many persistent connections (firebird.max_persistent=" + std::to_string(max) + ")");
+        }
+        pool.front()->abandon();
+        pool.erase(pool.begin());
+        FBG(db_persistent_count)--;
+    }
+
+    auto db = std::make_unique<FBP::Database>();
+    db->connect(args);
+    db->set_pool_key(std::move(key));
+    size_t dbh = FBG(db_list).add(std::move(db));
+    FBG(db_persistent_count)++;
+    FBDEBUG("    new dbh=%zu", dbh);
+
+    return dbh;
+}
+
+// New, not yet attached, database in the request's list
+static FBP::Database &new_db(firebird_db *db)
+{
+    db->dbh = FBG(db_list).add(std::make_unique<FBP::Database>());
+    return fbu_db(db->dbh);
+}
+
 
 // Flags used by createDatabase() jrd/jrd.cpp
 // ✅ dpb_sweep_interval
@@ -95,13 +193,9 @@ PHP_METHOD(FireBird_Database, connect)
     object_init_ex(return_value, FireBird_Database_ce);
     firebird_db *db = get_firebird_db_from_zval(return_value);
 
-    if (fbu_database_init(&db->dbh)) {
-        RETURN_THROWS();
-    }
-
-    if (fbu_database_connect(db->dbh, Connect_Args)) {
-        RETURN_THROWS();
-    }
+    try {
+        new_db(db).connect(Connect_Args);
+    } FBU_CATCH(RETURN_THROWS())
 
     PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Connect_Args);
 }
@@ -117,9 +211,9 @@ PHP_METHOD(FireBird_Database, pconnect)
     object_init_ex(return_value, FireBird_Database_ce);
     firebird_db *db = get_firebird_db_from_zval(return_value);
 
-    if (fbu_database_pconnect(&db->dbh, Connect_Args)) {
-        RETURN_THROWS();
-    }
+    try {
+        db->dbh = pconnect(Connect_Args);
+    } FBU_CATCH(RETURN_THROWS())
 
     PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Connect_Args);
 }
@@ -135,13 +229,9 @@ PHP_METHOD(FireBird_Database, create)
     object_init_ex(return_value, FireBird_Database_ce);
     firebird_db *db = get_firebird_db_from_zval(return_value);
 
-    if (fbu_database_init(&db->dbh)) {
-        RETURN_THROWS();
-    }
-
-    if (fbu_database_create(db->dbh, Create_Args)) {
-        RETURN_THROWS();
-    }
+    try {
+        new_db(db).create(Create_Args);
+    } FBU_CATCH(RETURN_THROWS())
 
     PROP_SET_CLONE(FireBird_Database_ce, return_value, "args", Create_Args);
 }
@@ -157,13 +247,9 @@ PHP_METHOD(FireBird_Database, execute_create)
     object_init_ex(return_value, FireBird_Database_ce);
     firebird_db *db = get_firebird_db_from_zval(return_value);
 
-    if (fbu_database_init(&db->dbh)) {
-        RETURN_THROWS();
-    }
-
-    if (fbu_database_execute_create(db->dbh, ZSTR_LEN(sql), ZSTR_VAL(sql))) {
-        RETURN_THROWS();
-    }
+    try {
+        new_db(db).execute_create(ZSTR_LEN(sql), ZSTR_VAL(sql));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database, drop)
@@ -172,9 +258,14 @@ PHP_METHOD(FireBird_Database, drop)
 
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
 
-    if (fbu_database_drop(db->dbh)) {
-        RETURN_THROWS();
-    }
+    try {
+        auto &dba = fbu_db(db->dbh);
+        if (dba.is_persistent()) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Cannot drop database over a persistent connection");
+        }
+        dba.drop();
+        FBG(db_list).free(db->dbh);
+    } FBU_CATCH(RETURN_THROWS())
 
     db->dbh = 0;
 }
@@ -186,9 +277,9 @@ PHP_METHOD(FireBird_Database, get_info)
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
 
     object_init_ex(return_value, FireBird_Db_Info_ce);
-    if (fbu_database_get_info(db->dbh, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        fbu_db(db->dbh).get_info(return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database, on_event)
@@ -208,6 +299,32 @@ PHP_METHOD(FireBird_Database, on_event)
     }
 }
 
+// Counts since the last call; 0 if the event is gone
+static ISC_ULONG event_take(firebird_event *ev)
+{
+    auto db = fbu_get_database(ev->dbh);
+    return db && db->has_event(ev->evh) ? db->get_event(ev->evh)->take() : 0;
+}
+
+// hits: array of Event objects with counts to report
+static int events_poll(firebird_db *db, zval *hits)
+{
+    try {
+        auto &dba = fbu_db(db->dbh);
+        auto list = dba.events_poll();
+        array_init_size(hits, list.size());
+        for (auto evh: list) {
+            zend_object *obj = dba.get_event(evh)->get_object();
+            GC_ADDREF(obj);
+            zval z;
+            ZVAL_OBJ(&z, obj);
+            add_next_index_zval(hits, &z);
+        }
+    } FBU_CATCH(return FAILURE)
+
+    return SUCCESS;
+}
+
 // Calls handlers of the events in hits. Number called, -1 if one threw.
 static zend_long run_event_handlers(zval *hits)
 {
@@ -217,7 +334,7 @@ static zend_long run_event_handlers(zval *hits)
     ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(hits), zev) {
         firebird_event *ev = get_firebird_event_from_zval(zev);
         // An earlier handler may have cancelled it
-        ISC_ULONG count = fbu_event_take(ev->dbh, ev->evh);
+        ISC_ULONG count = event_take(ev);
         if (!count) continue;
 
         zval args[2], retval;
@@ -241,7 +358,7 @@ PHP_METHOD(FireBird_Database, consume_events)
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
     zval hits;
 
-    if (fbu_events_poll(db->dbh, &hits)) {
+    if (events_poll(db, &hits)) {
         RETURN_THROWS();
     }
 
@@ -277,7 +394,7 @@ PHP_METHOD(FireBird_Database, wait_events)
 
     for (;;) {
         zval hits;
-        if (fbu_events_poll(db->dbh, &hits)) {
+        if (events_poll(db, &hits)) {
             RETURN_THROWS();
         }
         zend_long called = run_event_handlers(&hits);
@@ -296,10 +413,10 @@ PHP_METHOD(FireBird_Database, wait_events)
             if (left <= 0) RETURN_LONG(0);
         }
 
-        int has_events;
-        if (fbu_events_wait(db->dbh, left, &has_events)) {
-            RETURN_THROWS();
-        }
+        bool has_events;
+        try {
+            has_events = fbu_db(db->dbh).events_wait(left);
+        } FBU_CATCH(RETURN_THROWS())
         // No events, or let PHP handle max_execution_time or a signal
         if (!has_events || zend_atomic_bool_load(&EG(vm_interrupt))) {
             RETURN_LONG(0);
@@ -380,9 +497,14 @@ PHP_METHOD(FireBird_Database, disconnect)
 
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
 
-    if (fbu_database_disconnect(db->dbh)) {
-        RETURN_THROWS();
-    }
+    try {
+        auto &dba = fbu_db(db->dbh);
+        if (dba.is_persistent()) {
+            throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, "Cannot disconnect a persistent connection");
+        }
+        dba.disconnect();
+        FBG(db_list).free(db->dbh);
+    } FBU_CATCH(RETURN_THROWS())
 
     db->dbh = 0;
 }
@@ -393,7 +515,9 @@ PHP_METHOD(FireBird_Database, is_persistent)
 
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
 
-    RETURN_BOOL(fbu_database_is_persistent(db->dbh));
+    // False when not connected
+    auto dba = fbu_get_database(db->dbh);
+    RETURN_BOOL(dba && dba->is_persistent());
 }
 
 PHP_METHOD(FireBird_Database, ping)
@@ -401,17 +525,13 @@ PHP_METHOD(FireBird_Database, ping)
     ZEND_PARSE_PARAMETERS_NONE();
 
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
-    bool alive;
-
     if (!db->dbh) {
         RETURN_FALSE;
     }
 
-    if (fbu_database_ping(db->dbh, &alive)) {
-        RETURN_THROWS();
-    }
-
-    RETURN_BOOL(alive);
+    try {
+        RETURN_BOOL(fbu_db(db->dbh).ping());
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database, reconnect_transaction)
@@ -428,9 +548,9 @@ PHP_METHOD(FireBird_Database, reconnect_transaction)
     }
 
     firebird_trans *tr = get_firebird_trans_from_zval(return_value);
-    if (fbu_transaction_reconnect(tr->dbh, id, &tr->trh)) {
-        RETURN_THROWS();
-    }
+    try {
+        tr->trh = fbu_db(tr->dbh).transaction_reconnect(id);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database, get_limbo_transactions)
@@ -449,9 +569,9 @@ PHP_METHOD(FireBird_Database, get_limbo_transactions)
     firebird_db *db = get_firebird_db_from_zval(ZEND_THIS);
 
     array_init(return_value);
-    if (fbu_transaction_get_limbo(db->dbh, return_value, max_count)) {
-        RETURN_THROWS();
-    }
+    try {
+        fbu_db(db->dbh).get_limbo_transactions(return_value, max_count);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Database, __construct)
@@ -475,7 +595,9 @@ static void FireBird_Database_free_obj(zend_object *obj)
     firebird_db *db = get_firebird_db_from_obj(obj);
 
     if (fbu_is_valid_dbh(db->dbh)) {
-        fbu_database_free(db->dbh);
+        try {
+            release_db(db->dbh);
+        } FBU_CATCH((void)0)
         db->dbh = 0;
     }
 

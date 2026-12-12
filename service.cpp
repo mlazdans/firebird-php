@@ -10,6 +10,20 @@ extern "C" {
 fbp_object_accessor(firebird_service);
 static zend_object_handlers FireBird_Service_object_handlers;
 
+// Throws when the service was disconnected
+static FBP::Service &get_sv(firebird_service *svc)
+{
+    if (!FBG(sv_list).is_valid(svc->svh)) {
+        throw Php_Firebird_Exception(FireBird_Fb_Logic_Exception_ce, isc_bad_svc_handle);
+    }
+    return *FBG(sv_list).get(svc->svh);
+}
+
+static FBP::Service &get_sv_z(zval *self)
+{
+    return get_sv(get_firebird_service_from_zval(self));
+}
+
 constexpr uint8_t fbp_service_connect_tags[] {
     isc_spb_user_name, isc_spb_password
 };
@@ -40,13 +54,10 @@ PHP_METHOD(FireBird_Service, connect)
     object_init_ex(return_value, FireBird_Service_ce);
     firebird_service *svc = get_firebird_service_from_zval(return_value);
 
-    if (fbu_service_init(&svc->svh)) {
-        RETURN_THROWS();
-    }
-
-    if (fbu_service_connect(svc->svh, args)) {
-        RETURN_THROWS();
-    }
+    try {
+        svc->svh = FBG(sv_list).add(std::make_unique<FBP::Service>());
+        get_sv(svc).connect(args);
+    } FBU_CATCH(RETURN_THROWS())
 
     PROP_SET_CLONE(FireBird_Service_ce, return_value, "args", args);
 }
@@ -55,34 +66,31 @@ PHP_METHOD(FireBird_Service, disconnect)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-    if (fbu_service_disconnect(svc->svh)) {
-        RETURN_THROWS();
-    }
+    try {
+        firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
+        get_sv(svc).disconnect();
+        FBG(sv_list).free(svc->svh);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, get_server_info)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
     object_init_ex(return_value, FireBird_Server_Info_ce);
-    if (fbu_service_get_server_info(svc->svh, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).get_info(return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, get_db_info)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
     object_init_ex(return_value, FireBird_Server_Db_Info_ce);
-    if (fbu_service_get_db_info(svc->svh, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).get_db_info(return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, backup)
@@ -100,11 +108,9 @@ PHP_METHOD(FireBird_Service, backup)
     ZEND_PARSE_PARAMETERS_END();
 
     php_stream_from_zval(stream, zstream);
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_backup(svc->svh, dbname, NULL, stream, options, NULL, NULL)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).backup(dbname, NULL, stream, options, NULL, NULL);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, restore)
@@ -125,11 +131,9 @@ PHP_METHOD(FireBird_Service, restore)
     ZEND_PARSE_PARAMETERS_END();
 
     php_stream_from_zval(stream, zstream);
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_restore(svc->svh, NULL, stream, dbname, options, &fci, &fcc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).restore(NULL, stream, dbname, options, &fci, &fcc);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, backup_on_server)
@@ -147,11 +151,9 @@ PHP_METHOD(FireBird_Service, backup_on_server)
         Z_PARAM_FUNC_OR_NULL(fci, fcc)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_backup(svc->svh, dbname, bkp_file, NULL, options, &fci, &fcc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).backup(dbname, bkp_file, NULL, options, &fci, &fcc);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, restore_on_server)
@@ -169,11 +171,9 @@ PHP_METHOD(FireBird_Service, restore_on_server)
         Z_PARAM_FUNC_OR_NULL(fci, fcc)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_restore(svc->svh, bkp_file, NULL, dbname, options, &fci, &fcc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).restore(bkp_file, NULL, dbname, options, &fci, &fcc);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, shutdown)
@@ -197,11 +197,9 @@ PHP_METHOD(FireBird_Service, shutdown)
     }
     if (!mode) mode = zend_enum_get_case_cstr(FireBird_Db_Shutdown_Mode_ce, "Multi");
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_shutdown(svc->svh, dbname, method, mode, timeout)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).shutdown(dbname, FBP::to_shutdown_mode(mode), FBP::to_shutdown_method(method), timeout);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, online)
@@ -217,11 +215,9 @@ PHP_METHOD(FireBird_Service, online)
 
     if (!mode) mode = zend_enum_get_case_cstr(FireBird_Db_Online_Mode_ce, "Normal");
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_online(svc->svh, dbname, mode)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).online(dbname, FBP::to_online_mode(mode));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 // Fits SPB int item
@@ -246,11 +242,9 @@ PHP_METHOD(FireBird_Service, set_page_buffers)
 
     if (!check_spb_int(buffers, 2)) RETURN_THROWS();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_set_page_buffers(svc->svh, dbname, buffers)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).set_page_buffers(dbname, buffers);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, set_sweep_interval)
@@ -265,11 +259,9 @@ PHP_METHOD(FireBird_Service, set_sweep_interval)
 
     if (!check_spb_int(interval, 2)) RETURN_THROWS();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_set_sweep_interval(svc->svh, dbname, interval)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).set_sweep_interval(dbname, interval);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, set_write_mode)
@@ -282,11 +274,9 @@ PHP_METHOD(FireBird_Service, set_write_mode)
         Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Write_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_set_write_mode(svc->svh, dbname, mode)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).set_write_mode(dbname, FBP::to_write_mode(mode));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, set_access_mode)
@@ -299,11 +289,9 @@ PHP_METHOD(FireBird_Service, set_access_mode)
         Z_PARAM_OBJ_OF_CLASS(mode, FireBird_Db_Access_Mode_ce)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_set_access_mode(svc->svh, dbname, mode)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).set_access_mode(dbname, FBP::to_access_mode(mode));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, sweep)
@@ -314,11 +302,9 @@ PHP_METHOD(FireBird_Service, sweep)
         Z_PARAM_STR(dbname)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_sweep(svc->svh, dbname)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).sweep(dbname);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, get_server_log_lines)
@@ -330,11 +316,9 @@ PHP_METHOD(FireBird_Service, get_server_log_lines)
         Z_PARAM_FUNC(fci, fcc)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_get_server_log(svc->svh, NULL, &fci, &fcc)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).get_server_log(NULL, &fci, &fcc);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Service, get_server_log)
@@ -347,11 +331,9 @@ PHP_METHOD(FireBird_Service, get_server_log)
     ZEND_PARSE_PARAMETERS_END();
 
     php_stream_from_zval(stream, zstream);
-    firebird_service *svc = get_firebird_service_from_zval(ZEND_THIS);
-
-    if (fbu_service_get_server_log(svc->svh, stream, NULL, NULL)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_sv_z(ZEND_THIS).get_server_log(stream, NULL, NULL);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 static zend_object *FireBird_Service_create_object(zend_class_entry *ce)
@@ -371,7 +353,7 @@ static void FireBird_Service_free_obj(zend_object *obj)
     firebird_service *sv = get_firebird_service_from_obj(obj);
 
     if (fbu_is_valid_svh(sv->svh)) {
-        fbu_service_free(sv->svh);
+        FBG(sv_list).free(sv->svh);
         sv->svh = 0;
     }
 

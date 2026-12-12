@@ -46,6 +46,9 @@ public:
     std::unique_ptr<Blob> &get_blob(size_t blh);
     std::unique_ptr<Batch> &get_batch(size_t bah);
     bool has_statement(size_t sth);
+    bool has_transaction(size_t trh) { return tr_list.is_valid(trh); }
+    bool has_blob(size_t blh) { return bl_list.is_valid(blh); }
+    bool has_batch(size_t bah) { return ba_list.is_valid(bah); }
     Database();
     ~Database();
     IAttachment *get();
@@ -99,5 +102,6 @@ typedef struct firebird_db {
 fbp_declare_object_accessor(firebird_db);
 
 void register_FireBird_Database_object_handlers();
+void FireBird_Database_free_all();
 
 }

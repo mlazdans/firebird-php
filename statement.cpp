@@ -1,4 +1,5 @@
 #include "firebird_php.hpp"
+#include "fbp/database.hpp"
 #include "fbp/statement.hpp"
 #include "fbp/batch.hpp"
 #include "firebird_utils.h"
@@ -15,18 +16,26 @@ extern "C" {
 fbp_object_accessor(firebird_stmt);
 static zend_object_handlers FireBird_Statement_object_handlers;
 
+// Throws when the statement was freed or its database disconnected
+static FBP::Statement &get_stmt(firebird_stmt *stmt)
+{
+    return *fbu_db(stmt->dbh).get_statement(stmt->sth);
+}
+
+static FBP::Statement &get_stmt_z(zval *self)
+{
+    return get_stmt(get_firebird_stmt_from_zval(self));
+}
+
 int FireBird_Statement___construct(zval *self, zval *database)
 {
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
     firebird_db *db = get_firebird_db_from_zval(database);
 
-    size_t sth;
+    try {
+        stmt->sth = fbu_db(db->dbh).statement_init();
+    } FBU_CATCH(return FAILURE)
 
-    if (fbu_statement_init(db->dbh, &sth)) {
-        return FAILURE;
-    }
-
-    stmt->sth = sth;
     stmt->dbh = db->dbh;
 
     PROP_SET(Z_OBJCE_P(self), self, "database", database);
@@ -109,11 +118,9 @@ PHP_METHOD(FireBird_Statement, close_cursor)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    if (fbu_statement_close_cursor(stmt->dbh, stmt->sth)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).close_cursor();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Statement, free)
@@ -122,9 +129,9 @@ PHP_METHOD(FireBird_Statement, free)
 
     firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
 
-    if (fbu_statement_free(stmt->dbh, stmt->sth)) {
-        RETURN_THROWS();
-    }
+    try {
+        fbu_db(stmt->dbh).statement_free(stmt->sth);
+    } FBU_CATCH(RETURN_THROWS())
 
     stmt->sth = 0;
 }
@@ -138,13 +145,11 @@ int FireBird_Statement_execute(zval *self, zval *transaction, zval *bind_args, u
         return FAILURE;
     }
 
-    if (fbu_statement_bind(stmt->dbh, stmt->sth, tr->trh, bind_args, num_bind_args)) {
-        return FAILURE;
-    }
-
-    if (fbu_statement_execute(stmt->dbh, stmt->sth, tr->trh)) {
-        return FAILURE;
-    }
+    try {
+        auto &st = get_stmt(stmt);
+        st.bind(tr->trh, bind_args, num_bind_args);
+        st.execute(tr->trh);
+    } FBU_CATCH(return FAILURE)
 
     // Rows fetched from now on belong to this transaction: keep it alive
     zend_object *old = stmt->executed_tra;
@@ -183,9 +188,9 @@ int FireBird_Statement_prepare(zval *self, zval *transaction, zend_string *sql)
         return FAILURE;
     }
 
-    if (fbu_statement_prepare(stmt->dbh, stmt->sth, tr->trh, ZSTR_LEN(sql), ZSTR_VAL(sql))) {
-        return FAILURE;
-    }
+    try {
+        get_stmt(stmt).prepare(tr->trh, ZSTR_LEN(sql), ZSTR_VAL(sql));
+    } FBU_CATCH(return FAILURE)
 
     return SUCCESS;
 }
@@ -194,12 +199,10 @@ PHP_METHOD(FireBird_Statement, get_statistics)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
     object_init_ex(return_value, FireBird_Statement_Statistics_ce);
-    if (fbu_statement_get_statistics(stmt->dbh, stmt->sth, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).get_statistics(return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Statement, get_plan)
@@ -211,11 +214,9 @@ PHP_METHOD(FireBird_Statement, get_plan)
         Z_PARAM_BOOL(detailed)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    if (fbu_statement_get_plan(stmt->dbh, stmt->sth, detailed, return_value)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).get_plan(detailed, return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Statement, create_batch)
@@ -249,57 +250,42 @@ PHP_METHOD(FireBird_Statement, set_timeout)
         RETURN_THROWS();
     }
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    if (fbu_statement_set_timeout(stmt->dbh, stmt->sth, (unsigned)ms)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).set_timeout((unsigned)ms);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Statement, get_timeout)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-    unsigned ms;
+    try {
+        RETURN_LONG(get_stmt_z(ZEND_THIS).get_timeout());
+    } FBU_CATCH(RETURN_THROWS())
+}
 
-    if (fbu_statement_get_timeout(stmt->dbh, stmt->sth, &ms)) {
-        RETURN_THROWS();
-    }
+static void _FireBird_Statement_get_var_info(INTERNAL_FUNCTION_PARAMETERS, int in)
+{
+    zend_long index;
 
-    RETURN_LONG(ms);
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_LONG(index)
+    ZEND_PARSE_PARAMETERS_END();
+
+    object_init_ex(return_value, FireBird_Var_Info_ce);
+    try {
+        get_stmt_z(ZEND_THIS).get_var_info(in, index, return_value);
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Statement, get_var_info_in)
 {
-    zend_long index;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_LONG(index)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    object_init_ex(return_value, FireBird_Var_Info_ce);
-    if (fbu_statement_get_var_info(stmt->dbh, stmt->sth, 1, index, return_value)) {
-        RETURN_THROWS();
-    }
+    _FireBird_Statement_get_var_info(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
 
 PHP_METHOD(FireBird_Statement, get_var_info_out)
 {
-    zend_long index;
-
-    ZEND_PARSE_PARAMETERS_START(1, 1)
-        Z_PARAM_LONG(index)
-    ZEND_PARSE_PARAMETERS_END();
-
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    object_init_ex(return_value, FireBird_Var_Info_ce);
-    if (fbu_statement_get_var_info(stmt->dbh, stmt->sth, 0, index, return_value)) {
-        RETURN_THROWS();
-    }
+    _FireBird_Statement_get_var_info(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
 
 PHP_METHOD(FireBird_Statement, set_name)
@@ -310,11 +296,9 @@ PHP_METHOD(FireBird_Statement, set_name)
         Z_PARAM_STR(name)
     ZEND_PARSE_PARAMETERS_END();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    if (fbu_statement_set_name(stmt->dbh, stmt->sth, ZSTR_VAL(name))) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).set_name(ZSTR_VAL(name));
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 static zend_object *FireBird_Statement_create_object(zend_class_entry *ce)
@@ -336,7 +320,9 @@ static void FireBird_Statement_free_obj(zend_object *obj)
     FBDEBUG("~%s(sth=%zu)", __func__, stmt->sth);
 
     if (fbu_is_valid_sth(stmt->dbh, stmt->sth)) {
-        fbu_statement_free(stmt->dbh, stmt->sth);
+        try {
+            fbu_db(stmt->dbh).statement_free(stmt->sth);
+        } FBU_CATCH((void)0)
     }
 
     // After the statement: its cursor is closed while the transaction still exists
@@ -377,12 +363,11 @@ static zval* FireBird_Statement_read_property(zend_object *obj, zend_string *nam
 
     // Looked up on every read: the C++ object is gone once the statement is freed or
     // its database disconnected, and get_info() then throws instead of reading freed memory
-    firebird_stmt *stmt = get_firebird_stmt_from_obj(obj);
     const firebird_stmt_info *info;
 
-    if (fbu_statement_get_info(stmt->dbh, stmt->sth, &info)) {
-        return &EG(uninitialized_zval);
-    }
+    try {
+        info = get_stmt(get_firebird_stmt_from_obj(obj)).get_info();
+    } FBU_CATCH(return &EG(uninitialized_zval))
 
     if (zend_string_equals_literal(name, "name")) {
         ZVAL_STRING(rv, info->name ? info->name : "");
@@ -421,11 +406,9 @@ int FireBird_Scrollable_prepare(zval *self, zval *database, zval *transaction, z
         return FAILURE;
     }
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
-
-    if (fbu_statement_set_scrollable(stmt->dbh, stmt->sth)) {
-        return FAILURE;
-    }
+    try {
+        get_stmt_z(self).set_scrollable();
+    } FBU_CATCH(return FAILURE)
 
     return SUCCESS;
 }
@@ -455,7 +438,6 @@ static void _FireBird_Scrollable_fetch(zval *self, fbp_scroll_direction directio
 {
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
     HashTable *ht = NULL;
-    int istatus;
 
     if (position < INT_MIN || position > INT_MAX) {
         const char *space;
@@ -465,17 +447,13 @@ static void _FireBird_Scrollable_fetch(zval *self, fbp_scroll_direction directio
         RETURN_THROWS();
     }
 
-    if (fbu_statement_fetch_scroll(stmt->dbh, stmt->sth, direction, (int)position, &istatus)) {
-        RETURN_THROWS();
-    }
-
-    if (istatus != IStatus::RESULT_OK) {
-        RETURN_NULL();
-    }
-
-    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, FBP_ROW_HASHED, stmt->fetch_flags, &ht)) {
-        RETURN_THROWS();
-    }
+    try {
+        auto &st = get_stmt(stmt);
+        if (st.fetch_scroll(direction, (int)position) != IStatus::RESULT_OK) {
+            RETURN_NULL();
+        }
+        st.output_buffer_to_array(FBP_ROW_HASHED, stmt->fetch_flags, &ht);
+    } FBU_CATCH(RETURN_THROWS())
 
     RETVAL_ARR(ht);
     convert_to_object(return_value);
@@ -538,53 +516,36 @@ PHP_METHOD(FireBird_Scrollable, is_bof)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-    bool result;
-
-    if (fbu_statement_is_bof(stmt->dbh, stmt->sth, &result)) {
-        RETURN_THROWS();
-    }
-
-    RETURN_BOOL(result);
+    try {
+        RETURN_BOOL(get_stmt_z(ZEND_THIS).is_bof());
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Scrollable, is_eof)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-    bool result;
-
-    if (fbu_statement_is_eof(stmt->dbh, stmt->sth, &result)) {
-        RETURN_THROWS();
-    }
-
-    RETURN_BOOL(result);
+    try {
+        RETURN_BOOL(get_stmt_z(ZEND_THIS).is_eof());
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Scrollable, count)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-    ISC_INT64 count;
-
-    if (fbu_statement_record_count(stmt->dbh, stmt->sth, &count)) {
-        RETURN_THROWS();
-    }
-
-    RETURN_LONG((zend_long)count);
+    try {
+        RETURN_LONG((zend_long)get_stmt_z(ZEND_THIS).record_count());
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 PHP_METHOD(FireBird_Scrollable, close)
 {
     ZEND_PARSE_PARAMETERS_NONE();
 
-    firebird_stmt *stmt = get_firebird_stmt_from_zval(ZEND_THIS);
-
-    if (fbu_statement_close_cursor(stmt->dbh, stmt->sth)) {
-        RETURN_THROWS();
-    }
+    try {
+        get_stmt_z(ZEND_THIS).close_cursor();
+    } FBU_CATCH(RETURN_THROWS())
 }
 
 void register_FireBird_Scrollable_object_handlers()
@@ -603,21 +564,16 @@ void FireBird_Statement_fetch(zval *self, fbp_row_shape shape, zval *return_valu
 {
     HashTable *ht = NULL;
     firebird_stmt *stmt = get_firebird_stmt_from_zval(self);
-    int istatus;
 
     FBDEBUG("%s(sth=%zu)", __func__,  stmt->sth);
 
-    if (fbu_statement_fetch_next(stmt->dbh, stmt->sth, &istatus)) {
-        RETURN_THROWS();
-    }
-
-    if (istatus != IStatus::RESULT_OK) {
-        RETURN_NULL();
-    }
-
-    if (fbu_statement_output_buffer_to_array(stmt->dbh, stmt->sth, shape, stmt->fetch_flags, &ht)) {
-        RETURN_THROWS();
-    }
+    try {
+        auto &st = get_stmt(stmt);
+        if (st.fetch_next() != IStatus::RESULT_OK) {
+            RETURN_NULL();
+        }
+        st.output_buffer_to_array(shape, stmt->fetch_flags, &ht);
+    } FBU_CATCH(RETURN_THROWS())
 
     RETURN_ARR(ht);
 }

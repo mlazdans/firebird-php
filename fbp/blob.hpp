@@ -59,10 +59,6 @@ void register_FireBird_Blob_Id_object_handlers();
 int FireBird_Blob___construct(zval *self, zval *Transaction);
 int FireBird_Blob_create(zval *self);
 int FireBird_Blob_open(zval *self, zval *Blob_Id);
-int FireBird_Blob_put(zval *self, const char *buf, size_t buf_size);
-int FireBird_Blob_close(zval *self);
-int FireBird_Blob_cancel(zval *self);
-int FireBird_Blob_get(zval *self, zval *return_value, zend_long max_len);
 
 void FireBird_Blob_Id___construct(zval *self, ISC_QUAD bl_id);
 

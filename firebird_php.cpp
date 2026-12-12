@@ -316,7 +316,7 @@ PHP_MSHUTDOWN_FUNCTION(firebird)
 
 PHP_RSHUTDOWN_FUNCTION(firebird)
 {
-    fbu_database_free_all();
+    FireBird_Database_free_all();
     FBG(sv_list).clear();
 
     return SUCCESS;
